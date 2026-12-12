@@ -79,10 +79,10 @@ def test__get_save_args_default_resources() -> None:
 def test__get_save_args_missing_resources(mock_warn: MagicMock) -> None:
     curstate().reset()
     _, resources, _ = bis._get_save_args(curstate(), "filename", None, "title")
-    assert resources.mode == "cdn"
+    assert resources.mode == "inline"
     assert mock_warn.call_count == 1
     assert mock_warn.call_args[0] == (
-        "save() called but no resources were supplied and output_file(...) was never called, defaulting to resources.CDN",
+        "save() called but no resources were supplied and output_file(...) was never called, defaulting to resources.INLINE",
     )
     assert mock_warn.call_args[1] == {}
 

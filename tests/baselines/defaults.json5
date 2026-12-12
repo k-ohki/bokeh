@@ -152,8 +152,6 @@
   },
   DocumentConfig: {
     __extends__: "Model",
-    reconnect_session: true,
-    notify_connection_status: true,
     notifications: {
       type: "object",
       name: "Notifications",

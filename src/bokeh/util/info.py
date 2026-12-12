@@ -49,14 +49,11 @@ def print_info() -> None:
     # time for all libraries and dependencies to get loaded.
     newline = '\n'
     print(f"Python version        :  {sys.version.split(newline)[0]}")
-    print(f"IPython version       :  {_if_installed(_version('IPython', '__version__'))}")
-    print(f"Tornado version       :  {_if_installed(_version('tornado', 'version'))}")
     print(f"NumPy version         :  {_if_installed(_version('numpy', '__version__'))}")
     print(f"Bokeh version         :  {__version__}")
     print(f"BokehJS static path   :  {settings.bokehjs_path()}")
     print(f"node.js version       :  {_if_installed(nodejs_version())}")
     print(f"npm version           :  {_if_installed(npmjs_version())}")
-    print(f"jupyter_bokeh version :  {_if_installed(_version('jupyter_bokeh', '__version__'))}")
     print(f"Operating system      :  {platform.platform()}")
 
 def print_non_default_settings() -> None:

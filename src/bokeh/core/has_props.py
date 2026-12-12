@@ -62,8 +62,6 @@ from .serialization import (
 )
 
 if TYPE_CHECKING:
-    from ..client.session import ClientSession
-    from ..server.session import ServerSession
     from .property.bases import Property
     from .property.dataspec import DataSpec
 
@@ -88,7 +86,7 @@ __all__ = (
 #-----------------------------------------------------------------------------
 
 if TYPE_CHECKING:
-    type Setter = ClientSession | ServerSession
+    type Setter = Any  # opaque originator of a change (e.g. a session)
 
 _abstract_classes: WeakSet[type[HasProps]] = WeakSet()
 

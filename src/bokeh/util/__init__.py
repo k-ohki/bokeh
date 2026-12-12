@@ -100,14 +100,6 @@ functionality.
 .. automodule:: bokeh.util.serialization
   :members:
 
-.. _bokeh.util.token:
-
-``bokeh.util.token``
---------------------
-
-.. automodule:: bokeh.util.token
-  :members:
-
 .. _bokeh.util.strings:
 
 ``bokeh.util.strings``
@@ -116,15 +108,7 @@ functionality.
 .. automodule:: bokeh.util.strings
   :members:
 
-.. _bokeh.util.tornado:
-
-``bokeh.util.tornado``
-----------------------
-
-.. automodule:: bokeh.util.tornado
-  :members:
-
-  .. _bokeh.util.terminal:
+.. _bokeh.util.terminal:
 
 ``bokeh.util.terminal``
 -----------------------

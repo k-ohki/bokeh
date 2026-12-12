@@ -20,8 +20,6 @@ from typing import (
 )
 
 # Bokeh imports
-from ..client.session import ClientSession
-from ..server.session import ServerSession
 from .property.bases import Property
 from .property.dataspec import DataSpec
 from .property.descriptors import PropertyDescriptor
@@ -32,7 +30,7 @@ from .serialization import (
     Serializer,
 )
 
-type Setter = ClientSession | ServerSession
+type Setter = Any  # opaque originator of a change (e.g. a session)
 
 def abstract[HasPropsType: type[HasProps]](cls: HasPropsType) -> HasPropsType: ...
 

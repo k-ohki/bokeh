@@ -1,8 +1,6 @@
 import type {DocJson} from "../document"
 import {Document} from "../document"
-import {settings} from "../core/settings"
 import type {ID} from "../core/types"
-import {logger} from "../core/logging"
 import {unescape, uuid4} from "../core/util/string"
 import {entries} from "core/util/object"
 import {isString} from "../core/util/types"
@@ -11,14 +9,11 @@ import type {ViewManager} from "core/view_manager"
 
 import type {DocsJson, RenderItem, Roots} from "./json"
 import {add_document_standalone} from "./standalone"
-import {add_document_from_session, _get_ws_url} from "./server"
 import type {EmbedTarget} from "./dom"
 import {_resolve_element, _resolve_root_elements} from "./dom"
 
 export type {DocsJson, RenderItem, Roots} from "./json"
 export {add_document_standalone, index} from "./standalone"
-export {add_document_from_session} from "./server"
-export {embed_items_notebook, kernels} from "./notebook"
 
 export type JsonItem = {doc: DocJson, root_id: ID, target_id: ID}
 
@@ -40,16 +35,12 @@ export async function embed_item(item: JsonItem, target?: ID | EmbedTarget): Pro
   return views
 }
 
-// TODO (bev) this is currently clunky. Standalone embeds only provide
-// the first two args, whereas server provide the app_app, and *may* prove and
-// absolute_url as well if non-relative links are needed for resources. This function
-// should probably be split in to two pieces to reflect the different usage patterns
-export async function embed_items(docs_json: string | DocsJson, render_items: RenderItem[], app_path?: string, absolute_url?: string): Promise<ViewManager[]> {
+export async function embed_items(docs_json: string | DocsJson, render_items: RenderItem[]): Promise<ViewManager[]> {
   await defer()
-  return _embed_items(docs_json, render_items, app_path, absolute_url)
+  return _embed_items(docs_json, render_items)
 }
 
-async function _embed_items(docs_json: string | DocsJson, render_items: RenderItem[], app_path?: string, absolute_url?: string): Promise<ViewManager[]> {
+async function _embed_items(docs_json: string | DocsJson, render_items: RenderItem[]): Promise<ViewManager[]> {
   if (isString(docs_json)) {
     docs_json = JSON.parse(unescape(docs_json)) as DocsJson
   }
@@ -66,22 +57,8 @@ async function _embed_items(docs_json: string | DocsJson, render_items: RenderIt
 
     if (item.docid != null) {
       views.push(await add_document_standalone(docs[item.docid], element, roots, item.use_for_title))
-    } else if (item.token != null) {
-      const websocket_url = _get_ws_url(app_path, absolute_url)
-      logger.debug(`embed: computed ws url: ${websocket_url}`)
-
-      try {
-        views.push(await add_document_from_session(websocket_url, item.token, element, roots, item.use_for_title))
-        console.log("Bokeh items were rendered successfully")
-      } catch (error) {
-        if (settings.dev) {
-          throw error
-        } else {
-          console.error("Error rendering Bokeh items:", error)
-        }
-      }
     } else {
-      throw new Error("Error rendering Bokeh items: either 'docid' or 'token' was expected.")
+      throw new Error("Error rendering Bokeh items: 'docid' was expected.")
     }
   }
 

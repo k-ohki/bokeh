@@ -17,10 +17,7 @@ import pytest ; pytest
 #-----------------------------------------------------------------------------
 
 # Standard library imports
-import sys
 from os.path import dirname, join
-from pathlib import Path
-from types import ModuleType, SimpleNamespace
 
 # Bokeh imports
 from bokeh import models
@@ -29,7 +26,6 @@ from bokeh.document import Document
 from bokeh.embed.bundle import URL, extension_dirs
 from bokeh.ext import build
 from bokeh.resources import CDN, INLINE, Resources
-from tests.support.util.env import envset
 
 # Module under test
 import bokeh.embed.bundle as beb # isort:skip
@@ -39,8 +35,6 @@ import bokeh.embed.bundle as beb # isort:skip
 #-----------------------------------------------------------------------------
 
 ABSOLUTE = Resources(mode="absolute")
-SERVER = Resources(mode="server")
-
 def plot() -> models.Plot:
     from bokeh.plotting import figure
     plot = figure()
@@ -130,25 +124,6 @@ class Test_bundle_custom_extensions:
         assert len(bundle.js_files) == 2
         assert bundle.js_files[1] == URL("https://unpkg.com/latex_label@0.0.1/dist/latex_label.js")
 
-    def test_with_Server_resources(self) -> None:
-        from latex_label import LatexLabel
-        plot = models.Plot()
-        plot.add_layout(LatexLabel(x=0, y=0))
-        bundle = beb.bundle_for_objs_and_resources([plot], SERVER)
-        version_hash = "6b13789e43e5485634533de16a65d8ba9d34c4c9758588b665805435f80eb115"
-        assert len(bundle.js_files) == 2
-        assert (bundle.js_files[1] ==
-                URL(f"http://localhost:5006/static/extensions/latex_label/latex_label.js?v={version_hash}"))
-
-    def test_with_Server_resources_dev(self) -> None:
-        from latex_label import LatexLabel
-        plot = models.Plot()
-        plot.add_layout(LatexLabel(x=0, y=0))
-        with envset(BOKEH_DEV="true"):
-            bundle = beb.bundle_for_objs_and_resources([plot], SERVER)
-        assert len(bundle.js_files) == 2
-        assert bundle.js_files[1] == URL("http://localhost:5006/static/extensions/latex_label/latex_label.js")
-
 class Test_bundle_ext_package_no_main:
 
     @classmethod
@@ -175,13 +150,6 @@ class Test_bundle_ext_package_no_main:
         bundle = beb.bundle_for_objs_and_resources([model], CDN)
         assert len(bundle.js_files) == 1
         assert len(bundle.js_raw) == 2
-
-    def test_with_Server_resources(self) -> None:
-        from ext_package_no_main import AModel
-        model = AModel()
-        bundle = beb.bundle_for_objs_and_resources([model], SERVER)
-        assert len(bundle.js_files) == 2
-        assert len(bundle.js_raw) == 1
 
 #-----------------------------------------------------------------------------
 # Private API
@@ -327,34 +295,3 @@ class Test__use_mathjax:
 # Code
 #-----------------------------------------------------------------------------
 
-
-def test_bundle_extensions_skips_dynamically_created_application_modules(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    app_name = "bokeh_app_0123456789abcdef0123456789abcdef"
-    extension_name = "application_extension"
-    base_dir = tmp_path / extension_name
-    base_dir.mkdir()
-    (base_dir / "bokeh.ext.json").write_text("{}")
-    dist_dir = base_dir / "dist"
-    dist_dir.mkdir()
-    artifact = dist_dir / f"{extension_name}.min.js"
-    artifact.write_text("globalThis.extension = true")
-    module = ModuleType(extension_name)
-    module.__file__ = str(base_dir / "__init__.py")
-    monkeypatch.setitem(sys.modules, extension_name, module)
-
-    class ApplicationModel:
-        __view_module__ = f"{app_name}.models"
-
-    class ExtensionModel:
-        __view_module__ = f"{extension_name}.models"
-
-    monkeypatch.setattr(beb, "HasProps", SimpleNamespace(model_class_reverse_map={
-        "ApplicationModel": ApplicationModel,
-        "ExtensionModel": ExtensionModel,
-    }))
-    monkeypatch.setattr(beb, "extension_dirs", {})
-    [bundle] = beb._bundle_extensions(None, Resources(mode="server"))
-    assert bundle.artifact_path == artifact
-    assert extension_name in beb.extension_dirs

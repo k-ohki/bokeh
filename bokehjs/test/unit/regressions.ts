@@ -895,8 +895,6 @@ describe("Bug", () => {
             js_event_callbacks: {type: "map"},
             subscribed_events: {type: "set"},
             syncable: true,
-            reconnect_session: true,
-            notify_connection_status: true,
             notifications: {
               type: "object",
               name: "Notifications",

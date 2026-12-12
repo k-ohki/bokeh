@@ -29,7 +29,6 @@ ROOT_DIR = Path(__file__).absolute().resolve().parent.parent
 
 __all__ = (
     "bokehjs_path",
-    "server_path",
     "static_path",
 )
 
@@ -37,22 +36,16 @@ __all__ = (
 # General API
 #-----------------------------------------------------------------------------
 
-def server_path() -> Path:
-    """ Get the location of the server subpackage.
-
-    """
-    return ROOT_DIR / "server"
-
 def static_path() -> Path:
-    """ Get the location of server's static directory.
+    """ Get the location of the bundled BokehJS static directory.
 
     """
-    return server_path() / "static"
+    return ROOT_DIR / "static"
 
 def bokehjs_path(dev: bool = False) -> Path:
     """ Get the location of the bokehjs source files.
 
-    By default the files in ``bokeh/server/static`` are used.  If ``dev``
+    By default the files in ``bokeh/static`` are used.  If ``dev``
     is ``True``, then the files in ``bokehjs/build`` preferred. However,
     if not available, then a warning is issued and the former files are
     used as a fallback.

@@ -82,7 +82,7 @@ local defaults
 
     .. code-block:: python
 
-        settings.resources(default="server")
+        settings.resources(default="absolute")
 
     Local defaults have lower precedence than every other setting mechanism
     except global defaults.
@@ -149,7 +149,7 @@ from typing import (
 import yaml
 
 # Bokeh imports
-from .util.paths import bokehjs_path, server_path
+from .util.paths import bokehjs_path
 
 if TYPE_CHECKING:
     from .core.types import PathLike
@@ -318,37 +318,6 @@ def convert_validation(value: str | ValidationLevel) -> ValidationLevel:
         return cast(ValidationLevel, lowered)
 
     raise ValueError(f"Cannot convert {value!r} to validation level, valid values are: {VALID_LEVELS!r}")
-
-def convert_ico_path(value: str) -> str:
-    '''Convert a string to an .ico path
-
-    Args:
-        value (str):
-            A string value to convert to a .ico path
-
-    Returns:
-        string
-
-    Raises:
-        ValueError
-
-    '''
-    lowered = value.lower()
-
-    if lowered == "none":
-        return "none"
-
-    if lowered == "default":
-        return str(server_path() / "views" / "bokeh.ico")
-
-    # undocumented
-    if lowered == "default-dev":
-        return str(server_path() / "views" / "bokeh-dev.ico")
-
-    if not value.endswith(".ico"):
-        raise ValueError(f"Cannot convert {value!r} to valid .ico path")
-
-    return value
 
 class _Unset: pass
 
@@ -549,8 +518,6 @@ class PrioritizedSetting[T]:
             return "List[String]"
         if self._convert is convert_validation:
             return "Validation Level"
-        if self._convert is convert_ico_path:
-            return "Ico Path"
         raise RuntimeError("unreachable")
 
     @property
@@ -617,19 +584,6 @@ class Settings:
     def dev(self) -> bool:
         return is_dev()
 
-    allowed_ws_origin = PrioritizedSetting[list[str]]("allowed_ws_origin", "BOKEH_ALLOW_WS_ORIGIN", default=[], convert=convert_str_seq, help="""
-    A comma-separated list of allowed websocket origins for Bokeh server applications.
-    """)
-
-    auth_module = PrioritizedSetting[str | None]("auth_module", "BOKEH_AUTH_MODULE", default=None, help="""
-    A path to a Python modules that implements user authentication functions for
-    the Bokeh server.
-
-    .. warning::
-        The contents of this module will be executed!
-
-    """)
-
     browser = PrioritizedSetting[str | None]("browser", "BOKEH_BROWSER", default=None, dev_default="none", help="""
     The default browser that Bokeh should use to show documents with.
 
@@ -666,12 +620,6 @@ class Settings:
     The default is level 2.
     """)
 
-    cookie_secret = PrioritizedSetting[str | None]("cookie_secret", "BOKEH_COOKIE_SECRET", default=None, help="""
-    Configure the ``cookie_secret`` setting in Tornado. This value is required
-    if you use ``get_secure_cookie`` or ``set_secure_cookie``.  It should be a
-    long, random sequence of bytes
-    """)
-
     docs_cdn = PrioritizedSetting[str | None]("docs_cdn", "BOKEH_DOCS_CDN", default=None, help="""
     The version of BokehJS that should be use for loading CDN resources when
     building the docs.
@@ -695,13 +643,6 @@ class Settings:
     will build docs that use BokehJS version ``1.4.0rc1`` from CDN.
     """)
 
-    docs_version = PrioritizedSetting[str | None]("docs_version", "BOKEH_DOCS_VERSION", default=None, help="""
-    The Bokeh version to stipulate when building the docs.
-
-    This setting is necessary to re-deploy existing versions of docs with new
-    fixes or changes.
-    """)
-
     export_backend: PrioritizedSetting[str] = PrioritizedSetting("export_backend", "BOKEH_EXPORT_BACKEND", default="auto", help="""
     Which browser backend to use for PNG and SVG export.
 
@@ -716,19 +657,6 @@ class Settings:
 
     This can also be overridden per-call via the ``backend`` parameter
     on ``export_png``, ``export_svg``, etc.
-    """)
-
-    ico_path: PrioritizedSetting[str] = PrioritizedSetting("ico_path", "BOKEH_ICO_PATH",
-        default="default", dev_default="default-dev", convert=convert_ico_path, help="""
-    Configure the file path to a .ico file for the Bokeh server to use as a
-    favicon.ico file.
-
-    The value should be the full path to a .ico file, or one the following
-    special values:
-
-    - ``default`` to use the default project .ico file
-    - ``none`` to turn off favicon.ico support entirely
-
     """)
 
     ignore_filename = PrioritizedSetting[bool]("ignore_filename", "BOKEH_IGNORE_FILENAME", default=False, convert=convert_bool, help="""
@@ -798,7 +726,7 @@ class Settings:
 
     """)
 
-    resources: PrioritizedSetting[ResourcesMode] = PrioritizedSetting("resources", "BOKEH_RESOURCES", default="cdn", dev_default="server", help="""
+    resources: PrioritizedSetting[ResourcesMode] = PrioritizedSetting("resources", "BOKEH_RESOURCES", default="inline", dev_default="absolute-dev", help="""
     What kind of BokehJS resources to configure, e.g ``inline`` or ``cdn``
 
     See the :class:`~bokeh.resources.Resources` class reference for full details.
@@ -810,28 +738,10 @@ class Settings:
     See the :class:`~bokeh.resources.Resources` class reference for full details.
     """)
 
-    default_server_host = PrioritizedSetting[str]("default_server_host", "BOKEH_DEFAULT_SERVER_HOST", default="localhost", help="""
-    Allows to define the default host used by Bokeh's server and resources.
-    """)
-
-    default_server_port = PrioritizedSetting[int]("default_server_port", "BOKEH_DEFAULT_SERVER_PORT", default=5006, convert=convert_int, help="""
-    Allows to define the default port used by Bokeh's server and resources.
-    """)
-
-    secret_key = PrioritizedSetting[str | None]("secret_key", "BOKEH_SECRET_KEY", default=None, help="""
-    A long, cryptographically-random secret unique to a Bokeh deployment.
-    """)
-
     serialize_include_defaults = PrioritizedSetting[bool]("serialize_include_defaults", "BOKEH_SERIALIZE_INCLUDE_DEFAULTS", default=False, help="""
     Whether to include default values when serializing ``HasProps`` instances.
 
     This is primarily useful for testing, debugging serialization/protocol and other internal purpose.
-    """)
-
-    sign_sessions = PrioritizedSetting[bool]("sign_sessions", "BOKEH_SIGN_SESSIONS", default=False, help="""
-    Whether the Bokeh server should only allow sessions signed with a secret key.
-
-    If True, ``BOKEH_SECRET_KEY`` must also be set.
     """)
 
     simple_ids = PrioritizedSetting[bool]("simple_ids", "BOKEH_SIMPLE_IDS", default=True, convert=convert_bool, help="""
@@ -839,18 +749,6 @@ class Settings:
 
     If False, Bokeh will use UUIDs for object identifiers. This might be needed,
     e.g., if multiple processes are contributing to a single Bokeh Document.
-    """)
-
-    ssl_certfile = PrioritizedSetting[str | None]("ssl_certfile", "BOKEH_SSL_CERTFILE", default=None, help="""
-    The path to a certificate file for SSL termination.
-    """)
-
-    ssl_keyfile = PrioritizedSetting[str | None]("ssl_keyfile", "BOKEH_SSL_KEYFILE", default=None, help="""
-    The path to a private key file for SSL termination.
-    """)
-
-    ssl_password = PrioritizedSetting[str | None]("ssl_password", "BOKEH_SSL_PASSWORD", default=None, help="""
-    A password to decrypt the SSL keyfile, if necessary.
     """)
 
     validation_level = PrioritizedSetting[ValidationLevel]("validation_level", "BOKEH_VALIDATION_LEVEL",
@@ -863,17 +761,6 @@ class Settings:
     - ``errors``: exception raised on errors (but not on warnings)
     - ``all``: exception raised on both errors and warnings
 
-    """)
-
-    xsrf_cookies = PrioritizedSetting[bool]("xsrf_cookies", "BOKEH_XSRF_COOKIES", default=False, convert=convert_bool, help="""
-    Whether to enable Tornado XSRF cookie protection on the Bokeh server. This
-    is only applicable when also using an auth module or custom handlers. See
-
-    https://www.tornadoweb.org/en/stable/guide/security.html#cross-site-request-forgery-protection
-
-    for more information about XSRF protection in Tornado. All PUT, POST, and
-    DELETE handlers will need to be appropriately instrumented when this setting
-    is active.
     """)
 
     # Non-settings methods
@@ -918,18 +805,6 @@ class Settings:
         except Exception:
             raise RuntimeError(f"Could not load Bokeh config file: {location}")
 
-    def secret_key_bytes(self) -> bytes | None:
-        ''' Return the secret_key, converted to bytes and cached.
-
-        '''
-        if not hasattr(self, '_secret_key_bytes'):
-            key = self.secret_key()
-            if key is None:
-                self._secret_key_bytes = None
-            else:
-                self._secret_key_bytes = key.encode("utf-8")
-        return self._secret_key_bytes
-
     def _try_load_config(self, locations: Sequence[Path]) -> dict[str, Any]:
         for location in locations:
             try:
@@ -949,14 +824,3 @@ class Settings:
 
 settings = Settings()
 
-_secret_key = settings.secret_key()
-if _secret_key is not None and len(_secret_key) < 32:
-    from .util.warnings import warn
-
-    warn("BOKEH_SECRET_KEY is recommended to have at least 32 bytes of entropy chosen with a cryptographically-random algorithm")
-del _secret_key
-
-if settings.sign_sessions() and settings.secret_key() is None:
-    from .util.warnings import warn
-
-    warn("BOKEH_SECRET_KEY must be set if BOKEH_SIGN_SESSIONS is set to True")

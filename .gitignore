@@ -73,3 +73,10 @@ examples-report.html
 
 # OS junk
 .DS_Store
+
+# bundled BokehJS (copied at install time)
+/src/bokeh/static/js
+/src/bokeh/static/lib
+
+# tools
+.ruff_cache

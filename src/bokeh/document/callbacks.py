@@ -47,19 +47,13 @@ from .events import (
     ModelChangedEvent,
     RootAddedEvent,
     RootRemovedEvent,
-    SessionCallbackAdded,
-    SessionCallbackRemoved,
     TitleChangedEvent,
 )
-from .locking import UnlockedDocumentProxy
 
 if TYPE_CHECKING:
-    from ..application.application import SessionDestroyedCallback
     from ..core.enums import HoldPolicyType
     from ..core.has_props import Setter
     from ..model import Model
-    from ..server.callbacks import SessionCallback
-    from . import DocumentLike
     from .document import Document
     from .events import (
         DocumentChangeCallback,
@@ -79,8 +73,6 @@ __all__ = (
     'ModelChangedEvent',
     'RootAddedEvent',
     'RootRemovedEvent',
-    'SessionCallbackAdded',
-    'SessionCallbackRemoved',
     'TitleChangedEvent',
 )
 
@@ -110,8 +102,6 @@ class DocumentCallbackManager:
     _event_callbacks: dict[str, list[EventCallback]]
     _js_event_callbacks: dict[str, list[JSEventCallback]]
     _message_callbacks: dict[str, list[MessageCallback]]
-    _session_destroyed_callbacks: set[SessionDestroyedCallback]
-    _session_callbacks: set[SessionCallback]
 
     _subscribed_models: dict[str, set[weakref.ReferenceType[Model]]]
 
@@ -132,8 +122,6 @@ class DocumentCallbackManager:
         self._event_callbacks = defaultdict(list)
         self._js_event_callbacks = defaultdict(list)
         self._message_callbacks = defaultdict(list)
-        self._session_destroyed_callbacks = set()
-        self._session_callbacks = set()
 
         self._subscribed_models = defaultdict(set)
 
@@ -145,69 +133,6 @@ class DocumentCallbackManager:
     @property
     def js_event_callbacks(self) -> dict[str, list[JSEventCallback]]:
         return self._js_event_callbacks
-
-    @property
-    def session_callbacks(self) -> list[SessionCallback]:
-        ''' A list of all the session callbacks for this document.
-
-        '''
-        return list(self._session_callbacks)
-
-    @property
-    def session_destroyed_callbacks(self) -> set[SessionDestroyedCallback]:
-        ''' A list of all the on_session_destroyed callbacks for this document.
-
-        '''
-        return self._session_destroyed_callbacks
-
-    @session_destroyed_callbacks.setter
-    def session_destroyed_callbacks(self, callbacks: set[SessionDestroyedCallback]) -> None:
-        self._session_destroyed_callbacks = callbacks
-
-    def add_session_callback[T: SessionCallback](self, callback_obj: T, callback: Callback, one_shot: bool) -> T:
-        ''' Internal implementation for adding session callbacks.
-
-        Args:
-            callback_obj (SessionCallback) :
-                A session callback object that wraps a callable and is
-                passed to ``trigger_on_change``.
-
-            callback (callable) :
-                A callable to execute when session events happen.
-
-            one_shot (bool) :
-                Whether the callback should immediately auto-remove itself
-                after one execution.
-
-        Returns:
-            SessionCallback : passed in as ``callback_obj``.
-
-        Raises:
-            ValueError, if the callback has been previously added
-
-        '''
-        doc = self._document()
-        if doc is None:
-            raise RuntimeError("Attempting to add session callback to already-destroyed Document")
-
-        actual_callback: Callback
-        if one_shot:
-            @wraps(callback)
-            def remove_then_invoke() -> None | Awaitable[None]:
-                if callback_obj in self._session_callbacks:
-                    self.remove_session_callback(callback_obj)
-                return callback()
-            actual_callback = remove_then_invoke
-        else:
-            actual_callback = callback
-
-        callback_obj._callback = _wrap_with_curdoc(doc, actual_callback)
-        self._session_callbacks.add(callback_obj)
-
-        # emit event so the session is notified of the new callback
-        self.trigger_on_change(SessionCallbackAdded(doc, callback_obj))
-
-        return callback_obj
 
     def destroy(self) -> None:
         ''' Clean up references to the Documents models
@@ -326,15 +251,6 @@ class DocumentCallbackManager:
     def on_message(self, msg_type: str, *callbacks: MessageCallback) -> None:
         self._message_callbacks[msg_type].extend(callbacks)
 
-    def on_session_destroyed(self, *callbacks: SessionDestroyedCallback) -> None:
-        ''' Provide callbacks to invoke when the session serving the Document
-        is destroyed
-
-        '''
-        for callback in callbacks:
-            _check_callback(callback, ('session_context',))
-            self._session_destroyed_callbacks.add(callback)
-
     def remove_on_change(self, *callbacks: Any) -> None:
         ''' Remove a callback added earlier with ``on_change``.
 
@@ -352,31 +268,6 @@ class DocumentCallbackManager:
         message_callbacks = self._message_callbacks.get(msg_type, None)
         if message_callbacks is not None and callback in message_callbacks:
             message_callbacks.remove(callback)
-
-    def remove_session_callback(self, callback_obj: SessionCallback) -> None:
-        ''' Remove a callback added earlier with ``add_periodic_callback``,
-        ``add_timeout_callback``, or ``add_next_tick_callback``.
-
-        Returns:
-            None
-
-        Raises:
-            KeyError, if the callback was never added
-
-        '''
-        try:
-            callback_objs = [callback_obj]
-            self._session_callbacks.remove(callback_obj)
-        except KeyError:
-            raise ValueError("callback already ran or was already removed, cannot be removed again")
-
-        doc = self._document()
-        if doc is None:
-            return
-
-        # emit event so the session is notified and can remove the callback
-        for callback_obj in callback_objs:
-            self.trigger_on_change(SessionCallbackRemoved(doc, callback_obj))
 
     def subscribe(self, key: str, model: Model) -> None:
         self._subscribed_models[key].add(weakref.ref(model))
@@ -462,9 +353,7 @@ class DocumentCallbackManager:
 def invoke_with_curdoc[T](doc: Document, f: Callable[[], T]) -> T:
     from ..io.doc import patch_curdoc
 
-    curdoc: DocumentLike = UnlockedDocumentProxy(doc) if getattr(f, "nolock", False) else doc
-
-    with patch_curdoc(curdoc):
+    with patch_curdoc(doc):
         return f()
 
 

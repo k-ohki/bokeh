@@ -15,7 +15,6 @@ dependencies = [
     "packaging >=16.8",
     "pillow >=7.1.0",
     "pyyaml >=3.10",
-    "tornado >=6.2; sys_platform != 'emscripten'",
     "xyzservices >=2021.09.1",
 ]
 authors = [
@@ -69,12 +68,7 @@ all = [
 ]
 
 [project.urls]
-homepage = "https://bokeh.org"
-documentation = "https://docs.bokeh.org"
-repository = "https://github.com/bokeh/bokeh"
-
-[project.scripts]
-bokeh = "bokeh.__main__:main"
+repository = "https://github.com/k-ohki/bokeh"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -132,7 +126,7 @@ omit = ["*/tmp/tmp*.py"]
 [tool.mypy]
 python_version = "3.12"
 mypy_path = "src/typings/"
-files = ["src/typings", "src/bokeh", "release", "tests"]
+files = ["src/typings", "src/bokeh", "tests"]
 
 strict = true
 

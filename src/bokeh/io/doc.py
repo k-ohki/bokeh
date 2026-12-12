@@ -24,7 +24,7 @@ log = logging.getLogger(__name__)
 import weakref
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import Generator, cast
+from typing import Generator
 
 # Bokeh imports
 from ..document import Document, DocumentLike
@@ -50,18 +50,13 @@ def curdoc() -> Document:
     Returns:
         Document : the current default document object.
 
-    .. note::
-        Inside a callback decorated with
-        :func:`~bokeh.document.without_document_lock`, this function returns
-        a restricted proxy that permits only safe next-tick callbacks.
-
     '''
     patched_curdocs = _PATCHED_CURDOCS.get()
     if len(patched_curdocs) > 0:
         doc = patched_curdocs[-1]()
         if doc is None:
             raise RuntimeError("Patched curdoc has been previously destroyed")
-        return cast(Document, doc) # UnlockedDocumentProxy enforces callback safety at runtime
+        return doc
     return curstate().document
 
 #-----------------------------------------------------------------------------

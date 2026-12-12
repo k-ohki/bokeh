@@ -16,7 +16,6 @@ import type {Axis} from "../models/axes/axis"
 import type {LegendItem} from "../models/annotations/legend_item"
 import type {Factor} from "../models/ranges/factor_range"
 import type {ClearInput} from "../models/widgets/input_widget"
-import type {ClientConnection} from "../client/connection"
 import type {FileInputChange} from "../models/widgets/file_input"
 
 Deserializer.register("event", (rep: BokehEventRep, deserializer: Deserializer): BokehEvent => {
@@ -35,12 +34,7 @@ export type BokehEventType =
   ModelEventType
 
 export type DocumentEventType =
-  "document_ready" |
-  ConnectionEventType
-
-export type ConnectionEventType =
-  "connection_lost" |
-  "client_reconnected"
+  "document_ready"
 
 export type ModelEventType =
   "axis_click" |
@@ -86,8 +80,6 @@ export type BokehEventMap = {
   axis_click: AxisClick
   button_click: ButtonClick
   clear_input: ClearInput
-  connection_lost: ConnectionLost
-  client_reconnected: ClientReconnected
   document_ready: DocumentReady
   doubletap: DoubleTap
   file_input_change: FileInputChange
@@ -218,52 +210,6 @@ export abstract class DocumentEvent extends BokehEvent {}
 export class DocumentReady extends DocumentEvent {
   protected get event_values(): Attrs {
     return {}
-  }
-}
-
-export abstract class ConnectionEvent extends DocumentEvent {}
-
-/**
- * Announce when a WebSocket connection was disconnected.
- *
- * @member timestamp when the last connection attempt was made
- * @member attempts  the number of times reconnection was attempted
- * @member timeout   milliseconds till next reconnection attempt or `null`
- *                   indicating that no further attempts will be made
- */
-export class ConnectionLost extends ConnectionEvent {
-  readonly timestamp = Date.now()
-
-  constructor(private readonly connection: WeakRef<ClientConnection>, readonly attempts: number, readonly timeout: number | null) {
-    super()
-  }
-
-  protected get event_values(): Attrs {
-    const {timestamp, attempts, timeout} = this
-    return {timestamp, attempts, timeout}
-  }
-
-  static {
-    this.prototype.event_name = "connection_lost"
-    this.prototype.publish = false
-  }
-
-  reconnect(): void {
-    void this.connection.deref()?.reconnect()
-  }
-}
-
-/**
- * Announce when a connection to the client has been reconnected.
- */
-export class ClientReconnected extends ConnectionEvent {
-
-  protected get event_values(): Attrs {
-    return {}
-  }
-
-  static {
-    this.prototype.event_name = "client_reconnected"
   }
 }
 

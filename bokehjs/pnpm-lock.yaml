@@ -222,27 +222,6 @@ importers:
 
   src/lib: {}
 
-  src/server:
-    devDependencies:
-      '@types/node':
-        specifier: ^22.7.4
-        version: 22.7.4
-      '@types/ws':
-        specifier: ^8.5.10
-        version: 8.5.10
-      '@types/yargs':
-        specifier: ^17.0.32
-        version: 17.0.32
-      chalk:
-        specifier: ^4.1.2
-        version: 4.1.2
-      ws:
-        specifier: ^8.18.0
-        version: 8.21.0
-      yargs:
-        specifier: ^17.7.2
-        version: 17.7.2
-
   test:
     devDependencies:
       '@types/cli-progress':
@@ -845,9 +824,6 @@ packages:
 
   '@types/which@3.0.3':
     resolution: {integrity: sha512-2C1+XoY0huExTbs8MQv1DuS5FS86+SEjdM9F/+GS61gg5Hqbtj8ZiDSx8MfWcyei907fIPbfPGCOrNUTnVHY1g==}
-
-  '@types/ws@8.5.10':
-    resolution: {integrity: sha512-vmQSUcfalpIq0R9q7uTo2lXs6eGIpt9wtnLdMv9LVpIjCA/+ufZRozlVoVelIYixx1ugCBKDhn89vnsEGOCx9A==}
 
   '@types/yargs-parser@21.0.3':
     resolution: {integrity: sha512-I4q9QU9MQv4oEOz4tAHJtNz1cwuLxn2F3xcc2iV5WdqLPpUnj30aUuxt1mAxYTG+oe8CZMV/+6rU4S4gRDzqtQ==}
@@ -2071,18 +2047,6 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
   xmldom-sre@0.1.31:
     resolution: {integrity: sha512-f9s+fUkX04BxQf+7mMWAp5zk61pciie+fFLC9hX9UVvCeJQfNHRHXpeo5MPcR0EUf57PYLdt+ZO4f3Ipk2oZUw==}
     engines: {node: '>=0.1'}
@@ -2500,10 +2464,6 @@ snapshots:
     optional: true
 
   '@types/which@3.0.3': {}
-
-  '@types/ws@8.5.10':
-    dependencies:
-      '@types/node': 22.7.4
 
   '@types/yargs-parser@21.0.3': {}
 
@@ -3767,8 +3727,6 @@ snapshots:
   wrappy@1.0.2: {}
 
   ws@7.5.10: {}
-
-  ws@8.21.0: {}
 
   xmldom-sre@0.1.31: {}
 

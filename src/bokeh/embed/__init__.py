@@ -4,7 +4,7 @@
 #
 # The full license is in the file LICENSE.txt, distributed with this software.
 #-----------------------------------------------------------------------------
-''' Provide functions for embedding Bokeh standalone and server content in
+''' Provide functions for embedding Bokeh standalone content in
 web pages.
 
 '''
@@ -22,7 +22,6 @@ log = logging.getLogger(__name__)
 #-----------------------------------------------------------------------------
 
 # Bokeh imports
-from .server import server_document, server_session
 from .standalone import (
     autoload_static,
     components,
@@ -40,8 +39,6 @@ __all__ = (
     'components',
     'file_html',
     'json_item',
-    'server_document',
-    'server_session',
     'RenderRoot',
 )
 

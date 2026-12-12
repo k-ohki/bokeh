@@ -13,7 +13,6 @@ import {task, task2, success, passthrough, BuildError} from "../task.js"
 import * as paths from "../paths.js"
 import {platform, find_port, retry, terminate, keep_alive} from "./_util.js"
 import {compile_typescript} from "./_util.js"
-import {start_server as start_js_server} from "./server.js"
 
 import {Linker} from "#compiler/linker.js"
 import * as preludes from "#compiler/prelude.js"
@@ -360,12 +359,12 @@ export const build_unit = task("test:build:unit", [
   await bundle("unit")
 })
 
-task2("test:unit", [start, start_js_server, build_unit], async ([devtools_port, server_port]) => {
+task2("test:unit", [start, build_unit], async ([devtools_port, server_port]) => {
   await devtools(devtools_port, server_port, "unit")
   return success(undefined)
 })
 
-task2("test:unit:minified", [start, start_js_server, build_unit], async ([devtools_port, server_port]) => {
+task2("test:unit:minified", [start, build_unit], async ([devtools_port, server_port]) => {
   await devtools(devtools_port, server_port, "unit", undefined, false)
   return success(undefined)
 })
