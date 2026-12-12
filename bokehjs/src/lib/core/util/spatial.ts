@@ -113,6 +113,11 @@ export class SpatialIndex {
   private _n_total_nodes: number
   private _coordinate_index_position: number
 
+  // The tree (Hilbert sort + internal nodes) is built lazily on the first
+  // spatial query. Renderers that only need `bbox` (e.g. lines without
+  // hit-testing tools) never pay the O(n log n) build cost.
+  private _pending_build: boolean = false
+
   private minX: number
   private minY: number
   private maxX: number
@@ -254,7 +259,23 @@ export class SpatialIndex {
     if (this.n_items === 0) {
       return
     }
-    this.build_index()
+    const index = this._coordinate_index_position >> this.shift_factor_bbox
+    if (index !== this.n_items) {
+      throw new Error(`Index is at wrong position, added ${index} items when expected ${this.n_items}.`)
+    }
+    this._pending_build = true
+  }
+
+  /** Whether the search tree has been materialized. */
+  get is_built(): boolean {
+    return !this._pending_build && this._coordinate_index_position === this._bboxes.length
+  }
+
+  private _ensure_built(): void {
+    if (this._pending_build) {
+      this._pending_build = false
+      this.build_index()
+    }
   }
 
   get bbox(): Rect {
@@ -300,10 +321,13 @@ export class SpatialIndex {
     maxY: number,
     leaf_fn: LeafFn,
   ): void {
-    const {_coordinate_index_position, _bboxes, n_items} = this
-    if (n_items === 0) {
+    if (this.n_items === 0) {
       return
     }
+
+    this._ensure_built()
+
+    const {_coordinate_index_position, _bboxes} = this
 
     if (_coordinate_index_position !== _bboxes.length) {
       throw new Error("Data is not yet indexed - call finish().")

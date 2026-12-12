@@ -4113,6 +4113,7 @@
     line_cap: "butt",
     line_dash: [],
     line_dash_offset: 0,
+    decimation: "none",
   },
   Marker: {
     __extends__: [

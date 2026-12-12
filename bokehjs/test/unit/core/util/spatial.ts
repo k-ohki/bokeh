@@ -286,4 +286,26 @@ describe("core/util/spatial module", () => {
 
   })
 
+  describe("lazy tree construction", () => {
+
+    it("should not build the tree until queried", () => {
+      const index = new SpatialIndex(100)
+      for (const i of range(100)) {
+        index.add_point(i, 2*i)
+      }
+      index.finish()
+      expect(index.is_built).to.be.false
+      expect(index.bbox).to.be.equal({x0: 0, y0: 0, x1: 99, y1: 198})
+      expect(index.is_built).to.be.false
+      expect(index.bounds(bbox.x_range(10, 20))).to.be.equal({x0: 10, y0: 20, x1: 20, y1: 40})
+      expect(index.is_built).to.be.true
+      expect(index.indices(bbox.x_range(10, 12)).count).to.be.equal(3)
+    })
+
+    it("should validate item count in finish()", () => {
+      const index = new SpatialIndex(3)
+      index.add_point(0, 0)
+      expect(() => index.finish()).to.throw()
+    })
+  })
 })
