@@ -1,10 +1,11 @@
 """Run one example script and write its output(s) as HTML pages for the site.
 
-usage: python run_example.py EXAMPLE.py OUT_DIR STEM STATIC_DIR
+usage: python run_example.py EXAMPLE.py OUT_DIR STEM STATIC_DIR MANIFEST
 
 ``show()`` / ``save()`` / ``file_html()`` are redirected so that every page is
 written to OUT_DIR/STEM[-N].html and loads BokehJS from STATIC_DIR (shared by
-all pages) instead of inlining it. Prints the written file names, one per line.
+all pages) instead of inlining it. The written file names are stored in
+MANIFEST, one per line (stdout belongs to the example).
 """
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ import runpy
 import sys
 from pathlib import Path
 
-example, out_dir, stem, static_dir = sys.argv[1:]
+example, out_dir, stem, static_dir, manifest = sys.argv[1:]
 example_path = Path(example).resolve()
 out = Path(out_dir).resolve()
 out.mkdir(parents=True, exist_ok=True)
@@ -65,4 +66,4 @@ for p in sorted(example_path.parent.glob("*.html")):
     if before.get(p) != p.stat().st_mtime:
         p.replace(next_name())
 
-print("\n".join(written))
+Path(manifest).write_text("\n".join(written), encoding="utf-8")
