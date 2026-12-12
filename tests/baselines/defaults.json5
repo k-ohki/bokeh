@@ -7382,12 +7382,6 @@
       name: "unset",
     },
   },
-  ActionItem: {
-    __extends__: "MenuItem",
-  },
-  CheckableItem: {
-    __extends__: "MenuItem",
-  },
   DividerItem: {
     __extends__: "Model",
   },

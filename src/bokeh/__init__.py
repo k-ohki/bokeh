@@ -58,16 +58,6 @@ __version__ = importlib_metadata.version("bokeh")
 # General API
 #-----------------------------------------------------------------------------
 
-def download() -> None:
-    from .util.deprecation import deprecated
-
-    deprecated(
-        "bokeh.download() is deprecated and will be removed in Bokeh 4.0. "
-        "All sample data is available in the 'bokeh_sampledata' package. "
-        "Use 'pip install bokeh_sampledata' or 'conda install bokeh_sampledata' "
-        "to install it.",
-    )
-
 def license() -> None:
     ''' Print the Bokeh license to the console.
 

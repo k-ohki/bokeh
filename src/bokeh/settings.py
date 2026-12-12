@@ -884,17 +884,6 @@ class Settings:
         '''
         return bokehjs_path(self.dev)
 
-    def bokehjsdir(self) -> str:
-        ''' The location of the BokehJS source tree.
-
-        .. deprecated:: 3.4.0
-            Use ``bokehjs_path()`` method instead.
-        '''
-        from .util.deprecation import deprecated
-
-        deprecated((3, 4, 0), "bokehjsdir()", "bokehjs_path() method")
-        return str(self.bokehjs_path())
-
     def css_files(self) -> list[str]:
         ''' The CSS files in the BokehJS directory.
 

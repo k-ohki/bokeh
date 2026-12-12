@@ -281,22 +281,10 @@ class NumberSpec(DataSpec):
 
     """
 
-    def __init__(self, default: Any = Undefined, *, help: str | None = None, accept_datetime: bool = True, accept_timedelta: bool = True) -> None:
+    def __init__(self, default: Any = Undefined, *, help: str | None = None) -> None:
         super().__init__(Float, default=default, help=help)
-
-        if accept_timedelta:
-            self.accepts(TimeDelta, convert_timedelta_type)
-        else:
-            from ...util.deprecation import deprecated
-
-            deprecated((3, 7, 0), "NumberSpec(..., accept_datetime=False)", "FloatSpec()")
-
-        if accept_datetime:
-            self.accepts(Datetime, convert_datetime_type)
-        else:
-            from ...util.deprecation import deprecated
-
-            deprecated((3, 7, 0), "NumberSpec(..., accept_timedelta=False)", "FloatSpec()")
+        self.accepts(TimeDelta, convert_timedelta_type)
+        self.accepts(Datetime, convert_datetime_type)
 
 class AlphaSpec(FloatSpec):
 
