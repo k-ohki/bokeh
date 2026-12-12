@@ -45,6 +45,15 @@ python -m pytest tests/unit
 1. BokehJS: pnpm install → build → lint → `pnpm run test:ci`。ビルド済みのバンドルを artifact として渡す
 2. Python: バンドルを受け取って `pip install -e .` → `test_defaults.py` → `tests/unit`
 
+## Pages
+
+`.github/workflows/pages.yml` が main への push ごとにサイトを作り、`gh-pages` ブランチに公開する（https://k-ohki.github.io/bokeh/）。
+
+- 生成スクリプト: `site/build.py`。`examples/` の各サンプルを `site/run_example.py` で実行し、描画結果とコードのページを作る。BokehJS は全ページで共有（`static/js`）。README と CHANGES.md は「使い方」「変更点」ページになる
+- サンプルが1件でも失敗するとビルドが失敗する。`advanced/extensions`（npm でのビルドが必要）と `output/apis`（Web サーバーを起動する）は対象外
+- BokehJS 直接利用のデモは `site/demos/` に手書きの HTML で置く
+- ローカル確認: `pip install markdown && python site/build.py _site` のあと `python -m http.server -d _site`
+
 ## 設計上の判断
 
 - 高速化はオプトイン（`decimation` の既定は `"none"`）。既定の描画結果は上流と同じに保つ

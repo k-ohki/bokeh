@@ -2,7 +2,7 @@
 
 Bokeh 3.10.2 を、大量データを論文品質の見た目のまま高速に描画する用途に向けて、軽量化・高速化したもの。
 対象は静的な HTML 出力と、BokehJS の直接利用（Tauri などへの組み込み）。
-以下の差分を除き、API は Bokeh 3.10 と同じ。
+以下の差分を除き、API は Bokeh 3.10 と同じ。サンプルとデモ: https://k-ohki.github.io/bokeh/
 
 ## 使えるもの・使えないもの
 
@@ -18,7 +18,7 @@ Bokeh 3.10.2 を、大量データを論文品質の見た目のまま高速に�
 | 線の min-max 間引き | `p.line(x, y, decimation="minmax")`（既定は `"none"`） | `bokehjs/src/lib/core/util/decimation.ts`、`bokehjs/src/lib/models/glyphs/line.ts` |
 | 空間インデックスの遅延構築 | 自動（hover・選択ツールがなければ構築しない） | `bokehjs/src/lib/core/util/spatial.ts` |
 
-- 間引きの効果: 1,000 万点を約 50 ms で約 6,000 点に減らす（800 px、DPR 2）。見た目は画面解像度では変わらない
+- 間引きの効果: 1,000 万点を約 50 ms で約 6,000 点に減らす（800 px、DPR 2）。各ピクセル列の最小・最大（線の形）は保たれる。線の重なりが減るため、点が密集する部分は `"none"` より細く淡く見える
 - `decimation="minmax"` の線は、`output_backend="webgl"` でも Canvas / SVG で描かれる
 - 論文用に全点を描くときは `decimation="none"`。PNG の縁を画素ぴったりにするときは `Plot(hidpi=False)`
 
