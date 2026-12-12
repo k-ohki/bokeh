@@ -34,7 +34,6 @@ export const src_dir = {
 export const test_dir = {
   defaults: join(base_dir, "test", "defaults"),
   unit: join(base_dir, "test", "unit"),
-  integration: join(base_dir, "test", "integration"),
 }
 
 export const bundles = {
