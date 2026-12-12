@@ -166,7 +166,6 @@ export function gridplot(children: GridPlotItem[] | GridPlotItem[][] | Matrix<Gr
     }
   })()
 
-  const logos = toolbars.map((toolbar) => toolbar.logo)
   const autohides = toolbars.map((toolbar) => toolbar.autohide)
   const active_drags = toolbars.map((toolbar) => toolbar.active_drag)
   const active_inspects = toolbars.map((toolbar) => toolbar.active_inspect)
@@ -184,7 +183,6 @@ export function gridplot(children: GridPlotItem[] | GridPlotItem[][] | Matrix<Gr
     return last(values)
   }
 
-  const logo = assert_unique(logos, "logo")
   const autohide = assert_unique(autohides, "autohide")
   const active_drag = assert_unique(active_drags, "active_drag")
   const active_inspect = assert_unique(active_inspects, "active_inspect")
@@ -194,7 +192,6 @@ export function gridplot(children: GridPlotItem[] | GridPlotItem[][] | Matrix<Gr
 
   const toolbar = new Toolbar({
     tools,
-    logo,
     autohide,
     active_drag,
     active_inspect,

@@ -83,9 +83,9 @@ export class ToolbarPanelView extends AnnotationView {
   }
 
   protected override _get_size(): Size {
-    const {tools, logo} = this.model.toolbar
+    const {tools} = this.model.toolbar
     return {
-      width: tools.length*30 + (logo != null ? 25 : 0) + 15, // TODO: approximate, use a proper layout instead.
+      width: tools.length*30 + 15, // TODO: approximate, use a proper layout instead.
       height: 30,
     }
   }
