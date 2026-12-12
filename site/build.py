@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import ast
 import html
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 import markdown
 
@@ -103,22 +106,29 @@ def find_examples() -> list[Example]:
         if rel.name.startswith("_") or any(rel.as_posix().startswith(d) for d in SKIP_DIRS):
             continue
         doc = ast.get_docstring(ast.parse(path.read_text(encoding="utf-8"))) or ""
+        doc = doc.split(".. bokeh-example-metadata::")[0]  # upstream docs metadata
         result.append(Example(rel, doc=doc.strip()))
     return result
 
 
 def run_example(ex: Example, out: Path) -> Example:
-    proc = subprocess.run(
-        [sys.executable, str(SITE_SRC / "run_example.py"), str(EXAMPLES / ex.path),
-         str(out / "examples" / ex.rel_dir), ex.stem, str(out / "static")],
-        capture_output=True, text=True, timeout=300,
-    )
-    if proc.returncode != 0:
-        ex.error = (proc.stderr.strip().splitlines() or ["unknown error"])[-1]
-    else:
-        ex.outputs = [line for line in proc.stdout.splitlines() if line.endswith(".html")]
-        if not ex.outputs:
-            ex.error = "no output"
+    with tempfile.TemporaryDirectory() as tmp:
+        manifest = Path(tmp) / "outputs.txt"
+        proc = subprocess.run(
+            [sys.executable, str(SITE_SRC / "run_example.py"), str(EXAMPLES / ex.path),
+             str(out / "examples" / ex.rel_dir), ex.stem, str(out / "static"), str(manifest)],
+            capture_output=True, text=True, timeout=300,
+        )
+        if proc.returncode != 0:
+            ex.error = (proc.stderr.strip().splitlines() or ["unknown error"])[-1]
+            return ex
+        ex.outputs = manifest.read_text(encoding="utf-8").split()
+    out_dir = out / "examples" / ex.rel_dir
+    missing = [name for name in ex.outputs if not (out_dir / name).exists()]
+    if not ex.outputs:
+        ex.error = "no output"
+    elif missing:
+        ex.error = f"missing output: {missing}"
     return ex
 
 
@@ -169,6 +179,22 @@ def write_index(examples: list[Example], out: Path) -> None:
     (out / "index.html").write_text(page("Bokeh 軽量・高速版", body, 0), encoding="utf-8")
 
 
+def check_links(out: Path) -> list[str]:
+    """Return "page -> target" for every relative href/src that does not exist."""
+    broken = []
+    for page_path in sorted(out.rglob("*.html")):
+        text = page_path.read_text(encoding="utf-8", errors="ignore")
+        for url in re.findall(r'(?:href|src)="([^"#?]+)', text):
+            if urlparse(url).scheme or url.startswith(("//", "data:", "javascript:")):
+                continue
+            target = page_path.parent / unquote(url)
+            if target.is_dir():
+                target = target / "index.html"
+            if not target.exists():
+                broken.append(f"{page_path.relative_to(out)} -> {url}")
+    return broken
+
+
 def main() -> None:
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "_site").resolve()
     if out.exists():
@@ -199,8 +225,12 @@ def main() -> None:
         (out / name).write_text(page(title, render_md(ROOT / src), 0, HIGHLIGHT), encoding="utf-8")
 
     (out / ".nojekyll").touch()
+    broken = check_links(out)
+    for link in broken:
+        print(f"BROKEN LINK {link}", file=sys.stderr)
+
     print(f"built {len(ok)} examples into {out}")
-    if failed:
+    if failed or broken:
         sys.exit(1)
 
 
