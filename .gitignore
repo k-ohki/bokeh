@@ -16,6 +16,7 @@
 # HTML files
 *.html
 !/src/bokeh/core/_templates/*.html
+!/site/demos/*.html
 
 
 # node things
