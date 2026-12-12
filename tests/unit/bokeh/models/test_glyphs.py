@@ -354,10 +354,12 @@ def test_Line() -> None:
     glyph = m.Line()
     assert glyph.x == field("x")
     assert glyph.y == field("y")
+    assert glyph.decimation == "none"
     check_line_properties(glyph)
     check_properties_existence(glyph, [
         "x",
         "y",
+        "decimation",
     ], LINE, GLYPH)
 
 

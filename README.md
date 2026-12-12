@@ -1,252 +1,83 @@
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/bokeh/pm/main/assets/logos/SVG/bokeh-logo-white-text-no-padding.svg">
-  <img src="https://raw.githubusercontent.com/bokeh/pm/main/assets/logos/SVG/bokeh-logo-black-text-no-padding.svg" alt="Bokeh logo -- text is white in dark theme and black in light theme" height=60/>
-</picture>
+# bokeh (k-ohki fork)
 
-----
+論文品質の見た目を保ったまま、大量データを高速に表示するための個人用 Bokeh フォーク。
+主に Tauri アプリから BokehJS を直接使う用途を想定している。
 
-[Bokeh](https://bokeh.org) is an interactive visualization library for modern web browsers. It provides elegant, concise construction of versatile graphics and affords high-performance interactivity across large or streaming datasets. Bokeh can help anyone who wants to create interactive plots, dashboards, and data applications quickly and easily.
+- ベース: Bokeh 3.10.2（履歴は引き継がず、ソースのスナップショットのみ取り込み）
+- 方針: 既定の挙動は上流と同じ。高速化はすべてオプトイン
 
-<table>
+## 上流との違い
 
-<tr>
+### 1. Line の min-max 間引き（`decimation="minmax"`）
 
-  <td>Package</td>
+同じデバイスピクセル列に入る連続点を「最初・最後・最小・最大」の4点にまとめてから描画する。
+画面解像度では見た目が変わらず、描画コストが点数ではなくプロット幅で決まる。
 
-  <td>
-    <img src="https://img.shields.io/pypi/v/bokeh?label=Version&color=ECD078&style=for-the-badge"
-         alt="Latest package version" />
-  </td>
+| 点数 | 間引き時間 | 描画点数（800px, DPR 2） |
+|---:|---:|---:|
+| 100万 | 約9 ms | 約6,100 |
+| 1,000万 | 約51 ms | 約6,200 |
 
-  <td>
-    <a href="https://docs.bokeh.org/en/latest/docs/first_steps/installation.html">
-    <img src="https://img.shields.io/pypi/pyversions/bokeh?color=ECD078&style=for-the-badge"
-         alt="Supported Python versions" />
-    </a>
-  </td>
+- 表示範囲外の点は左右それぞれ1列にまとめるため、拡大時も軽い
+- NaN / Inf は線の切れ目として保持する
+- ヒットテストは間引き前の全データで行う
+- 選択中のサブセット描画や、点数がプロット幅に比べて少ない場合は自動で通常描画になる
+- 有効時は `output_backend="webgl"` でも Canvas/SVG で描く（CPU で間引くほうが速いため）
 
-  <td>
-    <a href="https://github.com/bokeh/bokeh/blob/-/LICENSE.txt">
-    <img src="https://img.shields.io/github/license/bokeh/bokeh.svg?color=ECD078&style=for-the-badge"
-         alt="Bokeh license (BSD 3-clause)" />
-    </a>
-  </td>
+### 2. 空間インデックスの遅延構築
 
-</tr>
+`SpatialIndex` のツリー（Hilbert ソート＋内部ノード）を、最初の空間クエリが来るまで作らない。
+hover や選択ツールを使わない線では構築を丸ごと省ける（1,000万点で約730 ms 削減）。
+`bbox`（オートレンジ）は従来どおり即時に得られる。
 
-<tr>
+## 使い方
 
-  <td>Project</td>
+Python:
 
-  <td>
-    <img src="https://img.shields.io/github/contributors-anon/bokeh/bokeh?color=ECD078&style=for-the-badge"
-         alt="Github contributors" />
-  </td>
+```python
+from bokeh.plotting import figure
 
-  <td>
-    <a href="https://numfocus.org">
-    <img src="https://img.shields.io/badge/sponsor-numfocus-ECD078?style=for-the-badge"
-         alt="Link to NumFOCUS" />
-    </a>
-  </td>
-
-  <td>
-    <a href="https://docs.bokeh.org/en/latest/">
-    <img src="https://img.shields.io/badge/documentation-latest-ECD078?style=for-the-badge"
-         alt="Link to documentation" />
-    </a>
-  </td>
-
-</tr>
-
-<tr>
-
-  <td>Downloads</td>
-
-  <td>
-    <a href="https://docs.bokeh.org/en/latest/docs/first_steps/installation.html">
-    <img src="https://img.shields.io/pypi/dm/bokeh?color=D98B43&label=pypi&logo=python&logoColor=yellow&style=for-the-badge"
-         alt="PyPI downloads per month" />
-    </a>
-  </td>
-
-  <td>
-    <a href="https://docs.bokeh.org/en/latest/docs/first_steps/installation.html">
-    <img src="https://img.shields.io/conda/d/conda-forge/bokeh?style=for-the-badge&logo=python&color=D98B43&logoColor=yellow"
-         alt="Conda downloads per month" />
-    </a>
-  </td>
-
-  <td>
-    <a href="https://www.npmjs.com/package/@bokeh/bokehjs">
-    <img src="https://img.shields.io/npm/dm/%40bokeh/bokehjs?style=for-the-badge&logo=npm&label=NPM&color=D98B43"
-         alt="NPM downloads per month" />
-    </a>
-  </td>
-
-</tr>
-
-<tr>
-
-  <td>Build</td>
-
-  <td>
-    <a href="https://github.com/bokeh/bokeh/actions">
-    <img src="https://img.shields.io/github/actions/workflow/status/bokeh/bokeh/bokeh-ci.yml?label=Bokeh-CI&logo=github&style=for-the-badge"
-         alt="Current Bokeh-CI github actions build status" />
-    </a>
-  </td>
-
-  <td>
-    <a href="https://github.com/bokeh/bokeh/actions">
-    <img src="https://img.shields.io/github/actions/workflow/status/bokeh/bokeh/bokehjs-ci.yml?label=BokehJS-CI&logo=github&style=for-the-badge"
-         alt="Current BokehJS-CI github actions build status" />
-    </a>
-  </td>
-
-  <td>
-    <a href="https://codecov.io/gh/bokeh/bokeh" >
-    <img src="https://img.shields.io/codecov/c/github/bokeh/bokeh?logo=codecov&style=for-the-badge&token=bhEzGkDUaw"
-         alt="Codecov coverage percentage" />
-    </a>
-  </td>
-
-</tr>
-
-<tr>
-
-  <td>Community</td>
-
-  <td>
-    <a href="https://discourse.bokeh.org">
-    <img src="https://img.shields.io/discourse/https/discourse.bokeh.org/posts.svg?color=blue&logo=discourse&style=for-the-badge"
-         alt="Community support on discourse.bokeh.org" />
-    </a>
-  </td>
-
-  <td>
-    <a href="https://stackoverflow.com/questions/tagged/bokeh">
-    <img src="https://img.shields.io/stackexchange/stackoverflow/t/%5Bbokeh%5D?style=for-the-badge&logo=stackoverflow&label=stackoverflow&color=blue"
-         alt="Bokeh-tagged questions on Stack Overflow" />
-     </a>
-  </td>
-
-</tr>
-
-
-</table>
-
-*Consider [making a donation](https://opencollective.com/bokeh) if you enjoy using Bokeh and want to support its development.*
-
-![4x9 image grid of Bokeh plots](https://user-images.githubusercontent.com/1078448/190840954-dc243c99-9295-44de-88e9-fafd0f4f7f8a.jpg)
-
-## Installation
-
-To install Bokeh and its required dependencies using `pip`, enter the following command at a Bash or Windows command prompt:
-```
-pip install bokeh
+p = figure(width=800, height=400, tools="pan,wheel_zoom,box_zoom,reset")  # hover なし
+p.line(x, y, decimation="minmax")
 ```
 
-To install using `conda`, enter the following command at a Bash or Windows command prompt:
+BokehJS（Tauri など）:
 
+```ts
+import {Line} from "@bokehjs/models/glyphs/line"
+
+const glyph = new Line({x: {field: "x"}, y: {field: "y"}, decimation: "minmax"})
 ```
-conda install bokeh
+
+論文用の最終出力で全点を描きたいときは `decimation="none"`（既定）に戻す。
+
+### 推奨設定（大量データ表示）
+
+- hover・選択系ツールは付けない（空間インデックスが構築されない）
+- データは `Float32Array` / `Float64Array` で渡し、更新は `source.stream()` を使う
+- 系列が多い場合は renderer をまとめる（`multi_line` など）
+
+## ビルド
+
+パッケージマネージャは pnpm を使う（`bokehjs/pnpm-workspace.yaml`、`node-linker=hoisted`）。
+
+```sh
+cd bokehjs
+pnpm install --frozen-lockfile
+node make build
 ```
 
-Refer to the [installation documentation](https://docs.bokeh.org/en/latest/docs/first_steps/installation.html) for more details.
+テスト（root 実行・コンテナ内では Chrome に `--no-sandbox` が必要なため `BOKEH_IN_DOCKER=1`）:
 
-## Resources
+```sh
+BOKEH_IN_DOCKER=1 node make test:unit
+BOKEH_IN_DOCKER=1 node make test:defaults
+node make lint
+```
 
-Once Bokeh is installed, check out the [first steps guides](https://docs.bokeh.org/en/latest/docs/first_steps.html#first-steps-guides).
+Python パッケージのビルドは上流と同じく git タグからバージョンを決めるため、
+タグのないこのリポジトリでは `pip install -e .` がそのままでは通らない点に注意。
 
-Visit the [full documentation site](https://docs.bokeh.org) to view the [User's Guide](https://docs.bokeh.org/en/latest/docs/user_guide.html) or [checkout the Bokeh tutorial repository](https://github.com/bokeh/tutorial/) to learn about Bokeh in live Jupyter Notebooks.
+## ライセンス
 
-Community support is available on the [Project Discourse](https://discourse.bokeh.org).
-
-If you would like to contribute to Bokeh, please review the [Contributor Guide](https://docs.bokeh.org/en/latest/docs/dev_guide.html) and [request an invitation to the Bokeh Dev Slack workspace](https://slack-invite.bokeh.org/).
-
-*Note: Everyone who engages in the Bokeh project's discussion forums, codebases, and issue trackers is expected to follow the [Code of Conduct](https://github.com/bokeh/bokeh/blob/HEAD/docs/CODE_OF_CONDUCT.md).*
-
-## Support
-
-### Fiscal Support
-
-The Bokeh project is grateful for [individual contributions](https://opencollective.com/bokeh), as well as for present and past monetary support from the organizations and companies listed below:
-
-<table align="center">
-<tr>
-
-  <td>
-    <a href="https://www.numfocus.org/">
-    <img src="https://static.bokeh.org/sponsor/numfocus.svg"
-         alt="NumFocus Logo" width="200"/>
-    </a>
-  </td>
-
-  <td>
-    <a href="https://chanzuckerberg.com/">
-    <img src="https://static.bokeh.org/sponsor/czi.svg"
-         alt="CZI Logo" width="200"/>
-    </a>
-  </td>
-
-  <td colspan="2">
-    <a href="https://www.blackstone.com/the-firm/">
-    <img src="https://static.bokeh.org/sponsor/blackstone.png"
-         alt="Blackstone Logo" width="400"/>
-    </a>
-  </td>
-
- </tr>
- <tr>
-
-  <td>
-    <a href="https://tidelift.com/">
-    <img src="https://static.bokeh.org/sponsor/tidelift.svg"
-         alt="TideLift Logo" width="200"/>
-    </a>
-  </td>
-
-  <td>
-    <a href="https://www.anaconda.com/">
-    <img src="https://static.bokeh.org/sponsor/anaconda.png"
-         alt="Anaconda Logo" width="200"/>
-    </a>
-  </td>
-
-  <td>
-    <a href="https://www.nvidia.com">
-    <img src="https://static.bokeh.org/sponsor/nvidia.png"
-         alt="NVidia Logo" width="200"/>
-    </a>
-  </td>
-
-  <td>
-    <a href="https://developer.nvidia.com/rapids">
-    <img src="https://static.bokeh.org/sponsor/rapids.png"
-         alt="Rapids Logo" width="200"/>
-    </a>
-  </td>
-
-</tr>
-</table>
-
-If your company uses Bokeh and is able to sponsor the project, please contact <a href="info@bokeh.org">info@bokeh.org</a>
-
-*Bokeh is a Sponsored Project of NumFOCUS, a 501(c)(3) nonprofit charity in the United States. NumFOCUS provides Bokeh with fiscal, legal, and administrative support to help ensure the health and sustainability of the project. Visit [numfocus.org](https://numfocus.org) for more information.*
-
-*Donations to Bokeh are managed by NumFOCUS. For donors in the United States, your gift is tax-deductible to the extent provided by law. As with any donation, you should consult with your tax adviser about your particular tax situation.*
-
-### In-kind Support
-
-Non-monetary support can help with development, collaboration, infrastructure, security, and vulnerability management. The Bokeh project is grateful to the following companies for their donation of services:
-
-* [Amazon Web Services](https://aws.amazon.com/)
-* [GitGuardian](https://gitguardian.com/)
-* [GitHub](https://github.com/)
-* [makepath](https://makepath.com/)
-* [Pingdom](https://www.pingdom.com/website-monitoring)
-* [Slack](https://slack.com)
-* [QuestionScout](https://www.questionscout.com/)
-* [1Password](https://1password.com/)
-* [Digital Ocean](https://www.digitalocean.com)
+BSD-3-Clause。上流 Bokeh の著作権表示は [LICENSE.txt](LICENSE.txt) に保持している。

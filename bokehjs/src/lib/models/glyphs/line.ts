@@ -8,6 +8,8 @@ import type * as visuals from "core/visuals"
 import * as hittest from "core/hittest"
 import type {Context2d} from "core/util/canvas"
 import {Selection} from "../selections/selection"
+import {minmax_decimate, BREAK} from "core/util/decimation"
+import {Enum} from "core/kinds"
 import type {LineGL} from "./webgl/line_gl"
 
 export interface LineView extends Line.Data {}
@@ -24,8 +26,52 @@ export class LineView extends XYGlyphView {
     return LineGL
   }
 
+  protected override _compute_can_use_webgl(): boolean {
+    // Min-max decimation is done on the CPU and the reduced path is drawn on
+    // canvas, which is faster than uploading all points to the GPU.
+    return this.model.decimation == "none"
+  }
+
+  protected _should_decimate(indices: number[], n: number): boolean {
+    if (this.model.decimation == "none") {
+      return false
+    }
+    // only for the full, contiguous index range (i.e. no selection subsets)
+    const k = indices.length
+    if (k != n || k == 0 || indices[0] != 0 || indices[k-1] != n-1) {
+      return false
+    }
+    const {width} = this.renderer.plot_view.frame.bbox
+    return n > 4*Math.max(width*this.canvas.pixel_ratio, 1)
+  }
+
+  protected _paint_decimated(ctx: Context2d, sx: Arrayable<number>, sy: Arrayable<number>): void {
+    const {x0, x1} = this.renderer.plot_view.frame.bbox
+    const decimated = minmax_decimate(sx, sy, 0, sx.length, x0, x1, this.canvas.pixel_ratio)
+
+    let move = true
+    ctx.beginPath()
+    for (const i of decimated) {
+      if (i == BREAK) {
+        move = true
+      } else if (move) {
+        ctx.moveTo(sx[i], sy[i])
+        move = false
+      } else {
+        ctx.lineTo(sx[i], sy[i])
+      }
+    }
+    this.visuals.line.set_value(ctx)
+    ctx.stroke()
+  }
+
   protected _paint(ctx: Context2d, indices: number[], data?: Partial<Line.Data>): void {
     const {sx, sy} = {...this, ...data}
+
+    if (this._should_decimate(indices, sx.length)) {
+      this._paint_decimated(ctx, sx, sy)
+      return
+    }
     const nonselection = this.parent.nonselection_glyph == this
 
     let iprev: number | null = null
@@ -144,10 +190,15 @@ export class LineView extends XYGlyphView {
   }
 }
 
+export const LineDecimation = Enum("none", "minmax")
+export type LineDecimation = typeof LineDecimation["__type__"]
+
 export namespace Line {
   export type Attrs = p.AttrsOf<Props>
 
-  export type Props = XYGlyph.Props & Mixins
+  export type Props = XYGlyph.Props & Mixins & {
+    decimation: p.Property<LineDecimation>
+  }
 
   export type Mixins = mixins.LineScalar
 
@@ -170,5 +221,9 @@ export class Line extends XYGlyph {
     this.prototype.default_view = LineView
 
     this.mixins<Line.Mixins>(mixins.LineScalar)
+
+    this.define<Line.Props>(() => ({
+      decimation: [ LineDecimation, "none" ],
+    }))
   }
 }

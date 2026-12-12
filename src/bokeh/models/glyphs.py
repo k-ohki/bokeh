@@ -993,6 +993,21 @@ class Line(ConnectedXYGlyph, LineGlyph):
     The {prop} values for the line.
     """)
 
+    decimation = Enum("none", "minmax", help="""
+    Screen-space decimation used when rendering very long lines.
+
+    With ``"minmax"``, consecutive points falling into the same device pixel
+    column are reduced to their first, last, minimum and maximum points before
+    drawing. The result is visually identical at screen resolution, but drawing
+    cost no longer scales with the number of points. Decimation is applied only
+    when the line has considerably more points than the frame has pixel
+    columns and no selection subset is being drawn; hit testing still uses the
+    full data. When enabled, the line is always drawn with the canvas (or SVG)
+    backend, even if ``output_backend="webgl"``.
+
+    Use ``"none"`` (default) to draw every point, e.g. for final exports.
+    """)
+
 class MultiLine(Glyph, LineGlyph):
     ''' Render several lines.
 
