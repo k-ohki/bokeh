@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "lib": ["es2022"],
+    "types": ["node"],
+    "outDir": "../../build/js/compiler",
+    "incremental": true,
+    "tsBuildInfoFile": "../../build/js/compiler/compiler.tsbuildinfo"
+  },
+  "extends": "../../tsconfig.base",
+  "include": ["./**/*.ts"]
+}

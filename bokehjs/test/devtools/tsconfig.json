@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "lib": ["esnext"],
+    "outDir": "./_build"
+  },
+  "extends": "../../tsconfig.base",
+  "include": ["./**/*.ts"],
+  "exclude": ["./_build"]
+}

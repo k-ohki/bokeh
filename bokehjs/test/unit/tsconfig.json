@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "jsx": "react",
+    "jsxFactory": "_DOM.createSVGElement",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "types": [],
+    "paths": {
+      "@bokehjs/*": ["../../build/js/lib/*"],
+      "#framework/*": ["../../build/test/framework/*"]
+    },
+    "outDir": "../../build/test/unit"
+  },
+  "extends": "../../tsconfig.base",
+  "include": [
+    "./**/*.ts",
+    "./**/*.tsx",
+    "../framework/globals.d.ts"
+  ]
+}

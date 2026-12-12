@@ -1,0 +1,155 @@
+{
+  config: {
+    type: "object",
+    name: "DocumentConfig",
+    id: "p1023",
+    attributes: {
+      notifications: {
+        type: "object",
+        name: "Notifications",
+        id: "p1024",
+      },
+    },
+  },
+  roots: [
+    {
+      type: "object",
+      name: "Plot",
+      id: "p1016",
+      attributes: {
+        x_range: {
+          type: "object",
+          name: "DataRange1d",
+          id: "p1017",
+        },
+        y_range: {
+          type: "object",
+          name: "DataRange1d",
+          id: "p1018",
+        },
+        x_scale: {
+          type: "object",
+          name: "LinearScale",
+          id: "p1019",
+        },
+        y_scale: {
+          type: "object",
+          name: "LinearScale",
+          id: "p1020",
+        },
+        title: {
+          type: "object",
+          name: "Title",
+          id: "p1021",
+        },
+        renderers: [
+          {
+            type: "object",
+            name: "GlyphRenderer",
+            id: "p1013",
+            attributes: {
+              data_source: {
+                type: "object",
+                name: "ColumnDataSource",
+                id: "p1006",
+                attributes: {
+                  selected: {
+                    type: "object",
+                    name: "Selection",
+                    id: "p1007",
+                    attributes: {
+                      indices: [],
+                      line_indices: [],
+                    },
+                  },
+                  selection_policy: {
+                    type: "object",
+                    name: "UnionRenderers",
+                    id: "p1008",
+                  },
+                  data: {
+                    type: "map",
+                    entries: [
+                      [
+                        "x",
+                        {
+                          type: "ndarray",
+                          array: {
+                            type: "bytes",
+                            data: "H4sIAAEAAAAA/2NkYGBgAmJmIGYBYlYgBgCQqRgpFAAAAA==",
+                          },
+                          shape: [
+                            5,
+                          ],
+                          dtype: "int32",
+                          order: "little",
+                        },
+                      ],
+                      [
+                        "y",
+                        {
+                          type: "ndarray",
+                          array: {
+                            type: "bytes",
+                            data: "H4sIAAEAAAAA/2NkYGBgAmJmIGYBYlYgBgCQqRgpFAAAAA==",
+                          },
+                          shape: [
+                            5,
+                          ],
+                          dtype: "int32",
+                          order: "little",
+                        },
+                      ],
+                    ],
+                  },
+                },
+              },
+              view: {
+                type: "object",
+                name: "CDSView",
+                id: "p1010",
+                attributes: {
+                  filter: {
+                    type: "object",
+                    name: "BooleanFilter",
+                    id: "p1009",
+                    attributes: {
+                      booleans: {
+                        type: "ndarray",
+                        array: {
+                          type: "bytes",
+                          data: "H4sIAAEAAAAA/2NgZGBkAAA5oYVnBQAAAA==",
+                        },
+                        shape: [
+                          5,
+                        ],
+                        dtype: "bool",
+                        order: "little",
+                      },
+                    },
+                  },
+                },
+              },
+              glyph: {
+                type: "object",
+                name: "Scatter",
+                id: "p1012",
+                attributes: {
+                  size: {
+                    type: "value",
+                    value: 10,
+                  },
+                },
+              },
+            },
+          },
+        ],
+        toolbar: {
+          type: "object",
+          name: "Toolbar",
+          id: "p1022",
+        },
+      },
+    },
+  ],
+}

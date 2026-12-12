@@ -1,0 +1,376 @@
+import {HasProps} from "./has_props"
+import type {Property} from "./properties"
+import type {Slot, ISignalable} from "./signaling"
+import {Signal0, Signal} from "./signaling"
+import {isArray, isString, isNumber, isFunction} from "./util/types"
+import type {BBox, XY} from "./util/bbox"
+import type {Coordinate} from "../models/coordinates/coordinate"
+import type {NodeTarget} from "../models/coordinates/node"
+import {Node} from "../models/coordinates/node"
+import {XY as XY_} from "../models/coordinates/xy"
+import {Indexed} from "../models/coordinates/indexed"
+import {ViewManager, ViewQuery} from "./view_manager"
+import type {Equatable, Comparator} from "./util/eq"
+import {equals} from "./util/eq"
+import {logger} from "./logging"
+
+export type ViewOf<T extends HasProps> = T["__view_type__"]
+
+export type ChildView = View | null | undefined
+
+export type SerializableState = {
+  type: string
+  bbox?: BBox
+  children: SerializableState[]
+}
+
+export namespace View {
+  export type Options = {
+    model: HasProps
+    parent: View | null | ((obj: HasProps) => View | null)
+    owner?: ViewManager
+  }
+}
+
+export type IterViews<T extends View = View> = Generator<T, void, undefined>
+
+/**
+ * Shared abort reason. Aborting without one makes the browser construct a
+ * `DOMException` with a stack trace, which is an order of magnitude more
+ * expensive and is paid by every view being removed.
+ */
+const view_removed = new DOMException("view removed", "AbortError")
+
+type TransitiveOpts = {
+  recursive?: boolean
+  signal?: (obj: HasProps) => Signal<unknown, HasProps>
+}
+
+export abstract class View implements ISignalable, Equatable {
+  readonly removed = new Signal0<this>(this, "removed")
+
+  private readonly _abort_controller = new AbortController()
+
+  readonly model: HasProps
+
+  readonly parent: View | null
+  readonly root: View
+
+  readonly owner: ViewManager
+
+  readonly views: ViewQuery = new ViewQuery(this)
+
+  private _ready: Promise<void> = Promise.resolve(undefined)
+  get ready(): Promise<void> {
+    return this._ready
+  }
+
+  protected _await_ready(promise: Promise<void>): void {
+    this._ready = this._ready.then(() => promise)
+    if (this.root != this) {
+      this.root._ready = this.root._ready.then(() => this._ready)
+    }
+  }
+
+  /** @internal */
+  protected _slots = new WeakMap<Slot<any, any>, Slot<any, any>>()
+
+  connect<Args, Sender extends object>(signal: Signal<Args, Sender>, slot: Slot<Args, Sender>): boolean {
+    let new_slot = this._slots.get(slot)
+    if (new_slot == null) {
+      new_slot = (args: Args, sender: Sender): void => {
+        this._await_ready(Promise.resolve(slot.call(this, args, sender)))
+      }
+      this._slots.set(slot, new_slot)
+    }
+
+    return signal.connect(new_slot, this)
+  }
+
+  disconnect<Args, Sender extends object>(signal: Signal<Args, Sender>, slot: Slot<Args, Sender>): boolean {
+    const new_slot = this._slots.get(slot)
+    return new_slot != null ? signal.disconnect(new_slot, this) : false
+  }
+
+  constructor(options: View.Options) {
+    const {model, parent, owner} = options
+
+    this.model = model
+    this.parent = isFunction(parent) ? parent(this.model) : parent
+
+    if (this.parent == null) {
+      this.root = this
+      this.owner = owner ?? new ViewManager([this])
+    } else {
+      this.root = this.parent.root
+      this.owner = this.root.owner
+    }
+  }
+
+  initialize(): void {}
+
+  async lazy_initialize(): Promise<void> {}
+
+  /**
+   * An `AbortSignal` that is aborted when this view is removed.
+   *
+   * Pass it as `{signal: this.abort_signal}` to `addEventListener()` when
+   * subscribing to an event target that outlives this view (e.g. `document`,
+   * `window` or `visualViewport`). Such a target retains the listener, and
+   * through its closure this view and its model, for the lifetime of the page.
+   *
+   * Don't use it for listeners on elements this view owns. Those are released
+   * with the element itself, and registering an abort algorithm for them only
+   * adds a reference from this view to DOM it would otherwise let go of.
+   */
+  protected get abort_signal(): AbortSignal {
+    return this._abort_controller.signal
+  }
+
+  protected _destroyed: boolean = false
+  remove(): void {
+    if (this._destroyed) {
+      logger.warn(`${this}.remove(): view was already destroyed`)
+      return
+    }
+    if (this._signals_connected) {
+      this.disconnect_signals()
+    }
+    this._abort_controller.abort(view_removed)
+    for (const view of this.children_views()) {
+      view?.remove()
+    }
+    this.owner.remove(this)
+    this.removed.emit()
+    this._destroyed = true
+  }
+
+  get is_destroyed(): boolean {
+    return this._destroyed
+  }
+
+  toString(): string {
+    return `${this.model.type}View(${this.model.id})`
+  }
+
+  [equals](that: this, _cmp: Comparator): boolean {
+    return Object.is(this, that)
+  }
+
+  /** @deprecated use children_views */
+  public *children(): IterViews {
+    yield* this.children_views().filter((view) => view != null)
+  }
+
+  public children_views(): ChildView[] {
+    return []
+  }
+
+  protected _has_finished: boolean = false
+
+  mark_finished(): void {
+    this._has_finished = true
+  }
+
+  /**
+   * Mark as finished even if e.g. external resources were not loaded yet.
+   */
+  force_finished(): void {
+    this.mark_finished()
+  }
+
+  finish(): void {
+    this.mark_finished()
+    this.notify_finished()
+  }
+
+  private _idle_notified: boolean = false
+  notify_finished(): void {
+    if (!this.is_root) {
+      this.root.notify_finished()
+    } else {
+      if (!this._idle_notified && this.has_finished()) {
+        const {document} = this.model
+        if (document != null) {
+          this._idle_notified = true
+          document.notify_idle(this.model)
+        }
+      }
+    }
+  }
+
+  serializable_children(): View[] {
+    return [...this.children()].filter((view) => view.model.is_syncable)
+  }
+
+  serializable_state(): SerializableState {
+    const children = this.serializable_children()
+      .map((view) => view.serializable_state())
+      .filter((item) => item.bbox != null && item.bbox.is_valid && !item.bbox.is_empty) // TODO move this to a common base class for UI views
+
+    return {
+      type: this.model.type,
+      children,
+    }
+  }
+
+  get is_root(): boolean {
+    return this.parent == null
+  }
+
+  has_finished(): boolean {
+    return this._has_finished
+  }
+
+  get is_idle(): boolean {
+    return this.has_finished()
+  }
+
+  protected _signals_connected: boolean = false
+
+  connect_signals(): void {
+    this._signals_connected = true
+  }
+
+  disconnect_signals(): void {
+    this._signals_connected = false
+    Signal.disconnect_receiver(this)
+  }
+
+  on_change(properties: Property<unknown> | Property<unknown>[], fn: () => void): void {
+    for (const property of isArray(properties) ? properties : [properties]) {
+      this.connect(property.change, fn)
+    }
+  }
+
+  on_transitive_change<T>(property: Property<T>, fn: () => void, {recursive=false, signal=(obj) => obj.change}: TransitiveOpts = {}): void {
+    const slot = () => fn()
+
+    const collect = () => {
+      const value = property.is_unset ? [] : property.get_value()
+      return HasProps.references(value, {recursive})
+    }
+
+    const connect = (models: Iterable<HasProps>) => {
+      for (const model of models) {
+        this.connect(signal(model), slot)
+      }
+    }
+
+    const disconnect = (models: Iterable<HasProps>) => {
+      for (const model of models) {
+        this.disconnect(signal(model), slot)
+      }
+    }
+
+    let models = collect()
+    connect(models)
+
+    this.on_change(property, () => {
+      disconnect(models)
+      models = collect()
+      connect(models)
+      fn()
+    })
+  }
+
+  cursor(_sx: number, _sy: number): string | null {
+    return null
+  }
+
+  on_hit?(sx: number, sy: number): boolean
+
+  resolve_frame(): View | null {
+    return null
+  }
+
+  resolve_canvas(): View | null {
+    return null
+  }
+
+  resolve_plot(): View | null {
+    return null
+  }
+
+  resolve_target(target: NodeTarget): View | null {
+    if (isString(target)) {
+      const ascend = (fn: (view: View) => View | null) => {
+        let obj: View | null = this
+        while (obj != null) {
+          const view = fn(obj)
+          if (view != null) {
+            return view
+          } else {
+            obj = obj.parent
+          }
+        }
+        return null
+      }
+      switch (target) {
+        case "parent": return this.parent
+        case "frame":  return ascend((view) => view.resolve_frame())
+        case "canvas": return ascend((view) => view.resolve_canvas())
+        case "plot":   return ascend((view) => view.resolve_plot())
+      }
+    } else {
+      const queue: View[] = [this.root]
+      while (true) {
+        const child = queue.shift()
+        if (child == null) {
+          break
+        } else if (child.model == target) {
+          return child
+        } else {
+          queue.push(...child.children())
+        }
+      }
+      return null
+    }
+  }
+
+  resolve_symbol(_node: Node): XY | number {
+    return {x: NaN, y: NaN}
+  }
+
+  resolve_node(node: Node): XY | number {
+    const target = this.resolve_target(node.target)
+    if (target != null) {
+      return target.resolve_symbol(node)
+    } else {
+      return {x: NaN, y: NaN}
+    }
+  }
+
+  resolve_xy?(coord: XY_): XY
+  resolve_indexed?(coord: Indexed): XY
+
+  resolve_coordinate(coord: Coordinate): XY | number {
+    if (coord instanceof XY_) {
+      let obj: View | null = this
+      while (obj != null && obj.resolve_xy == null) {
+        obj = obj.parent
+      }
+      return obj?.resolve_xy?.(coord) ?? {x: NaN, y: NaN}
+    } else if (coord instanceof Indexed) {
+      let obj: View | null = this
+      while (obj != null && obj.resolve_indexed == null) {
+        obj = obj.parent
+      }
+      return obj?.resolve_indexed?.(coord) ?? {x: NaN, y: NaN}
+    } else if (coord instanceof Node) {
+      return this.resolve_node(coord)
+    } else {
+      return {x: NaN, y: NaN}
+    }
+  }
+
+  resolve_as_xy(coord: Coordinate): XY {
+    const value = this.resolve_coordinate(coord)
+    return isNumber(value) ? {x: NaN, y: NaN} : value
+  }
+
+  resolve_as_scalar(coord: Coordinate, dim: "x" | "y"): number {
+    const value = this.resolve_coordinate(coord)
+    return isNumber(value) ? value : value[dim]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": [],
+    "paths": {
+      "*": ["../build/js/lib/*"]
+    },
+    "outDir": "../build/examples"
+  },
+  "extends": "../tsconfig.base",
+  "include": ["./**/*.ts", "./bokehjs.d.ts"]
+}

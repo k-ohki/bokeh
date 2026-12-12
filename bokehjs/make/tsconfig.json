@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "lib": ["es2022"],
+    "types": ["node"],
+    "paths": {
+      "#compiler/*": ["../src/compiler/*"]
+    },
+    "outDir": "./_build"
+  },
+  "extends": "../tsconfig.base",
+  "include": ["./**/*.ts"],
+  "exclude": ["./_build"]
+}

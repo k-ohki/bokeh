@@ -1,0 +1,5 @@
+Figure bbox=[0, 0, 300, 300]
+  Canvas bbox=[0, 0, 300, 300]
+  CartesianFrame bbox=[5, 5, 290, 290]
+  GlyphRenderer bbox=[18, 18, 264, 264]
+    Scatter bbox=[18, 18, 264, 264]

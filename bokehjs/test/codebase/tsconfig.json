@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "lib": ["esnext"],
+    "types": ["node"],
+    "outDir": "../../build/test/codebase"
+  },
+  "extends": "../../tsconfig.base",
+  "include": ["./**/*.ts"]
+}
