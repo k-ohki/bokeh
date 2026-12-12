@@ -1,11 +1,11 @@
 import {logger} from "core/logging"
 import type {StyleSheetLike} from "core/dom"
-import {div, a} from "core/dom"
+import {div} from "core/dom"
 import type {ViewStorage, ChildView, ViewOf} from "core/build_views"
 import {build_views} from "core/build_views"
 import type * as p from "core/properties"
 import {UIElement, UIElementView} from "../ui/ui_element"
-import {Logo, Location, ToolName} from "core/enums"
+import {Location, ToolName} from "core/enums"
 import {every, sort_by, includes, intersection, split, clear} from "core/util/array"
 import {join, enumerate} from "core/util/iterator"
 import {typed_keys, values, entries} from "core/util/object"
@@ -24,10 +24,8 @@ import {Menu, DividerItem} from "../ui/menus"
 import type {At} from "core/util/menus"
 import {ContextMenu} from "core/util/menus"
 import {Signal0} from "core/signaling"
-import {version} from "version"
 
 import toolbars_css, * as toolbars from "styles/toolbar.css"
-import logos_css, * as logos from "styles/logo.css"
 import icons_css from "styles/icons.css"
 
 export class ToolbarView extends UIElementView {
@@ -120,7 +118,7 @@ export class ToolbarView extends UIElementView {
   }
 
   override stylesheets(): StyleSheetLike[] {
-    return [...super.stylesheets(), toolbars_css, logos_css, icons_css]
+    return [...super.stylesheets(), toolbars_css, icons_css]
   }
 
   override remove(): void {
@@ -248,13 +246,6 @@ export class ToolbarView extends UIElementView {
 
     this._items = []
 
-    if (this.model.logo != null) {
-      const gray = this.model.logo === "grey" ? logos.grey : null
-      const logo_el = a({href: "https://bokeh.org/", target: "_blank", class: [logos.logo, logos.logo_small, gray], title: `Bokeh ${version}`})
-      this._items.push(logo_el)
-      this.shadow_el.appendChild(logo_el)
-    }
-
     for (const [, button_view] of this._tool_button_views) {
       button_view.render()
     }
@@ -380,7 +371,6 @@ export namespace Toolbar {
 
   export type Props = UIElement.Props & {
     tools: p.Property<(Tool | ToolProxy<Tool>)[]>
-    logo: p.Property<Logo | null>
     autohide: p.Property<boolean>
     group: p.Property<boolean>
     group_types: p.Property<ToolName[]>
@@ -431,7 +421,6 @@ export class Toolbar extends UIElement {
 
     this.define<Toolbar.Props>(({Bool, List, Or, Ref, Nullable, Auto}) => ({
       tools:          [ List(Or(Ref(Tool), Ref(ToolProxy))), [] ],
-      logo:           [ Nullable(Logo), "normal" ],
       autohide:       [ Bool, false ],
       group:          [ Bool, true ],
       group_types:    [ List(ToolName), ["hover"] ],

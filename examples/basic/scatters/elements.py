@@ -36,7 +36,6 @@ TITLE = "Density vs Atomic Weight of Elements (colored by melting point)"
 TOOLS = "hover,pan,wheel_zoom,box_zoom,reset,save"
 
 p = figure(tools=TOOLS, toolbar_location="above", width=1200, title=TITLE)
-p.toolbar.logo = "grey"
 p.background_fill_color = "#efefef"
 p.xaxis.axis_label = "atomic weight (amu)"
 p.yaxis.axis_label = "density (g/cm^3)"

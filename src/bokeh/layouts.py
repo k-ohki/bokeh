@@ -63,7 +63,7 @@ if TYPE_CHECKING:
     from .core.enums import LocationType, SizingModeType
     from .core.property.singletons import UndefinedType
 
-    type ToolbarOptions = Literal["logo", "autohide", "active_drag", "active_inspect", "active_scroll", "active_tap", "active_multi"]
+    type ToolbarOptions = Literal["autohide", "active_drag", "active_inspect", "active_scroll", "active_tap", "active_multi"]
 
 #-----------------------------------------------------------------------------
 # Globals and constants
@@ -280,7 +280,7 @@ def gridplot(
                 children=[[plot_1, plot_2], [None, plot_3]],
                 toolbar_location='right'
                 sizing_mode='fixed',
-                toolbar_options=dict(logo='gray')
+                toolbar_options=dict(autohide=True)
             )
 
     '''
@@ -350,7 +350,6 @@ def gridplot(
                     return tool_or_proxy
         return active_tool
 
-    logos = [ toolbar.logo for toolbar in toolbars ]
     autohides = [ toolbar.autohide for toolbar in toolbars ]
     active_drags = [ map_to_proxy(toolbar.active_drag) for toolbar in toolbars ]
     active_inspects = [ map_to_proxy(toolbar.active_inspect) for toolbar in toolbars ] # TODO list[Tool]
@@ -370,7 +369,6 @@ def gridplot(
             warn(f"found multiple competing values for 'toolbar.{name}' property; using the latest value")
         return values[-1]
 
-    logo = assert_unique(logos, "logo")
     autohide = assert_unique(autohides, "autohide")
     active_drag = assert_unique(active_drags, "active_drag")
     active_inspect = assert_unique(active_inspects, "active_inspect")
@@ -380,7 +378,6 @@ def gridplot(
 
     toolbar = Toolbar(
         tools=tools,
-        logo=logo,
         autohide=autohide,
         active_drag=active_drag,
         active_inspect=active_inspect,

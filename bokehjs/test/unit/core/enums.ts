@@ -135,10 +135,6 @@ describe("enums module", () => {
     expect([...enums.Location]).to.be.equal(["above", "below", "left", "right"])
   })
 
-  it("should have Logo", () => {
-    expect([...enums.Logo]).to.be.equal(["normal", "grey"])
-  })
-
   it("should have MarkerType", () => {
     expect([...enums.MarkerType]).to.be.equal([
       "asterisk", "circle", "circle_cross", "circle_dot", "circle_x", "circle_y",
