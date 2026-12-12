@@ -7,5 +7,4 @@ banned-module-level-imports = [
     "PIL",
     "selenium",
     "bokeh.core.properties",
-    "xyzservices",
 ]

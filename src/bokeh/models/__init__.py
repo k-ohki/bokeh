@@ -51,7 +51,6 @@ from . import (
     grids,
     labeling,
     layouts,
-    map_plots,
     mappers,
     misc,
     nodes,
@@ -65,7 +64,6 @@ from . import (
     text,
     textures,
     tickers,
-    tiles,
     tools,
     transforms,
     ui,
@@ -86,7 +84,6 @@ from .graphs import *
 from .grids import *
 from .labeling import *
 from .layouts import *
-from .map_plots import *
 from .mappers import *
 from .misc import *
 from .nodes import *
@@ -100,7 +97,6 @@ from .sources import *
 from .text import *
 from .textures import *
 from .tickers import *
-from .tiles import *
 from .tools import *
 from .transforms import *
 from .ui import *
@@ -134,7 +130,6 @@ __all__ = (
     *_all(grids),
     *_all(labeling),
     *_all(layouts),
-    *_all(map_plots),
     *_all(mappers),
     *_all(misc),
     *_all(nodes),
@@ -148,7 +143,6 @@ __all__ = (
     *_all(text),
     *_all(textures),
     *_all(tickers),
-    *_all(tiles),
     *_all(tools),
     *_all(transforms),
     *_all(ui),

@@ -8,10 +8,6 @@ export abstract class XYGlyphView extends GlyphView {
   declare model: XYGlyph
   declare visuals: XYGlyph.Visuals
 
-  protected override _project_data(): void {
-    this._project_xy<XYGlyph.Data>("x", this.x, "y", this.y)
-  }
-
   protected _index_data(index: SpatialIndex): void {
     const {x, y, data_size} = this
 

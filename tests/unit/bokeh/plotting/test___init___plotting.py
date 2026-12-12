@@ -35,8 +35,6 @@ ALL = (
     'Document',
     'figure',
     'from_networkx',
-    'gmap',
-    'GMap',
     'gridplot',
     'markers',
     'output_file',

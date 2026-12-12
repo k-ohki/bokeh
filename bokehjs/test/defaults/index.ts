@@ -290,7 +290,6 @@ describe("Defaults", () => {
     "CenterRotatable",
     "ClickButton",
     "Figure",
-    "GMap",
     "LinearInterpolationScale",
     "OnOffButton",
     "ParkMillerLCG",

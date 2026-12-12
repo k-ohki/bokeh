@@ -17,9 +17,6 @@ importers:
       '@types/geojson':
         specifier: ^7946.0.13
         version: 7946.0.14
-      '@types/google.maps':
-        specifier: ^3.55.5
-        version: 3.55.5
       '@types/nearley':
         specifier: ^2.11.5
         version: 2.11.5
@@ -761,9 +758,6 @@ packages:
 
   '@types/geojson@7946.0.14':
     resolution: {integrity: sha512-WCfD5Ht3ZesJUsONdhvm84dmzWOiOzOAqOncN0++w0lBw1o8OuDNJF2McvvCef/yBqb/HYRahp1BYtODFQ8bRg==}
-
-  '@types/google.maps@3.55.5':
-    resolution: {integrity: sha512-U1QwCo1GeeLm0YI/GoHvfd1VfwgnoUSBcKCMXXFAM+2izSSuqqwZUJ9XNO6NxZxmYKjBNI+NF5eGF6uUSb1aSg==}
 
   '@types/http-errors@2.0.4':
     resolution: {integrity: sha512-D0CFMMtydbJAegzOyHjtiKPLlvnm3iTZyZRSZoLq2mRhDdmLfIWOCYPfQJ4cu2erKghU++QvjcUjp/5h7hESpA==}
@@ -2406,8 +2400,6 @@ snapshots:
       '@types/serve-static': 1.15.7
 
   '@types/geojson@7946.0.14': {}
-
-  '@types/google.maps@3.55.5': {}
 
   '@types/http-errors@2.0.4': {}
 

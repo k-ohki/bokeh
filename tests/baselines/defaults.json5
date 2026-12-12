@@ -5580,52 +5580,6 @@
     rows: null,
     spacing: 0,
   },
-  GMapOptions: {
-    __extends__: "MapOptions",
-    map_type: "roadmap",
-    scale_control: false,
-    styles: null,
-    tilt: 45,
-  },
-  GMapPlot: {
-    __extends__: "MapPlot",
-    x_range: {
-      type: "object",
-      name: "Range1d",
-      attributes: {},
-    },
-    y_range: {
-      type: "object",
-      name: "Range1d",
-      attributes: {},
-    },
-    background_fill_alpha: 0.0,
-    border_fill_color: "#ffffff",
-    map_options: {
-      type: "symbol",
-      name: "unset",
-    },
-    api_key: {
-      type: "symbol",
-      name: "unset",
-    },
-    api_version: "weekly",
-  },
-  MapOptions: {
-    __extends__: "Model",
-    lat: {
-      type: "symbol",
-      name: "unset",
-    },
-    lng: {
-      type: "symbol",
-      name: "unset",
-    },
-    zoom: 12,
-  },
-  MapPlot: {
-    __extends__: "Plot",
-  },
   CategoricalColorMapper: {
     __extends__: [
       "CategoricalMapper",
@@ -6143,18 +6097,6 @@
   RendererGroup: {
     __extends__: "Model",
     visible: true,
-  },
-  TileRenderer: {
-    __extends__: "Renderer",
-    level: "image",
-    tile_source: {
-      type: "object",
-      name: "WMTSTileSource",
-      attributes: {},
-    },
-    alpha: 1.0,
-    smoothing: true,
-    render_parents: true,
   },
   CategoricalScale: {
     __extends__: "Scale",
@@ -6690,48 +6632,6 @@
   },
   YearsTicker: {
     __extends__: "BaseSingleIntervalTicker",
-  },
-  BBoxTileSource: {
-    __extends__: "MercatorTileSource",
-    use_latlon: false,
-  },
-  MercatorTileSource: {
-    __extends__: "TileSource",
-    x_origin_offset: 20037508.34,
-    y_origin_offset: 20037508.34,
-    initial_resolution: 156543.03392804097,
-    snap_to_zoom: false,
-    wrap_around: true,
-  },
-  QUADKEYTileSource: {
-    __extends__: "MercatorTileSource",
-  },
-  TMSTileSource: {
-    __extends__: "MercatorTileSource",
-  },
-  TileSource: {
-    __extends__: "Model",
-    url: "",
-    tile_size: 256,
-    pixel_ratio: 1.0,
-    min_zoom: 0,
-    max_zoom: 30,
-    extra_url_vars: {
-      type: "map",
-    },
-    attribution: "",
-    x_origin_offset: {
-      type: "symbol",
-      name: "unset",
-    },
-    y_origin_offset: {
-      type: "symbol",
-      name: "unset",
-    },
-    initial_resolution: null,
-  },
-  WMTSTileSource: {
-    __extends__: "MercatorTileSource",
   },
   ActionTool: {
     __extends__: "Tool",
@@ -8098,8 +7998,5 @@
   },
   Figure: {
     __extends__: "Plot",
-  },
-  GMap: {
-    __extends__: "GMapPlot",
   },
 }

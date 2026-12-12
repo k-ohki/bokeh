@@ -17,7 +17,6 @@ import {ScreenArray, Indices} from "core/types"
 import {isArrayable, isString} from "core/util/types"
 import {RaggedArray} from "core/util/ragged_array"
 import {every} from "core/util/array"
-import {inplace, project_xy} from "core/util/projections"
 import {is_equal, EqNotImplemented} from "core/util/eq"
 import {SpatialIndex} from "core/util/spatial"
 import {assert} from "core/util/assert"
@@ -269,21 +268,6 @@ export abstract class GlyphView extends DOMComponentView {
     return new Selection({indices})
   }
 
-  protected _project_xy<Data>(x: keyof Data, xs: Arrayable<number>, y: keyof Data, ys: Arrayable<number>): void {
-    const inherited_x = this._is_inherited(x as string)
-    const inherited_y = this._is_inherited(y as string)
-
-    if (!inherited_x && !inherited_y) {
-      inplace.project_xy(xs, ys)
-    } else if (!inherited_x || !inherited_y) {
-      const [proj_x, proj_y] = project_xy(xs, ys)
-      this._define_attr(x, proj_x)
-      this._define_attr(y, proj_y)
-    }
-  }
-
-  protected _project_data(): void {}
-
   private *_iter_visuals(): Generator<p.VectorSpec<unknown> | p.ScalarSpec<unknown>> {
     for (const visual of this.visuals) {
       for (const prop of visual) {
@@ -505,10 +489,6 @@ export abstract class GlyphView extends DOMComponentView {
           }
         }
       }
-    }
-
-    if (this.renderer.plot_view.model.use_map) {
-      this._project_data()
     }
 
     this._set_data(indices_to_update ?? null) // TODO doesn't take subset indices into account

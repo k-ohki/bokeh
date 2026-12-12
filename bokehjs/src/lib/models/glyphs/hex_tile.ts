@@ -65,10 +65,6 @@ export class HexTileView extends GlyphView {
     this._define_attr<HexTile.Data>("y", y)
   }
 
-  protected override _project_data(): void {
-    this._project_xy<HexTile.Data>("x", this.x, "y", this.y)
-  }
-
   protected _index_data(index: SpatialIndex): void {
     let ysize = this.model.size
     let xsize = Math.sqrt(3)*ysize/2

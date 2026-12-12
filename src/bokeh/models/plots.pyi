@@ -9,7 +9,6 @@
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import (
-    TYPE_CHECKING,
     Any,
     Generator,
     Sequence,
@@ -42,15 +41,11 @@ from .glyph import Glyph
 from .grids import Grid
 from .layouts import GridCommon, LayoutDOM
 from .ranges import Range
-from .renderers import GlyphRenderer, Renderer, TileRenderer
+from .renderers import GlyphRenderer, Renderer
 from .scales import Scale
 from .sources import ColumnarDataSource
-from .tiles import TileSource
 from .tools import HoverTool, Tool, Toolbar
 from .ui import StyledElement
-
-if TYPE_CHECKING:
-    import xyzservices
 
 class AxisListAttrSplat(list[Axis], Axis):
     pass
@@ -206,7 +201,6 @@ class Plot(LayoutDOM, BackgroundFill, BackgroundHatch, BorderLine, BorderFill, B
     @overload
     def add_glyph[GlyphType: Glyph](self, source: ColumnarDataSource, glyph: GlyphType, **kwargs: Any) -> GlyphRenderer[GlyphType]: ...
 
-    def add_tile(self, tile_source: TileSource | xyzservices.TileProvider | str, retina: bool = False, **kwargs: Any) -> TileRenderer: ...
 
     @contextmanager
     def hold(self, *, render: bool) -> Generator: ...

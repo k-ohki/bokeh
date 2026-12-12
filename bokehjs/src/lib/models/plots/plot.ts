@@ -127,8 +127,6 @@ export class Plot extends LayoutDOM {
   declare properties: Plot.Props
   declare __view_type__: PlotView
 
-  readonly use_map: boolean = false
-
   readonly reset = new Signal0(this, "reset")
 
   constructor(attrs?: Partial<Plot.Attrs>) {

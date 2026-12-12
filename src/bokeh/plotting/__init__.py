@@ -32,8 +32,6 @@ __all__ = (
     'Document',
     'figure',
     'from_networkx',
-    'gmap',
-    'GMap',
     'gridplot',
     'markers',
     'output_file',
@@ -56,8 +54,6 @@ from ._figure import figure
 from ._figure import markers
 from ._figure import DEFAULT_TOOLS
 
-from .gmap import GMap
-from .gmap import gmap
 
 from .graph import from_networkx
 

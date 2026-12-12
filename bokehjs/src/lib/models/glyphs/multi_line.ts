@@ -26,10 +26,6 @@ export class MultiLineView extends GlyphView {
     return MultiLineGL
   }
 
-  protected override _project_data(): void {
-    this._project_xy<MultiLine.Data>("xs", this.xs.data, "ys", this.ys.data)
-  }
-
   protected _index_data(index: SpatialIndex): void {
     const {data_size} = this
 

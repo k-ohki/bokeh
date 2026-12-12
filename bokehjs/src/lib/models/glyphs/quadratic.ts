@@ -14,11 +14,6 @@ export class QuadraticView extends GlyphView {
   declare model: Quadratic
   declare visuals: Quadratic.Visuals
 
-  protected override _project_data(): void {
-    this._project_xy<Quadratic.Data>("x0", this.x0, "y0", this.y0)
-    this._project_xy<Quadratic.Data>("x1", this.x1, "y1", this.y1)
-  }
-
   protected _index_data(index: SpatialIndex): void {
     const {x0, x1, y0, y1, cx, cy, data_size} = this
 
