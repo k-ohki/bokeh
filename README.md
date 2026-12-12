@@ -5,8 +5,9 @@
 
 - ベース: Bokeh 3.10.2（履歴は引き継がず、ソースのスナップショットのみ取り込み）
 - 方針: 静的な HTML / BokehJS 埋め込みでのプロットに機能を絞る。高速化はすべてオプトイン
+- 上流からの変更点: [CHANGES.md](CHANGES.md)
 
-## 上流との違い
+## 機能
 
 ### 1. Line の min-max 間引き（`decimation="minmax"`）
 
@@ -29,18 +30,6 @@
 `SpatialIndex` のツリー（Hilbert ソート＋内部ノード）を、最初の空間クエリが来るまで作らない。
 hover や選択ツールを使わない線では構築を丸ごと省ける（1,000万点で約730 ms 削減）。
 `bbox`（オートレンジ）は従来どおり即時に得られる。
-
-### 3. 削除した機能
-
-| 区分 | 削除したもの |
-|---|---|
-| サーバー / ノートブック | `bokeh serve`・`bokeh` CLI、`bokeh.server`/`client`/`application`/`protocol`、Jupyter 連携（`output_notebook`、`push_notebook`）、`server_document` などのサーバー埋め込み、Document のセッションコールバック、BokehJS の WebSocket クライアント |
-| UI | widgets 全般（Button、Slider、Select、TextInput など）と DataTable（`bokeh-widgets` / `bokeh-tables` バンドル） |
-| 地図 | GMapPlot、タイル（`add_tile`、`TileRenderer`、xyzservices）、Cartopy 連携（`coastlines()` など） |
-| その他 | GraphRenderer（`from_networkx`）、Ajax/ServerSent/GeoJSON データソース、`bokeh.sampledata`、ツールバーのロゴ、非推奨 API（`p.x()` などのマーカー別メソッド、`circle(size=)` など） |
-
-あわせて、Python が出力する HTML の既定の読み込み方法を `inline` に変えた（上流の CDN にはこのフォークの BokehJS がないため）。
-`Plot.hidpi` は非推奨扱いをやめて残している（`hidpi=False` で PNG 出力の縁が画素ぴったりになる）。
 
 ## 使い方
 
@@ -90,25 +79,22 @@ BOKEHJS_ACTION=install pip install -e .
 
 ## テスト / CI
 
-CI（`.github/workflows/ci.yml`）では、高速描画の経路に関係するテストだけを回す。
+CI（`.github/workflows/ci.yml`）で、高速描画の経路と出力（HTML / PNG / SVG）に関わるテストだけを回す。
 
 | ジョブ | 内容 |
 |---|---|
-| BokehJS | build → lint → `pnpm run test:ci`（ユニットテストを約700件に絞ったもの＋JS/Python の既定値整合） |
-| Python | `tests/test_defaults.py` を単独で実行し、その後 models / plotting / core の主要テストを実行 |
-
-画像ベースラインを使う integration テストは回さない。
+| BokehJS | build → lint → `pnpm run test:ci`（ユニットテスト＋JS/Python の既定値整合） |
+| Python | `tests/test_defaults.py` を単独で実行し、その後 `tests/unit` を実行 |
 
 ローカルで回す場合（root 実行やコンテナ内では Chrome に `--no-sandbox` が要るため `BOKEH_IN_DOCKER=1` を付ける）:
 
 ```sh
 cd bokehjs
-BOKEH_IN_DOCKER=1 pnpm run test:ci          # 絞り込み版
-BOKEH_IN_DOCKER=1 pnpm run test:ci -- --all # 全ユニットテスト
+BOKEH_IN_DOCKER=1 pnpm run test:ci
 node make lint
+cd ..
+python -m pytest tests/test_defaults.py && python -m pytest tests/unit
 ```
-
-対象とするテストスイートは `bokehjs/ci/test.mjs` の `KEYWORDS` で調整する。
 
 ## ライセンス
 

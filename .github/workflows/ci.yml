@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   bokehjs:
-    name: BokehJS (build, lint, curated tests)
+    name: BokehJS (build, lint, tests)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
@@ -45,7 +45,7 @@ jobs:
       - name: Lint
         run: node make lint
 
-      - name: Test (curated unit + defaults)
+      - name: Test (unit + defaults)
         run: pnpm run test:ci
 
       - name: Upload bundles
@@ -56,7 +56,7 @@ jobs:
           retention-days: 3
 
   python:
-    name: Python (curated tests)
+    name: Python (tests)
     needs: bokehjs
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -86,17 +86,5 @@ jobs:
       - name: Test defaults (JS/Python consistency)
         run: python -m pytest -q tests/test_defaults.py
 
-      - name: Test models / plotting / core
-        run: >
-          python -m pytest -q
-          tests/unit/bokeh/models/test_glyphs.py
-          tests/unit/bokeh/models/test_glyph_renderer.py
-          tests/unit/bokeh/models/test_sources.py
-          tests/unit/bokeh/models/test_ranges.py
-          tests/unit/bokeh/models/test_plots.py
-          tests/unit/bokeh/plotting/test_figure.py
-          tests/unit/bokeh/plotting/test_glyph_api.py
-          tests/unit/bokeh/plotting/test__renderer.py
-          tests/unit/bokeh/core/test_serialization.py
-          tests/unit/bokeh/core/test_properties.py
-          tests/unit/bokeh/core/property
+      - name: Test units
+        run: python -m pytest -q tests/unit

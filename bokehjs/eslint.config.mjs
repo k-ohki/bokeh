@@ -25,7 +25,6 @@ export default defineConfig({
           "./test/framework/tsconfig.json",
           "./test/unit/tsconfig.json",
           "./test/defaults/tsconfig.json",
-          "./test/codebase/tsconfig.json",
           "./test/devtools/tsconfig.json",
           "./examples/tsconfig.json",
         ],
