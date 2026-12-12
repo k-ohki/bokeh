@@ -21,7 +21,6 @@ from bokeh.core.validation.check import ValidationIssue
 from bokeh.models import (
     ColorBar,
     ColumnDataSource,
-    GeoJSONDataSource,
     Image,
     ImageRGBA,
     ImageStack,
@@ -31,7 +30,6 @@ from bokeh.models import (
     Patch,
     Scatter,
     Text,
-    WebDataSource,
     WeightedStackColorMapper,
 )
 from bokeh.transform import linear_cmap, log_cmap
@@ -127,16 +125,6 @@ class TestGlyphRenderer_construct_color_bar:
             renderer.construct_color_bar()
 
 class TestGlyphRenderer_check_bad_column_name:
-
-    def test_web_data_source(self) -> None:
-        renderer = bmr.GlyphRenderer(data_source=WebDataSource())
-
-        assert renderer._check_bad_column_name() == []
-
-    def test_non_cds_data_source(self) -> None:
-        renderer = bmr.GlyphRenderer(data_source=GeoJSONDataSource())
-
-        assert renderer._check_bad_column_name() == []
 
     def test_empty(self):
         renderer = bmr.GlyphRenderer(data_source=ColumnDataSource())

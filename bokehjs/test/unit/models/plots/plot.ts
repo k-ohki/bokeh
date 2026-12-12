@@ -11,12 +11,10 @@ import {Row} from "@bokehjs/models/layouts/row"
 import {Label, LabelView} from "@bokehjs/models/annotations/label"
 import {Spacer} from "@bokehjs/models/layouts/spacer"
 import {Place} from "@bokehjs/core/enums"
-import {GraphRenderer, GraphRendererView} from "@bokehjs/models/renderers/graph_renderer"
-import {GlyphRenderer, GlyphRendererView} from "@bokehjs/models/renderers/glyph_renderer"
+import {GlyphRenderer} from "@bokehjs/models/renderers/glyph_renderer"
 import {ResetTool, PanTool, Toolbar} from "@bokehjs/models"
-import {Rect, Scatter, MultiLine} from "@bokehjs/models/glyphs"
+import {Rect, Scatter} from "@bokehjs/models/glyphs"
 import {ColumnDataSource} from "@bokehjs/models/sources"
-import {StaticLayoutProvider} from "@bokehjs/models/graphs"
 
 async function new_plot_view(attrs: Partial<Plot.Attrs> = {}): Promise<PlotView> {
   const plot = new Plot({
@@ -76,27 +74,6 @@ describe("Plot module", () => {
   })
 
   describe("PlotView", () => {
-    it("should allow to resolve child renderers of its composite renderers", async () => {
-      const graph = new GraphRenderer({
-        layout_provider: new StaticLayoutProvider(),
-        node_renderer: new GlyphRenderer({
-          data_source: new ColumnDataSource({data: {start: [], end: []}}),
-          glyph: new Scatter(),
-        }),
-        edge_renderer: new GlyphRenderer({
-          data_source: new ColumnDataSource({data: {index: []}}),
-          glyph: new MultiLine(),
-        }),
-      })
-      const glyph = new GlyphRenderer({data_source: new ColumnDataSource(), glyph: new Rect()})
-      const plot = new Plot({renderers: [graph, glyph]})
-      const {view: plot_view} = await display(plot)
-      expect(plot_view.views.find_one(graph.node_renderer)).to.be.instanceof(GlyphRendererView)
-      expect(plot_view.views.find_one(graph.edge_renderer)).to.be.instanceof(GlyphRendererView)
-      expect(plot_view.views.find_one(graph)).to.be.instanceof(GraphRendererView)
-      expect(plot_view.views.find_one(glyph)).to.be.instanceof(GlyphRendererView)
-    })
-
     it("should refresh cached renderer views when renderers change", async () => {
       const renderer0 = new Label({x: 0, y: 0, text: "first"})
       const view = await new_plot_view({renderers: [renderer0]})

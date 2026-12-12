@@ -5398,46 +5398,6 @@
   Marking: {
     __extends__: "Model",
   },
-  EdgeCoordinates: {
-    __extends__: "GraphCoordinates",
-  },
-  EdgesAndLinkedNodes: {
-    __extends__: "GraphHitTestPolicy",
-  },
-  EdgesOnly: {
-    __extends__: "GraphHitTestPolicy",
-  },
-  GraphCoordinates: {
-    __extends__: "CoordinateTransform",
-    layout: {
-      type: "symbol",
-      name: "unset",
-    },
-  },
-  GraphHitTestPolicy: {
-    __extends__: "Model",
-  },
-  LayoutProvider: {
-    __extends__: "Model",
-  },
-  NodeCoordinates: {
-    __extends__: "GraphCoordinates",
-  },
-  NodesAndAdjacentNodes: {
-    __extends__: "GraphHitTestPolicy",
-  },
-  NodesAndLinkedEdges: {
-    __extends__: "GraphHitTestPolicy",
-  },
-  NodesOnly: {
-    __extends__: "GraphHitTestPolicy",
-  },
-  StaticLayoutProvider: {
-    __extends__: "LayoutProvider",
-    graph_layout: {
-      type: "map",
-    },
-  },
   Grid: {
     __extends__: "GuideRenderer",
     level: "underlay",
@@ -5949,127 +5909,6 @@
     muted_glyph: "auto",
     muted: false,
   },
-  GraphRenderer: {
-    __extends__: "DataRenderer",
-    layout_provider: {
-      type: "symbol",
-      name: "unset",
-    },
-    node_renderer: {
-      type: "object",
-      name: "GlyphRenderer",
-      attributes: {
-        data_source: {
-          type: "object",
-          name: "ColumnDataSource",
-          attributes: {
-            selected: {
-              type: "object",
-              name: "Selection",
-              attributes: {
-                indices: [],
-                line_indices: [],
-              },
-            },
-            selection_policy: {
-              type: "object",
-              name: "UnionRenderers",
-              attributes: {},
-            },
-            data: {
-              type: "map",
-              entries: [
-                [
-                  "index",
-                  [],
-                ],
-              ],
-            },
-          },
-        },
-        view: {
-          type: "object",
-          name: "CDSView",
-          attributes: {
-            filter: {
-              type: "object",
-              name: "AllIndices",
-              attributes: {},
-            },
-          },
-        },
-        glyph: {
-          type: "object",
-          name: "Scatter",
-          attributes: {},
-        },
-      },
-    },
-    edge_renderer: {
-      type: "object",
-      name: "GlyphRenderer",
-      attributes: {
-        data_source: {
-          type: "object",
-          name: "ColumnDataSource",
-          attributes: {
-            selected: {
-              type: "object",
-              name: "Selection",
-              attributes: {
-                indices: [],
-                line_indices: [],
-              },
-            },
-            selection_policy: {
-              type: "object",
-              name: "UnionRenderers",
-              attributes: {},
-            },
-            data: {
-              type: "map",
-              entries: [
-                [
-                  "start",
-                  [],
-                ],
-                [
-                  "end",
-                  [],
-                ],
-              ],
-            },
-          },
-        },
-        view: {
-          type: "object",
-          name: "CDSView",
-          attributes: {
-            filter: {
-              type: "object",
-              name: "AllIndices",
-              attributes: {},
-            },
-          },
-        },
-        glyph: {
-          type: "object",
-          name: "MultiLine",
-          attributes: {},
-        },
-      },
-    },
-    selection_policy: {
-      type: "object",
-      name: "NodesOnly",
-      attributes: {},
-    },
-    inspection_policy: {
-      type: "object",
-      name: "NodesOnly",
-      attributes: {},
-    },
-  },
   CompositeRenderer: {
     __extends__: "Renderer",
     renderers: [],
@@ -6173,16 +6012,6 @@
   Selector: {
     __extends__: "Model",
   },
-  AjaxDataSource: {
-    __extends__: "WebDataSource",
-    polling_interval: null,
-    method: "POST",
-    if_modified: false,
-    content_type: "application/json",
-    http_headers: {
-      type: "map",
-    },
-  },
   CDSView: {
     __extends__: "Model",
     filter: {
@@ -6217,26 +6046,6 @@
         indices: [],
         line_indices: [],
       },
-    },
-  },
-  GeoJSONDataSource: {
-    __extends__: "ColumnarDataSource",
-    geojson: {
-      type: "symbol",
-      name: "unset",
-    },
-  },
-  ServerSentDataSource: {
-    __extends__: "WebDataSource",
-  },
-  WebDataSource: {
-    __extends__: "ColumnDataSource",
-    adapter: null,
-    max_size: null,
-    mode: "replace",
-    data_url: {
-      type: "symbol",
-      name: "unset",
     },
   },
   Ascii: {

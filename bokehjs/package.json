@@ -45,7 +45,6 @@
   "dependencies": {
     "@bokeh/numbro": "^1.6.2",
     "@preact/signals": "^2.5.1",
-    "@types/geojson": "^7946.0.13",
     "@types/nearley": "^2.11.5",
     "@types/semver": "^7.7.1",
     "@types/sprintf-js": "^1.1.4",

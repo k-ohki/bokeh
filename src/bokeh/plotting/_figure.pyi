@@ -48,12 +48,10 @@ from ..models.glyphs import (
     VArea,
     VBar,
 )
-from ..models.graphs import LayoutProvider
 from ..models.plots import Plot
 from ..models.ranges import Range
-from ..models.renderers import ContourRenderer, GlyphRenderer, GraphRenderer
+from ..models.renderers import ContourRenderer, GlyphRenderer
 from ..models.scales import Scale
-from ..models.sources import ColumnDataSource
 from ..models.tools import (
     Drag,
     GestureTool,
@@ -160,8 +158,6 @@ class figure(Plot, GlyphAPI, FigureOptions):
     def hline_stack(self, stackers: SequenceLike[str], **kw: Any) -> list[GlyphRenderer[Line]]: ...
 
     def vline_stack(self, stackers: SequenceLike[str], **kw: Any) -> list[GlyphRenderer[Line]]: ...
-
-    def graph(self, node_source: ColumnDataSource, edge_source: ColumnDataSource, layout_provider: LayoutProvider, **kwargs: Any) -> GraphRenderer: ...
 
     def contour(self,
         x: npt.ArrayLike | None = None,

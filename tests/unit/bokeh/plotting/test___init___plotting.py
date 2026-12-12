@@ -34,7 +34,6 @@ ALL = (
     'DEFAULT_TOOLS',
     'Document',
     'figure',
-    'from_networkx',
     'gridplot',
     'markers',
     'output_file',

@@ -47,7 +47,6 @@ from . import (
     filters,
     formatters,
     glyphs,
-    graphs,
     grids,
     labeling,
     layouts,
@@ -79,7 +78,6 @@ from .expressions import *
 from .filters import *
 from .formatters import *
 from .glyphs import *
-from .graphs import *
 from .grids import *
 from .labeling import *
 from .layouts import *
@@ -124,7 +122,6 @@ __all__ = (
     *_all(filters),
     *_all(formatters),
     *_all(glyphs),
-    *_all(graphs),
     *_all(grids),
     *_all(labeling),
     *_all(layouts),

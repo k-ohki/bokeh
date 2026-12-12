@@ -31,7 +31,6 @@ __all__ = (
     'DEFAULT_TOOLS',
     'Document',
     'figure',
-    'from_networkx',
     'gridplot',
     'markers',
     'output_file',
@@ -55,7 +54,6 @@ from ._figure import markers
 from ._figure import DEFAULT_TOOLS
 
 
-from .graph import from_networkx
 
 # extra imports -- just things to add to 'from bokeh.plotting import'
 from ..document import Document

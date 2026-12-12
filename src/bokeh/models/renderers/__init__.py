@@ -28,12 +28,10 @@ from typing import Any
 from . import (
     contour_renderer,
     glyph_renderer,
-    graph_renderer,
     renderer,
 )
 from .contour_renderer import *
 from .glyph_renderer import *
-from .graph_renderer import *
 from .renderer import *
 
 #-----------------------------------------------------------------------------
@@ -47,7 +45,6 @@ def _all(module: Any) -> tuple[str, ...]:
 __all__ = (
     *_all(contour_renderer),
     *_all(glyph_renderer),
-    *_all(graph_renderer),
     *_all(renderer),
 )
 

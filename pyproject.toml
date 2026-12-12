@@ -52,9 +52,6 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-sampledata = [
-    "bokeh_sampledata >=2025.0",
-]
 extra = [
     "contourpy >=1.2",
     "pandas >=2.0",
@@ -63,7 +60,7 @@ export = [
     "selenium ~=4.2",
 ]
 all = [
-    "bokeh[sampledata,extra,export]",
+    "bokeh[extra,export]",
 ]
 
 [project.urls]
@@ -79,7 +76,6 @@ asyncio_default_fixture_loop_scope = "function"
 norecursedirs = "build _build node_modules tests/support"
 python_files = "*_tests.py *_test.py test_*.py"
 markers = [
-    "sampledata: a test for bokeh.sampledata",
     "selenium: a test as requiring selenium",
 ]
 filterwarnings = [
@@ -195,7 +191,6 @@ line-length = 165
 # For now ignore each remaining untyped module individually.
 [[tool.mypy.overrides]]
 module = [
-    "bokeh.application.handlers.notebook",
     "bokeh.layouts",
     "bokeh.models.annotations.arrows",
     "bokeh.models.annotations.geometry",
@@ -204,15 +199,11 @@ module = [
     "bokeh.models.mappers",
     "bokeh.models.plots",
     "bokeh.models.tools",
-    "bokeh.models.util.structure",
     "bokeh.plotting._figure",
-    "bokeh.plotting._geo_feature",
-    "bokeh.plotting._graph",
     "bokeh.plotting._legends",
     "bokeh.plotting._plot",
     "bokeh.plotting._renderer",
     "bokeh.plotting.contour",
-    "bokeh.plotting.graph",
     "tests",
     "tests.*",
 ]

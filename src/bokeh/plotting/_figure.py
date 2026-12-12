@@ -50,8 +50,6 @@ from ..models import (
     ColumnDataSource,
     CoordinateMapping,
     DataRange1d,
-    GraphRenderer,
-    LayoutProvider,
     Plot,
     Range,
     Scale,
@@ -67,7 +65,6 @@ from ..models.tools import (
 )
 from ..transform import linear_cmap
 from ..util.options import Options
-from ._graph import get_graph_kwargs
 from ._plot import get_range, get_scale, process_axis_and_grid
 from ._stack import double_stack, single_stack
 from ._tools import process_active_tools, process_tools_arg
@@ -696,31 +693,6 @@ class figure(Plot, GlyphAPI):
 
         '''
         return self._line_stack(stackers, "y", **kw)
-
-    def graph(self, node_source: ColumnDataSource, edge_source: ColumnDataSource, layout_provider: LayoutProvider, **kwargs):
-        ''' Creates a network graph using the given node, edge and layout provider.
-
-        Args:
-            node_source (:class:`~bokeh.models.sources.ColumnDataSource`) : a user-supplied data source
-                for the graph nodes. An attempt will be made to convert the object to
-                :class:`~bokeh.models.sources.ColumnDataSource` if needed. If none is supplied, one is created
-                for the user automatically.
-
-            edge_source (:class:`~bokeh.models.sources.ColumnDataSource`) : a user-supplied data source
-                for the graph edges. An attempt will be made to convert the object to
-                :class:`~bokeh.models.sources.ColumnDataSource` if needed. If none is supplied, one is created
-                for the user automatically.
-
-            layout_provider (:class:`~bokeh.models.graphs.LayoutProvider`) : a ``LayoutProvider`` instance to
-                provide the graph coordinates in Cartesian space.
-
-            **kwargs: |line properties| and |fill properties|
-
-        '''
-        kw = get_graph_kwargs(node_source, edge_source, **kwargs)
-        graph_renderer = GraphRenderer(layout_provider=layout_provider, **kw)
-        self.renderers.append(graph_renderer)
-        return graph_renderer
 
     def contour(
         self,

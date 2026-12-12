@@ -6,10 +6,6 @@
 #-----------------------------------------------------------------------------
 from __future__ import annotations
 
-pytest_plugins = (
-    "tests.support.plugins.networkx",
-)
-
 # Standard library imports
 import importlib
 import importlib.util

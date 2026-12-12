@@ -208,7 +208,6 @@ describe("Bug", () => {
       expect(view.owner.get_one(renderer).glyph.data_size).to.be.equal(1)
     })
 
-    // TODO: this should test WebDataSource
   })
 
   describe("in issue #10935", () => {

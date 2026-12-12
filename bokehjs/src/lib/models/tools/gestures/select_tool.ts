@@ -1,6 +1,5 @@
 import {GestureTool, GestureToolView} from "./gesture_tool"
 import {GlyphRenderer} from "../../renderers/glyph_renderer"
-import {GraphRenderer} from "../../renderers/graph_renderer"
 import {DataRenderer} from "../../renderers/data_renderer"
 import type {DataSource} from "../../sources/data_source"
 import {compute_renderers} from "../../util"
@@ -38,8 +37,6 @@ export abstract class SelectToolView extends GestureToolView {
       let source: DataSource
       if (r instanceof GlyphRenderer) {
         source = r.data_source
-      } else if (r instanceof GraphRenderer) {
-        source = r.node_renderer.data_source
       } else {
         continue
       }

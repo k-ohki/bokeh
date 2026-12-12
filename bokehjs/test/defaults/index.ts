@@ -122,11 +122,6 @@ function check_matching_defaults(context: string[], name: string, python_default
   for (const [k, js_v] of entries(bokehjs_defaults)) {
     console.log(`${context.join(" -> ")} ${name}.${k}`)
 
-    // node_renderer/edge_renderer are configured dynamically in bokehjs
-    if (name == "GraphRenderer" && (k == "node_renderer" || k == "edge_renderer")) {
-      continue
-    }
-
     // special case for days/months/years tickers (null vs computed integer)
     if ((name == "DaysTicker" || name == "MonthsTicker" || name == "YearsTicker") && k == "interval") {
       continue
@@ -317,10 +312,6 @@ describe("Defaults", () => {
 
   const skipped_models = new Set([
     "Figure",               // it's complicated ...
-    "GeoJSONDataSource",    // geojson and _update_data()
-    "WebDataSource",        // data_url and setup()
-    "AjaxDataSource",       // data_url and setup()
-    "ServerSentDataSource", // data_url and setup()
     "ImageURLTexture",      // url and load_image()
   ])
 
