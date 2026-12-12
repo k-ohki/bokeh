@@ -21,7 +21,7 @@ log = logging.getLogger(__name__)
 #-----------------------------------------------------------------------------
 
 # Standard library imports
-from typing import TYPE_CHECKING, Sequence
+from typing import TYPE_CHECKING, Any, Sequence
 
 # Bokeh imports
 from ..models.dom import DOMNode
@@ -50,7 +50,7 @@ __all__ = (
 type OneOrMore[T] = T | Sequence[T]
 type Showable = OneOrMore[UIElement | DOMNode]
 
-def show(obj: Showable, browser: str | None = None, new: BrowserTarget = "tab") -> None:
+def show(obj: Showable, browser: str | None = None, new: BrowserTarget = "tab", **save_kwargs: Any) -> None:
     '''Save a Bokeh object to an HTML file and open it in a browser.
 
     Args:
@@ -71,12 +71,15 @@ def show(obj: Showable, browser: str | None = None, new: BrowserTarget = "tab") 
             If **new** is 'tab', then opens a new tab. If **new** is 'window',
             then opens a new window.
 
+    Any additional keyword arguments (e.g. ``title``, ``resources``,
+    ``template``) are passed to :func:`~bokeh.io.save`.
+
     Returns:
         None
 
     '''
     if isinstance(obj, UIElement) or isinstance(obj, DOMNode) or isinstance(obj, Sequence):
-        _show_with_state(obj, curstate(), browser, new)
+        _show_with_state(obj, curstate(), browser, new, **save_kwargs)
         return
 
     raise ValueError(_BAD_SHOW_MSG)
@@ -95,19 +98,19 @@ _BAD_SHOW_MSG = """Invalid object to show. The object to passed to show must be 
 * a DOMNode (e.g. a Div)
 """
 
-def _show_file_with_state(obj: Showable, state: State, new: BrowserTarget, controller: BrowserLike) -> None:
+def _show_file_with_state(obj: Showable, state: State, new: BrowserTarget, controller: BrowserLike, **save_kwargs: Any) -> None:
     '''
 
     '''
-    filename = save(obj, state=state)
+    filename = save(obj, state=state, **save_kwargs)
     controller.open("file://" + filename, new=NEW_PARAM[new])
 
-def _show_with_state(obj: Showable, state: State, browser: str | None, new: BrowserTarget) -> None:
+def _show_with_state(obj: Showable, state: State, browser: str | None, new: BrowserTarget, **save_kwargs: Any) -> None:
     '''
 
     '''
     controller = get_browser_controller(browser=browser)
-    _show_file_with_state(obj, state, new, controller)
+    _show_file_with_state(obj, state, new, controller, **save_kwargs)
 
 #-----------------------------------------------------------------------------
 # Code
