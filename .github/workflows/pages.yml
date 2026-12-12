@@ -46,7 +46,7 @@ jobs:
           BOKEHJS_ACTION: install
         run: |
           python -m pip install -e .
-          python -m pip install markdown pandas scipy scikit-learn
+          python -m pip install markdown pandas scipy scikit-learn contourpy
 
       - name: Build site
         run: python site/build.py _site
