@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  bokehjs:
+    name: BokehJS (build, lint, curated tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: bokehjs
+    env:
+      BOKEH_IN_DOCKER: "1"  # adds --no-sandbox for headless Chrome
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: bokehjs/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: node make build
+
+      - name: Lint
+        run: node make lint
+
+      - name: Test (curated unit + defaults)
+        run: pnpm run test:ci
+
+      - name: Upload bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: bokehjs-bundles
+          path: bokehjs/build/js/bokeh*.js
+          retention-days: 3
+
+  python:
+    name: Python (curated tests)
+    needs: bokehjs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Download bundles
+        uses: actions/download-artifact@v4
+        with:
+          name: bokehjs-bundles
+          path: bokehjs/build/js
+
+      - name: Install
+        env:
+          BOKEHJS_ACTION: install
+        run: |
+          python -m pip install -e .
+          python -m pip install pytest pytest-timeout pytest-asyncio json5 pandas requests
+
+      # Must run in its own process: other tests register extra models.
+      - name: Test defaults (JS/Python consistency)
+        run: python -m pytest -q tests/test_defaults.py
+
+      - name: Test models / plotting / core
+        run: >
+          python -m pytest -q
+          tests/unit/bokeh/models/test_glyphs.py
+          tests/unit/bokeh/models/test_glyph_renderer.py
+          tests/unit/bokeh/models/test_sources.py
+          tests/unit/bokeh/models/test_ranges.py
+          tests/unit/bokeh/models/test_plots.py
+          tests/unit/bokeh/plotting/test_figure.py
+          tests/unit/bokeh/plotting/test_glyph_api.py
+          tests/unit/bokeh/plotting/test__renderer.py
+          tests/unit/bokeh/core/test_serialization.py
+          tests/unit/bokeh/core/test_properties.py
+          tests/unit/bokeh/core/property

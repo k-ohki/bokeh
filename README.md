@@ -67,16 +67,33 @@ pnpm install --frozen-lockfile
 node make build
 ```
 
-テスト（root 実行・コンテナ内では Chrome に `--no-sandbox` が必要なため `BOKEH_IN_DOCKER=1`）:
+Python パッケージ（JS をビルドした後に実行。バージョンは `pyproject.toml` の固定値）:
 
 ```sh
-BOKEH_IN_DOCKER=1 node make test:unit
-BOKEH_IN_DOCKER=1 node make test:defaults
+BOKEHJS_ACTION=install pip install -e .
+```
+
+## テスト / CI
+
+CI（`.github/workflows/ci.yml`）では、高速描画の経路に関係するテストだけを回す。
+
+| ジョブ | 内容 |
+|---|---|
+| BokehJS | build → lint → `pnpm run test:ci`（ユニットテストを約700件に絞ったもの＋JS/Python の既定値整合） |
+| Python | `tests/test_defaults.py` を単独で実行し、その後 models / plotting / core の主要テストを実行 |
+
+画像ベースラインを使う integration テストは回さない。
+
+ローカルで回す場合（root 実行やコンテナ内では Chrome に `--no-sandbox` が要るため `BOKEH_IN_DOCKER=1` を付ける）:
+
+```sh
+cd bokehjs
+BOKEH_IN_DOCKER=1 pnpm run test:ci          # 絞り込み版
+BOKEH_IN_DOCKER=1 pnpm run test:ci -- --all # 全ユニットテスト
 node make lint
 ```
 
-Python パッケージのビルドは上流と同じく git タグからバージョンを決めるため、
-タグのないこのリポジトリでは `pip install -e .` がそのままでは通らない点に注意。
+対象とするテストスイートは `bokehjs/ci/test.mjs` の `KEYWORDS` で調整する。
 
 ## ライセンス
 
