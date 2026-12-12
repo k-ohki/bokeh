@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=77", "setuptools-git-versioning", "colorama"]
+requires = ["setuptools>=77", "colorama"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "bokeh"
-dynamic = ["version"]
+version = "3.10.2+kohki.1"
 description = "Interactive plots and applications in the browser from Python"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -79,14 +79,10 @@ bokeh = "bokeh.__main__:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.setuptools-git-versioning]
-enabled = true
-dev_template = "{tag}+{ccount}.g{sha}"
-dirty_template = "{tag}+{ccount}.g{sha}.dirty"
-
 [tool.pytest.ini_options]
 timeout = 300
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 norecursedirs = "build _build node_modules tests/support"
 python_files = "*_tests.py *_test.py test_*.py"
 markers = [
