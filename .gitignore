@@ -80,3 +80,6 @@ examples-report.html
 
 # tools
 .ruff_cache
+
+# site build output
+/_site

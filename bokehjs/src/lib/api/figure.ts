@@ -10,7 +10,7 @@ import type {Location} from "../core/enums"
 import {is_equal, Comparator} from "../core/util/eq"
 import {includes, uniq, zip} from "../core/util/array"
 import {clone, keys, entries, is_empty, dict} from "../core/util/object"
-import {isNumber, isString, isArray, isArrayOf, isPlainObject} from "../core/util/types"
+import {isNumber, isString, isArray, isArrayOf, isTypedArray, isPlainObject} from "../core/util/types"
 import {enumerate} from "core/util/iterator"
 import * as nd from "core/util/ndarray"
 
@@ -444,7 +444,7 @@ export class Figure extends BaseFigure {
       if (prop != null) {
         if (prop.type.prototype instanceof VectorSpec) {
           if (value != null) {
-            if (isArray(value) || nd.is_NDArray(value)) {
+            if (isArray(value) || isTypedArray(value) || nd.is_NDArray(value)) {
               let field
               if (data.has(name)) {
                 if (data.get(name) !== value) {
