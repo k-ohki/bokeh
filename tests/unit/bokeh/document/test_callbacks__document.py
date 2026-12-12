@@ -28,10 +28,10 @@ from bokeh.document import Document
 from bokeh.document.events import (
     DocumentChangedEvent,
 )
-from bokeh.events import ButtonClick, DocumentReady
+from bokeh.events import DocumentReady, Reset
 from bokeh.io import curdoc
 from bokeh.models.callbacks import CustomJS
-from bokeh.models.widgets import Button, Div
+from bokeh.models import Plot, Spacer
 from bokeh.util.logconfig import basicConfig
 
 # Module under test
@@ -119,8 +119,8 @@ class TestDocumentCallbackManager:
             nonlocal reported_foo
             reported_curdoc = curdoc()
             reported_foo = 10
-        m = Button()
-        cm.notify_event(m, ButtonClick(m), invoker)
+        m = Plot()
+        cm.notify_event(m, Reset(m), invoker)
         assert reported_curdoc is d
         assert reported_foo == 10
 
@@ -200,7 +200,7 @@ class TestDocumentCallbackManager:
         def good(event: Any) -> None:
             pass
         with pytest.raises(ValueError):
-            cm.on_event(ButtonClick, good)
+            cm.on_event(Reset, good)
         assert cm._event_callbacks == {}
 
     def test_js_on_event_good_string(self) -> None:
@@ -231,7 +231,7 @@ class TestDocumentCallbackManager:
         cm = bdc.DocumentCallbackManager(d)
         cb = CustomJS()
         with pytest.raises(ValueError):
-            cm.js_on_event(ButtonClick, cb)
+            cm.js_on_event(Reset, cb)
         assert cm._js_event_callbacks == {}
 
     def test_on_message(self) -> None:
@@ -283,7 +283,7 @@ class TestDocumentCallbackManager:
     def test_subscribe(self) -> None:
         d = Document()
         cm = bdc.DocumentCallbackManager(d)
-        m = Div()
+        m = Spacer()
         assert cm._subscribed_models == {}
         cm.subscribe("foo", m)
         assert "foo" in cm._subscribed_models

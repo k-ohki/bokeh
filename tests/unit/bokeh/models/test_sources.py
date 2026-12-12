@@ -28,7 +28,7 @@ import narwhals.stable.v1 as nw
 import numpy as np
 
 # Bokeh imports
-from bokeh.models import ColumnDataSource, DataTable, Selection
+from bokeh.models import ColumnDataSource, Selection
 from bokeh.util.dependencies import is_installed
 from bokeh.util.serialization import convert_datetime_array
 
@@ -941,38 +941,6 @@ Lime,Green,99,$0.39
         assert df.index.names == [None, None]
         assert bms.ColumnDataSource._df_index_name(df) == "index"
 
-
-class TestDataTable:
-    def test_from_data_with_dataframe(self):
-        pd = pytest.importorskip("pandas")
-        df = pd.DataFrame({'A': [1, 2, 3], 'B': [4, 5, 6]})
-        table = DataTable.from_data(df)
-        assert isinstance(table, DataTable)
-        assert set(table.source.data) - {"index"} == {'A', 'B'}
-
-    def test_from_data_with_dict(self):
-        data = {'A': [1, 2, 3], 'B': [4, 5, 6]}
-        table = DataTable.from_data(data)
-        assert isinstance(table, DataTable)
-        assert set(table.source.data) == {'A', 'B'}
-
-    def test_from_data_with_columndatasource(self):
-        source = ColumnDataSource({'A': [1, 2, 3], 'B': [4, 5, 6]})
-        table = DataTable.from_data(source)
-        assert isinstance(table, DataTable)
-        assert set(table.source.data) == {'A', 'B'}
-        assert source is not table.source
-
-    @pytest.mark.parametrize("typ", (dict, *((pd.DataFrame,) if pd else ()), ColumnDataSource))
-    def test_from_data_with_columns(self, typ):
-        data = typ({'A': [1, 2, 3], 'B': [4, 5, 6], 'C': [7, 8, 9]})
-        table = DataTable.from_data(data, columns=['A', 'B'])
-        assert isinstance(table, DataTable)
-        assert set(table.source.data) == {'A', 'B'}
-
-    def test_from_data_with_invalid_data(self):
-        with pytest.raises(ValueError, match="Expected a ColumnDataSource or something a ColumnDataSource can be created from like a dict or a DataFrame"):
-            DataTable.from_data("invalid data")
 
 #-----------------------------------------------------------------------------
 # Dev API

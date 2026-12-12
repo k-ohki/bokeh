@@ -67,7 +67,6 @@ from . import (
     tools,
     transforms,
     ui,
-    widgets,
 )
 from .annotations import *
 from .axes import *
@@ -100,7 +99,6 @@ from .tickers import *
 from .tools import *
 from .transforms import *
 from .ui import *
-from .widgets import *
 
 # Restore the public submodule name without conflicting with __future__.annotations.
 annotations = _annotations # type: ignore[assignment]
@@ -146,7 +144,6 @@ __all__ = (
     *_all(tools),
     *_all(transforms),
     *_all(ui),
-    *_all(widgets),
 )
 
 #-----------------------------------------------------------------------------

@@ -6,46 +6,20 @@
 #-----------------------------------------------------------------------------
 ''' Represent granular events that can be used to trigger callbacks.
 
-Bokeh documents and applications are capable of supporting various kinds of
-interactions. These are often associated with events, such as mouse or touch
-events, interactive downsampling mode activation, widget or tool events, and
-others. The classes in this module represent these different events, so that
-callbacks can be attached and executed when they occur.
-
-It is possible to respond to events with ``CustomJS`` callbacks, which will
-function with or without a Bokeh server. This can be accomplished by passing
-and event class, and a ``CustomJS`` model to the
-:func:`~bokeh.model.Model.js_on_event` method. When the ``CustomJS`` is
-executed in the browser, its ``cb_obj`` argument will contain the concrete
-event object that triggered the callback.
+Plots support various kinds of interactions, such as mouse or touch events,
+interactive downsampling mode activation and tool events. The classes in this
+module represent these different events, so that ``CustomJS`` callbacks can
+be attached with :func:`~bokeh.model.Model.js_on_event` and executed in the
+browser when they occur.
 
 .. code-block:: python
 
-    from bokeh.events import ButtonClick
-    from bokeh.models import Button, CustomJS
+    from bokeh.events import Tap
+    from bokeh.models import CustomJS
+    from bokeh.plotting import figure
 
-    button = Button()
-
-    button.js_on_event(ButtonClick, CustomJS(code='console.log("JS:Click")'))
-
-Alternatively it is possible to trigger Python code to run when events
-happen, in the context of a Bokeh application running on a Bokeh server.
-This can be accomplished by passing an event class, and a callback function
-to the :func:`~bokeh.model.Model.on_event` method. The callback should
-accept a single argument ``event``, which will be passed the concrete
-event object that triggered the callback.
-
-.. code-block:: python
-
-    from bokeh.events import ButtonClick
-    from bokeh.models import Button
-
-    button = Button()
-
-    def callback(event):
-        print('Python:Click')
-
-    button.on_event(ButtonClick, callback)
+    p = figure()
+    p.js_on_event(Tap, CustomJS(code='console.log("tap", cb_obj.x, cb_obj.y)'))
 
 .. note ::
     There is no throttling of events. Some events such as ``MouseMove``
@@ -84,9 +58,6 @@ if TYPE_CHECKING:
     from .models import Axis
     from .models.annotations import Legend, LegendItem
     from .models.plots import Plot
-    from .models.widgets.buttons import AbstractButton
-    from .models.widgets.groups import ToggleButtonGroup
-    from .models.widgets.inputs import FileInput, TextInput
 
 #-----------------------------------------------------------------------------
 # Globals and constants
@@ -94,16 +65,13 @@ if TYPE_CHECKING:
 
 __all__ = (
     'AxisClick',
-    'ButtonClick',
     'DocumentEvent',
     'DocumentReady',
     'DoubleTap',
     'Event',
-    'FileInputChange',
     'LODEnd',
     'LODStart',
     'LegendItemClick',
-    'MenuItemClick',
     'ModelEvent',
     'MouseEnter',
     'MouseLeave',
@@ -126,7 +94,6 @@ __all__ = (
     'RotateStart',
     'SelectionGeometry',
     'Tap',
-    'ValueSubmit',
 )
 
 #-----------------------------------------------------------------------------
@@ -275,43 +242,6 @@ class AxisClick(ModelEvent):
         super().__init__(model=model)
         self.value = value
 
-class ButtonClick(ModelEvent):
-    ''' Announce a button click event on a Bokeh button widget.
-
-    '''
-    event_name = 'button_click'
-
-    def __init__(self, model: AbstractButton | ToggleButtonGroup | None) -> None:
-        from .models import Model
-        from .models.widgets import AbstractButton, ToggleButtonGroup
-        if model is not None and not isinstance(cast(Model, model), (AbstractButton, ToggleButtonGroup)):
-            clsname = self.__class__.__name__
-            raise ValueError(f"{clsname} event only applies to button and button group models")
-        super().__init__(model=model)
-
-class FileInputChange(ModelEvent):
-    ''' Announce an atomic file selection change on a FileInput widget.
-
-    '''
-    event_name = 'file_input_change'
-
-    def __init__(
-        self,
-        model: FileInput | None,
-        value:     str | list[str],
-        filename:  str | list[str],
-        mime_type: str | list[str],
-    ) -> None:
-        from .models import Model
-        from .models.widgets import FileInput
-        if model is not None and not isinstance(cast(Model, model), FileInput):
-            clsname = self.__class__.__name__
-            raise ValueError(f"{clsname} event only applies to FileInput model")
-        self.value     = value
-        self.filename  = filename
-        self.mime_type = mime_type
-        super().__init__(model=model)
-
 class LegendItemClick(ModelEvent):
     ''' Announce a click event on a Bokeh legend item.
 
@@ -321,33 +251,6 @@ class LegendItemClick(ModelEvent):
     def __init__(self, model: Legend, item: LegendItem) -> None:
         self.item = item
         super().__init__(model=model)
-
-class MenuItemClick(ModelEvent):
-    ''' Announce a button click event on a Bokeh menu item.
-
-    '''
-    event_name = 'menu_item_click'
-
-    def __init__(self, model: Model, item: str | None = None) -> None:
-        self.item = item
-        super().__init__(model=model)
-
-class ValueSubmit(ModelEvent):
-    ''' Announce a value being submitted on a text input widget.
-
-    '''
-    event_name = 'value_submit'
-
-    value: str
-
-    def __init__(self, model: TextInput | None, value: str) -> None:
-        from .models import Model
-        from .models.widgets import TextInput
-        if model is not None and not isinstance(cast(Model, model), TextInput):
-            clsname = self.__class__.__name__
-            raise ValueError(f"{clsname} event only applies to text input models")
-        super().__init__(model=model)
-        self.value = value
 
 class PlotEvent(ModelEvent):
     ''' The base class for all events applicable to Plot models.

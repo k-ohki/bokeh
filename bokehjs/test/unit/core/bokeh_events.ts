@@ -7,7 +7,7 @@ import {AxisClick, server_event, UserEvent} from "@bokehjs/core/bokeh_events"
 import type {Model} from "@bokehjs/model"
 import {CategoricalAxis, CategoricalScale, FactorRange, Plot, Range1d, LinearAxis, LogAxis} from "@bokehjs/models"
 import type {MessageSent, Patch} from "@bokehjs/document"
-import {TextInput} from "@bokehjs/models/widgets"
+import {Spacer} from "@bokehjs/models/layouts/spacer"
 import {PlotActions, xy} from "#framework/interactive"
 import type {Point} from "#framework/interactive"
 import type {Side} from "@bokehjs/core/enums"
@@ -23,7 +23,7 @@ describe("BokehEvent", () => {
   it("should support user defined events", async () => {
     const collected_events: BokehEvent[] = []
 
-    const widget = new TextInput()
+    const widget = new Spacer()
     widget.on_event(DoSomething, (event) => {
       collected_events.push(event)
     })

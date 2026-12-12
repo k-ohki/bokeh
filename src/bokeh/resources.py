@@ -77,7 +77,7 @@ DevModeEnum = enumeration(DevMode)
 
 type ResourcesMode = BaseMode | DevMode
 
-type Component = Literal["bokeh", "bokeh-gl", "bokeh-widgets", "bokeh-tables", "bokeh-mathjax", "bokeh-api"]
+type Component = Literal["bokeh", "bokeh-gl", "bokeh-mathjax", "bokeh-api"]
 ComponentEnum = enumeration(Component)
 
 LogLevelEnum = enumeration(LogLevel)
@@ -281,11 +281,11 @@ class Resources:
     components: list[Component]
 
     _component_defs: ClassVar[ComponentDefs] = {
-        "js": ["bokeh", "bokeh-gl", "bokeh-widgets", "bokeh-tables", "bokeh-mathjax", "bokeh-api"],
+        "js": ["bokeh", "bokeh-gl", "bokeh-mathjax", "bokeh-api"],
         "css": [],
     }
 
-    _default_components: ClassVar[list[Component]] = ["bokeh", "bokeh-gl", "bokeh-widgets", "bokeh-tables", "bokeh-mathjax"]
+    _default_components: ClassVar[list[Component]] = ["bokeh", "bokeh-gl", "bokeh-mathjax"]
 
     def __init__(
         self,

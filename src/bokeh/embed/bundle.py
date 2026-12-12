@@ -159,15 +159,11 @@ def bundle_for_objs_and_resources(objs: Sequence[HasProps | Document] | None, re
     '''
     if objs is not None:
         all_objs    = _all_objs(objs)
-        use_widgets = _use_widgets(all_objs)
-        use_tables  = _use_tables(all_objs)
         use_gl      = _use_gl(all_objs)
         use_mathjax = _use_mathjax(all_objs)
     else:
         # XXX: force all components on server and in notebook, because we don't know in advance what will be used
         all_objs    = None
-        use_widgets = True
-        use_tables  = True
         use_gl      = True
         use_mathjax = True
 
@@ -178,8 +174,6 @@ def bundle_for_objs_and_resources(objs: Sequence[HasProps | Document] | None, re
 
     if resources is not None:
         components = list(resources.components)
-        if not use_widgets: components.remove("bokeh-widgets")
-        if not use_tables:  components.remove("bokeh-tables")
         if not use_gl:      components.remove("bokeh-gl")
         if not use_mathjax: components.remove("bokeh-mathjax")
 
@@ -358,32 +352,6 @@ def _any(objs: set[HasProps], query: Callable[[HasProps], bool]) -> bool:
     '''
     return any(query(x) for x in objs)
 
-def _use_tables(all_objs: set[HasProps]) -> bool:
-    ''' Whether a collection of Bokeh objects contains a TableWidget
-
-    Args:
-        all_objs (seq[HasProps or Document]) :
-
-    Returns:
-        bool
-
-    '''
-    from ..models.widgets import TableWidget
-    return _any(all_objs, lambda obj: isinstance(obj, TableWidget)) or _ext_use_tables(all_objs)
-
-def _use_widgets(all_objs: set[HasProps]) -> bool:
-    ''' Whether a collection of Bokeh objects contains a any Widget
-
-    Args:
-        all_objs (seq[HasProps or Document]) :
-
-    Returns:
-        bool
-
-    '''
-    from ..models.widgets import Widget
-    return _any(all_objs, lambda obj: isinstance(obj, Widget)) or _ext_use_widgets(all_objs)
-
 def _model_requires_mathjax(model: HasProps) -> bool:
     """Whether a model requires MathJax to be loaded
     Args:
@@ -396,15 +364,9 @@ def _model_requires_mathjax(model: HasProps) -> bool:
 
     from ..models.annotations import TextAnnotation
     from ..models.axes import Axis
-    from ..models.widgets.markups import Div, Paragraph
-    from ..models.widgets.sliders import AbstractSlider
 
     if isinstance(model, TextAnnotation):
         if isinstance(model.text, str) and contains_tex_string(model.text):
-            return True
-
-    if isinstance(model, AbstractSlider):
-        if isinstance(model.title, str) and contains_tex_string(model.title):
             return True
 
     if isinstance(model, Axis):
@@ -414,14 +376,6 @@ def _model_requires_mathjax(model: HasProps) -> bool:
         for val in model.major_label_overrides.values():
             if isinstance(val, str) and contains_tex_string(val):
                 return True
-
-    if isinstance(model, Div) and not model.disable_math and not model.render_as_text:
-        if contains_tex_string(model.text):
-            return True
-
-    if isinstance(model, Paragraph) and not model.disable_math:
-        if contains_tex_string(model.text):
-            return True
 
     return False
 
@@ -449,14 +403,6 @@ def _use_gl(all_objs: set[HasProps]) -> bool:
     '''
     from ..models.plots import Plot
     return _any(all_objs, lambda obj: isinstance(obj, Plot) and obj.output_backend == "webgl")
-
-def _ext_use_tables(all_objs: set[HasProps]) -> bool:
-    from ..models.widgets import TableWidget
-    return _query_extensions(all_objs, lambda cls: issubclass(cls, TableWidget))
-
-def _ext_use_widgets(all_objs: set[HasProps]) -> bool:
-    from ..models.widgets import Widget
-    return _query_extensions(all_objs, lambda cls: issubclass(cls, Widget))
 
 def _ext_use_mathjax(all_objs: set[HasProps]) -> bool:
     from ..models.text import MathText

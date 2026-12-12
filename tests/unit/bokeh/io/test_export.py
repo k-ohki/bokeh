@@ -42,12 +42,12 @@ from bokeh.models import (
     Circle,
     ColumnDataSource,
     DataRange1d,
-    Div,
     Legend,
     LegendItem,
     Plot,
     Range1d,
     Rect,
+    Spacer,
 )
 from bokeh.plotting import figure
 from bokeh.resources import Resources
@@ -200,28 +200,28 @@ def test_get_screenshot_as_png_with_glyph(webdriver: WebDriver, dimensions: tupl
 
 @pytest.mark.selenium
 def test_get_screenshot_as_png_with_fractional_sizing__issue_12611(webdriver: WebDriver) -> None:
-    div = Div(text="Something", styles=dict(width="100.64px", height="50.34px"))
+    div = Spacer(styles=dict(width="100.64px", height="50.34px"))
     png = bie.get_screenshot_as_png(div, driver=webdriver)
     assert len(png.tobytes()) > 0
 
 @pytest.mark.selenium
 def test_get_screenshot_as_png_with_scale_factor_equal_to_dpr__issue_8807(
         webdriver_with_scale_factor: WebDriver) -> None:
-    div = Div(text="Something", styles=dict(width="100px", height="100px"))
+    div = Spacer(styles=dict(width="100px", height="100px"))
     png = bie.get_screenshot_as_png(div, driver=webdriver_with_scale_factor, scale_factor=2.5)
     assert png.width == 250
 
 @pytest.mark.selenium
 def test_get_screenshot_as_png_with_scale_factor_less_than_dpr__issue_8807(
         webdriver_with_scale_factor: WebDriver) -> None:
-    div = Div(text="Something", styles=dict(width="100px", height="100px"))
+    div = Spacer(styles=dict(width="100px", height="100px"))
     png = bie.get_screenshot_as_png(div, driver=webdriver_with_scale_factor, scale_factor=1.5)
     assert png.width == 150
 
 @pytest.mark.selenium
 def test_get_screenshot_as_png_with_scale_factor_greater_than_dpr__issue_8807(
         webdriver_with_scale_factor: WebDriver) -> None:
-    div = Div(text="Something", styles=dict(width="100px", height="100px"))
+    div = Spacer(styles=dict(width="100px", height="100px"))
     with pytest.raises(ValueError):
         _ = bie.get_screenshot_as_png(div, driver=webdriver_with_scale_factor, scale_factor=3.5)
 
@@ -467,7 +467,7 @@ class TestPlaywrightPNG:
         assert green_count == expected_green
 
     def test_screenshot_fractional_sizing(self, browser: Browser) -> None:
-        div = Div(text="Something", styles=dict(width="100.64px", height="50.34px"))
+        div = Spacer(styles=dict(width="100.64px", height="50.34px"))
         png = bie.get_screenshot_as_png(div, driver=browser)
         assert len(png.tobytes()) > 0
 

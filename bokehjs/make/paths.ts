@@ -51,14 +51,6 @@ export const bundles = {
     main: join(build_dir.lib, "api/main.js"),
     output: join(build_dir.js, "bokeh-api.js"),
   },
-  widgets: {
-    main: join(build_dir.lib, "models/widgets/main.js"),
-    output: join(build_dir.js, "bokeh-widgets.js"),
-  },
-  tables: {
-    main: join(build_dir.lib, "models/widgets/tables/main.js"),
-    output: join(build_dir.js, "bokeh-tables.js"),
-  },
   mathjax: {
     main: join(build_dir.lib, "models/text/mathjax/main.js"),
     output: join(build_dir.js, "bokeh-mathjax.js"),

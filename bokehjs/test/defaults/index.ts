@@ -16,8 +16,6 @@ import {default_resolver} from "@bokehjs/base"
 import {settings} from "@bokehjs/core/settings"
 
 import "@bokehjs/models/main"
-import "@bokehjs/models/widgets/main"
-import "@bokehjs/models/widgets/tables/main"
 
 import json5 from "json5"
 

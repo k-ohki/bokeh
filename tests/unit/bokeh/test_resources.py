@@ -107,7 +107,7 @@ class TestResources:
         r = resources.Resources(mode="absolute-dev")
         assert r.mode == "absolute"
         assert r.dev is True
-        assert r.components == ["bokeh", "bokeh-gl", "bokeh-widgets", "bokeh-tables", "bokeh-mathjax"]
+        assert r.components == ["bokeh", "bokeh-gl", "bokeh-mathjax"]
 
         c = r.clone(components=["bokeh", "bokeh-gl"])
         assert c.mode == "absolute"
@@ -171,7 +171,7 @@ class TestResources:
         assert r.mode == "inline"
         assert r.dev is False
 
-        assert len(r.js_raw) == 6
+        assert len(r.js_raw) == 4
         assert r.js_raw[-1] == DEFAULT_LOG_JS_RAW
         assert len(r.css_raw) == 0
         assert r.messages == []

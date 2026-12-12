@@ -25,7 +25,7 @@ from unittest.mock import mock_open, patch
 from pytest import raises
 
 # Bokeh imports
-from bokeh.models import Slider
+from bokeh.models import Range1d
 
 # Module under test
 from bokeh.models import CustomJS # isort:skip
@@ -39,7 +39,7 @@ from bokeh.models import CustomJS # isort:skip
 #-----------------------------------------------------------------------------
 
 def test_js_callback() -> None:
-    slider = Slider()
+    slider = Range1d()
 
     cb = CustomJS(code="foo();", args=dict(x=slider))
     assert 'foo()' in cb.code
@@ -53,7 +53,7 @@ def test_js_callback() -> None:
         CustomJS(code="foo();", x=slider)
 
 def test_CustomJS_from_code_mjs() -> None:
-    slider = Slider()
+    slider = Range1d()
     with patch("builtins.open", mock_open(read_data="export default () => 'ESM'")):
         cb = CustomJS.from_file(Path("some/module.mjs"), some="something", slider=slider)
     assert cb.module is True
@@ -61,7 +61,7 @@ def test_CustomJS_from_code_mjs() -> None:
     assert cb.args == dict(some="something", slider=slider)
 
 def test_CustomJS_from_code_js() -> None:
-    slider = Slider()
+    slider = Range1d()
     with patch("builtins.open", mock_open(read_data="return 'function'")):
         cb = CustomJS.from_file(Path("some/module.js"), some="something", slider=slider)
     assert cb.module is False
@@ -75,7 +75,7 @@ def test_CustomJS_from_code_bad_file_type() -> None:
 @pytest.mark.skipif(sys.version_info[:2] < (3, 14), reason="needs support for template literals")
 def test_CustomJS_from_template() -> None:
     # TODO can't implement this directly, because it will cause SyntaxError earlier Pythons
-    slider = Slider()
+    slider = Range1d()
 
     code0 = """CustomJS.from_template(t"export default () => console.log('foo')")"""
     cb0: CustomJS = eval(compile(code0, "<test>", "eval"))

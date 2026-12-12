@@ -17,7 +17,7 @@ import pytest ; pytest
 #-----------------------------------------------------------------------------
 
 # Bokeh imports
-from bokeh.models import ColumnDataSource, Toggle
+from bokeh.models import ColumnDataSource, Range1d
 
 # Module under test
 import bokeh.models.formatters as bmf # isort:skip
@@ -36,7 +36,7 @@ def test_custom_js_tick_formatter() -> None:
         'counts': [6, 7, 3],
     })
 
-    toggle = Toggle(label='Uppercase Ticks')
+    toggle = Range1d()
 
     formatter = bmf.CustomJSTickFormatter(code="""
         let label = source.data['fruits'][index];

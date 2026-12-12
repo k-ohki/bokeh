@@ -327,23 +327,6 @@ class Test_file_html:
         r = bes.file_html(test_plot, CDN, "&<")
         assert "<title>&amp;&lt;</title>" in r
 
-    def test_entire_doc_is_not_used(self) -> None:
-        from bokeh.document import Document
-        from bokeh.models.widgets import Button
-
-        fig = figure()
-        fig.scatter(marker="x", x=[0], y=[0])
-
-        button = Button(label="Button")
-
-        d = Document()
-        d.add_root(fig)
-        d.add_root(button)
-        out = bes.file_html([fig], CDN)
-
-        # this is a very coarse test but it will do
-        assert "bokeh-widgets" not in out
-
     def test_empty_document(self) -> None:
         doc = Document()
         with pytest.raises(ValueError, match="Document has no root Models"):

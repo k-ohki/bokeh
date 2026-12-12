@@ -9,7 +9,7 @@ import {Range1d} from "@bokehjs/models/ranges/range1d"
 import {DataRange1d} from "@bokehjs/models/ranges/data_range1d"
 import {Row} from "@bokehjs/models/layouts/row"
 import {Label, LabelView} from "@bokehjs/models/annotations/label"
-import {Div} from "@bokehjs/models/widgets/div"
+import {Spacer} from "@bokehjs/models/layouts/spacer"
 import {Place} from "@bokehjs/core/enums"
 import {GraphRenderer, GraphRendererView} from "@bokehjs/models/renderers/graph_renderer"
 import {GlyphRenderer, GlyphRendererView} from "@bokehjs/models/renderers/glyph_renderer"
@@ -119,7 +119,7 @@ describe("Plot module", () => {
 
     it("should refresh cached composite renderer and element views", async () => {
       const renderer0 = new GlyphRenderer({data_source: new ColumnDataSource(), glyph: new Rect()})
-      const element0 = new Div({text: "first"})
+      const element0 = new Spacer()
       const annotation = new Label({
         x: 0,
         y: 0,
@@ -140,7 +140,7 @@ describe("Plot module", () => {
       expect(element_cache0.map((view) => view.model)).to.be.equal([element0])
 
       const renderer1 = new GlyphRenderer({data_source: new ColumnDataSource(), glyph: new Rect()})
-      const element1 = new Div({text: "second"})
+      const element1 = new Spacer()
       annotation.renderers = [renderer1]
       annotation.elements = [element1]
       await plot_view.ready

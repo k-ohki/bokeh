@@ -15,8 +15,6 @@ import type {Legend} from "../models/annotations/legend"
 import type {Axis} from "../models/axes/axis"
 import type {LegendItem} from "../models/annotations/legend_item"
 import type {Factor} from "../models/ranges/factor_range"
-import type {ClearInput} from "../models/widgets/input_widget"
-import type {FileInputChange} from "../models/widgets/file_input"
 
 Deserializer.register("event", (rep: BokehEventRep, deserializer: Deserializer): BokehEvent => {
   const cls = deserializable_events.get(rep.name)
@@ -38,11 +36,7 @@ export type DocumentEventType =
 
 export type ModelEventType =
   "axis_click" |
-  "button_click" |
-  "file_input_change" |
   "legend_item_click" |
-  "menu_item_click" |
-  "value_submit" |
   UIEventType
 
 export type UIEventType =
@@ -78,15 +72,11 @@ export type PointEventType =
  */
 export type BokehEventMap = {
   axis_click: AxisClick
-  button_click: ButtonClick
-  clear_input: ClearInput
   document_ready: DocumentReady
   doubletap: DoubleTap
-  file_input_change: FileInputChange
   legend_item_click: LegendItemClick
   lodend: LODEnd
   lodstart: LODStart
-  menu_item_click: MenuItemClick
   mouseenter: MouseEnter
   mouseleave: MouseLeave
   mousemove: MouseMove
@@ -105,7 +95,6 @@ export type BokehEventMap = {
   rotatestart: RotateStart
   selectiongeometry: SelectionGeometry
   tap: Tap
-  value_submit: ValueSubmit
   wheel: MouseWheel
 }
 
@@ -226,9 +215,6 @@ export class AxisClick extends ModelEvent {
   }
 }
 
-@event("button_click")
-export class ButtonClick extends ModelEvent {}
-
 @event("legend_item_click")
 export class LegendItemClick extends ModelEvent {
 
@@ -239,32 +225,6 @@ export class LegendItemClick extends ModelEvent {
   protected override get event_values(): Attrs {
     const {item} = this
     return {...super.event_values, item}
-  }
-}
-
-@event("menu_item_click")
-export class MenuItemClick extends ModelEvent {
-
-  constructor(readonly item: string) {
-    super()
-  }
-
-  protected override get event_values(): Attrs {
-    const {item} = this
-    return {...super.event_values, item}
-  }
-}
-
-@event("value_submit")
-export class ValueSubmit extends ModelEvent {
-
-  constructor(readonly value: string) {
-    super()
-  }
-
-  protected override get event_values(): Attrs {
-    const {value} = this
-    return {...super.event_values, value}
   }
 }
 

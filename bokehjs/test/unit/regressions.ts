@@ -4,13 +4,11 @@ import pixelmatch from "pixelmatch"
 import {expect, expect_instanceof, expect_not_null} from "#framework/assertions"
 import {display, fig, row} from "#framework/layouts"
 import {restorable} from "#framework/util"
-import {PlotActions, actions, xy, line, tap, mouse_click, scroll_up, scroll_down} from "#framework/interactive"
+import {PlotActions, actions, xy, line, tap} from "#framework/interactive"
 import {convert_to_uint32_palette} from "@bokehjs/models/mappers/color_mapper"
 import type {PlotView} from "@bokehjs/models/plots/plot"
-import {build_view} from "@bokehjs/core/build_views"
 
 import {
-  AllIndices,
   BooleanFilter,
   BoxAnnotation,
   BoxEditTool,
@@ -29,7 +27,6 @@ import {
   GlyphRenderer,
   HoverTool,
   Image,
-  IndexFilter,
   Legend,
   LegendItem,
   Line,
@@ -46,7 +43,6 @@ import {
   Row,
   Scatter,
   Spacer,
-  TablerIcon,
   TapTool,
   Title,
   Toolbar,
@@ -61,11 +57,6 @@ import {
   InlineStyleSheet,
 } from "@bokehjs/models/dom"
 
-import {
-  Button,
-  CategoricalSlider,
-} from "@bokehjs/models/widgets"
-
 import {version} from "@bokehjs/version"
 import {Model} from "@bokehjs/model"
 import * as p from "@bokehjs/core/properties"
@@ -73,7 +64,6 @@ import {is_equal} from "@bokehjs/core/util/eq"
 import {linspace, logspace, range} from "@bokehjs/core/util/array"
 import {keys} from "@bokehjs/core/util/object"
 import {ndarray} from "@bokehjs/core/util/ndarray"
-import {BitSet} from "@bokehjs/core/util/bitset"
 import {b64decode} from "@bokehjs/core/util/buffer"
 import type {XY} from "@bokehjs/core/util/bbox"
 import type {Color, Arrayable} from "@bokehjs/core/types"
@@ -91,10 +81,6 @@ import type {GlyphRendererView} from "@bokehjs/models/renderers/glyph_renderer"
 import {ImageURLView} from "@bokehjs/models/glyphs/image_url"
 import {ImageView} from "@bokehjs/models/glyphs/image"
 import {CopyToolView} from "@bokehjs/models/tools/actions/copy_tool"
-import {TableDataProvider, DataTable} from "@bokehjs/models/widgets/tables/data_table"
-import {TableColumn} from "@bokehjs/models/widgets/tables/table_column"
-import {DTINDEX_NAME} from "@bokehjs/models/widgets/tables/definitions"
-import {Spinner} from "@bokehjs/models/widgets"
 
 class QualifiedModelView extends UIElementView {
   declare model: QualifiedModel
@@ -711,45 +697,6 @@ describe("Bug", () => {
     })
   })
 
-  describe("in issue #6683", () => {
-    it("doesn't allow TableDataProvider to correctly sort strings with accents", async () => {
-      const source = new ColumnDataSource({
-        data: {
-          words: ["met", "no", "mute", "méteo", "mill", "mole"],
-        },
-      })
-      const indices = BitSet.from_indices(6, [0, 1, 2, 3, 4, 5])
-      const view = new CDSView({indices})
-      const provider = new TableDataProvider(source, view)
-
-      const table_column = new TableColumn({field: "words"})
-      const table_column_view = await build_view(table_column, {parent: null})
-      const column = table_column_view.toColumn()
-
-      provider.sort_data([{columnId: column.id, sortCol: column, sortAsc: true}])
-      const records_asc = provider.getRecords()
-      expect(records_asc).to.be.equal([
-        {words: "met",   [DTINDEX_NAME]: 0},
-        {words: "méteo", [DTINDEX_NAME]: 3},
-        {words: "mill",  [DTINDEX_NAME]: 4},
-        {words: "mole",  [DTINDEX_NAME]: 5},
-        {words: "mute",  [DTINDEX_NAME]: 2},
-        {words: "no",    [DTINDEX_NAME]: 1},
-      ])
-
-      provider.sort_data([{columnId: column.id, sortCol: column, sortAsc: false}])
-      const records_dsc = provider.getRecords()
-      expect(records_dsc).to.be.equal([
-        {words: "no",    [DTINDEX_NAME]: 1},
-        {words: "mute",  [DTINDEX_NAME]: 2},
-        {words: "mole",  [DTINDEX_NAME]: 5},
-        {words: "mill",  [DTINDEX_NAME]: 4},
-        {words: "méteo", [DTINDEX_NAME]: 3},
-        {words: "met",   [DTINDEX_NAME]: 0},
-      ])
-    })
-  })
-
   describe("in issue #13139", () => {
     function make_plot(width: number, height: number) {
       const p = fig([width, height], {output_backend: "webgl"})
@@ -915,23 +862,6 @@ describe("Bug", () => {
     })
   })
 
-  describe("in issue #13414", () => {
-    it("doesn't allow re-render Icon when its properties change", async () => {
-      const icon = new TablerIcon({icon_name: "eye", size: "1.2em"})
-      const button = new Button({icon, label: "Visibility"})
-
-      const {view} = await display(button)
-
-      const icon_view = view.owner.get_one(icon)
-      using render = restorable(sinon.spy(icon_view, "render"))
-
-      icon.icon_name = "eye-off"
-      await view.ready
-
-      expect(render.calledOnce).to.be.true
-    })
-  })
-
   describe("in issue #13456", () => {
     it("doesn't allow reuse nodes when updating RangeTool's overlay", async () => {
       const x_range = new Range1d({start: 0, end: 1})
@@ -973,23 +903,6 @@ describe("Bug", () => {
       expect(y_range_tool.overlay.right).to.be.equal(prev_right)
       expect(y_range_tool.overlay.top).to.be.equal(20)
       expect(y_range_tool.overlay.bottom).to.be.equal(10)
-    })
-  })
-
-  describe("in issue #13064", () => {
-    it("doesn't allow spinner to follow the correct format when value's precision is higher than step's precision", async () => {
-      const obj = new Spinner({value: 0.3, low: 0, mode: "float", step: 1, format: "0.0"})
-      const {view} = await display(obj, [500, 400])
-      const button = view.shadow_el.querySelector(".bk-spin-btn-up")!
-      const input = view.shadow_el.querySelector(".bk-input") as HTMLInputElement
-
-      expect(input.value).to.be.equal("0.3")
-
-      const ev = new MouseEvent("mousedown")
-      const ev2 = new MouseEvent("mouseup")
-      button.dispatchEvent(ev)
-      button.dispatchEvent(ev2)
-      expect(input.value).to.be.equal("1.3")
     })
   })
 
@@ -1598,55 +1511,6 @@ describe("Bug", () => {
     })
   })
 
-  describe("in issue #13536", () => {
-    it("doesn't allow selected rows to sync correctly when rows are filtered", async () => {
-      const source = new ColumnDataSource({
-        data: {
-          index: [0, 1, 2],
-          x: [1, 2, 3],
-          y: ["a", "b", "c"],
-        },
-      })
-
-      const columns = [
-        new TableColumn({field: "index", title: "#", width: 50}),
-        new TableColumn({field: "x", title: "x", width: 50}),
-        new TableColumn({field: "y", title: "y", width: 50}),
-      ]
-      const filter = new AllIndices()
-      const cds_view = new CDSView({filter})
-
-      const table = new DataTable({source, columns, selectable: "checkbox", view: cds_view, width: 300, height: 400})
-      const {view} = await display(table, [350, 450])
-
-      await view.ready
-
-      const checkbox1 = view.shadow_el.querySelectorAll(".slick-cell.l1.r1.bk-cell-select")[2]
-      const checkbox1_el = checkbox1.querySelector('input[type="checkbox"]')
-      expect_not_null(checkbox1_el)
-      await mouse_click(checkbox1_el)
-      expect(view.get_selected_rows()).to.be.equal([2])
-      expect(table.source.selected.indices).to.be.equal([2])
-
-      table.view.filter = new IndexFilter({indices: [0, 1]})
-
-      expect(view.get_selected_rows()).to.be.equal([])
-      expect(table.source.selected.indices).to.be.equal([2])
-
-      const checkbox2 = view.shadow_el.querySelectorAll(".slick-cell.l1.r1.bk-cell-select")[0]
-      const checkbox2_el = checkbox2.querySelector('input[type="checkbox"]')
-      expect_not_null(checkbox2_el)
-      await mouse_click(checkbox2_el)
-      expect(view.get_selected_rows()).to.be.equal([0])
-      expect(table.source.selected.indices).to.be.equal([0, 2])
-
-      table.view.filter = new IndexFilter({indices: [0, 1, 2]})
-
-      expect(view.get_selected_rows().slice().sort()).to.be.equal([0, 2].sort())
-      expect(table.source.selected.indices.slice().sort()).to.be.equal([0, 2].sort())
-    })
-  })
-
   describe("in issue #13831", () => {
     it("allows addition of new indices to selection by default", async () => {
       const tap_tool = new TapTool()
@@ -1742,28 +1606,6 @@ describe("Bug", () => {
     })
   })
 
-  describe("in issue #13965 and #14645", () => {
-    it("doesn't allow to correctly index categories in CategoricalSlider", async () => {
-      const categories = range(0, 20).map((i) => `${i}`)
-      const slider = new CategoricalSlider({categories, value: "0"})
-      const {view} = await display(slider, [300, 50])
-
-      const el = view.shadow_el.querySelector(".noUi-handle")
-      expect_not_null(el)
-      expect(slider.value).to.be.equal("0")
-
-      // The expectation is that no errors accumulate during sliding.
-      for (const c of categories.slice(1)) {
-        el.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowRight"}))
-        await view.ready
-        // After an event the tooltip and the slider value should be updated.
-        // The displayed string shouldn't be "undefiend".
-        expect(el.ariaValueText).to.be.equal(c)
-        expect(slider.value).to.be.equal(c)
-      }
-    })
-  })
-
   describe("in issue #14058", () => {
     it("doesn't allow emitting UI events for all but the first tool", async () => {
       async function test(tools: ToolName[], active_drag: ToolName) {
@@ -1783,34 +1625,6 @@ describe("Bug", () => {
       await test(["box_select", "lasso_select"], "lasso_select")
       await test(["lasso_select", "box_select"], "box_select")
       await test(["lasso_select", "box_select"], "lasso_select")
-    })
-  })
-
-  describe("in issue #14072", () => {
-    it("doesn't allow Spinner widget to react to wheel events when focused", async () => {
-      const spinner = new Spinner({value: 0, step: 1, width: 100})
-      const {view} = await display(spinner, [150, 100])
-      expect(spinner.value).to.be.equal(0)
-
-      window.focus() // make sure spinner doesn't have focus
-      await scroll_up(view.input_el)
-      await view.ready
-      await scroll_up(view.input_el)
-      await view.ready
-      expect(spinner.value).to.be.equal(0)
-      await scroll_down(view.input_el)
-      await view.ready
-      expect(spinner.value).to.be.equal(0)
-
-      view.input_el.focus()
-      await scroll_up(view.input_el)
-      await view.ready
-      await scroll_up(view.input_el)
-      await view.ready
-      expect(spinner.value).to.be.equal(2)
-      await scroll_down(view.input_el)
-      await view.ready
-      expect(spinner.value).to.be.equal(1)
     })
   })
 
@@ -1938,28 +1752,6 @@ describe("Bug", () => {
     })
   })
 
-  describe("in issue #13931", () => {
-    it("updates data and prunes stale DataTable selections", async () => {
-      const source = new ColumnDataSource({data: {my_col: ["a", "b", "c"]}})
-      const columns = [
-        new TableColumn({field: "my_col", title: "My Column"}),
-      ]
-
-      const table = new DataTable({source, columns})
-      const {view} = await display(table)
-
-      source.selected.indices = [1, 2]
-      await view.ready
-      expect(view.get_selected_rows()).to.be.equal([1, 2])
-
-      source.data = {my_col: ["a", "b"]}
-      await view.ready
-
-      expect(source.selected.indices).to.be.equal([1])
-      expect(view.get_selected_rows()).to.be.equal([1])
-    })
-  })
-
   describe("in issue #14568", () => {
     it("doesn't allow zooming to respect bounds when using FactorRange", async () => {
       const factors = ["A", "B", "C"]
@@ -2072,58 +1864,6 @@ describe("Bug", () => {
 
       expect(view.frame.bbox.width).to.be.equal(160)
       expect(view.frame.bbox.height).to.be.equal(180)
-    })
-  })
-
-  describe("in issue #14040", () => {
-    it("doesn't allow clearing the DataTable selection when selected rows are filtered out", async () => {
-      const source = new ColumnDataSource({
-        data: {
-          index: [0, 1, 2],
-          x: [1, 2, 3],
-          y: ["a", "b", "c"],
-        },
-      })
-
-      const columns = [
-        new TableColumn({field: "index", title: "#", width: 50}),
-        new TableColumn({field: "x", title: "x", width: 50}),
-        new TableColumn({field: "y", title: "y", width: 50}),
-      ]
-      const filter = new AllIndices()
-      const cds_view = new CDSView({filter})
-
-      const table = new DataTable({source, columns, selectable: "checkbox", view: cds_view, width: 300, height: 400})
-      const {view} = await display(table, [350, 450])
-
-      await view.ready
-
-      const checkbox1 = view.shadow_el.querySelectorAll(".slick-cell.l1.r1.bk-cell-select")[2]
-      const checkbox1_el = checkbox1.querySelector('input[type="checkbox"]')
-      expect_not_null(checkbox1_el)
-      await mouse_click(checkbox1_el)
-      expect(view.get_selected_rows()).to.be.equal([2])
-      expect(table.source.selected.indices).to.be.equal([2])
-
-      table.view.filter = new IndexFilter({indices: [0, 1]})
-
-      expect(view.get_selected_rows()).to.be.equal([])
-      expect(table.source.selected.indices).to.be.equal([2])
-
-      const checkbox2 = view.shadow_el.querySelectorAll(".slick-cell.l1.r1.bk-cell-select")[0]
-      const checkbox2_el = checkbox2.querySelector('input[type="checkbox"]')
-      expect_not_null(checkbox2_el)
-      await mouse_click(checkbox2_el)
-      expect(view.get_selected_rows()).to.be.equal([0])
-      expect(table.source.selected.indices).to.be.equal([0, 2])
-
-      table.source.selected.indices = []
-      await view.ready
-
-      table.view.filter = new IndexFilter({indices: [0, 1, 2]})
-
-      expect(view.get_selected_rows().slice().sort()).to.be.equal([])
-      expect(table.source.selected.indices.slice().sort()).to.be.equal([])
     })
   })
 

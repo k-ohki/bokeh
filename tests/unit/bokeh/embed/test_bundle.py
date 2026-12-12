@@ -47,11 +47,11 @@ def glplot() -> models.Plot:
     glplot.scatter([1, 2], [2, 3])
     return glplot
 
-def table() -> models.DataTable:
-    return models.DataTable()
+def table() -> models.Spacer:
+    return models.Spacer()
 
-def widget() -> models.Button:
-    return models.Button()
+def widget() -> models.Spacer:
+    return models.Spacer()
 
 def mathtext() -> models.TeX:
     return models.TeX()
@@ -90,9 +90,7 @@ class Test_bundle_for_objs_and_resources:
 
     def test_no_objs_all_resources_bundled(self) -> None:
         b = beb.bundle_for_objs_and_resources(None, ABSOLUTE)
-        assert any('bokeh-widgets' in f.url for f in b.js_files)
         assert any('bokeh-gl' in f.url for f in b.js_files)
-        assert any('bokeh-tables' in f.url for f in b.js_files)
         assert any('bokeh-mathjax' in f.url for f in b.js_files)
 
 class Test_bundle_custom_extensions:
@@ -158,7 +156,7 @@ class Test_bundle_ext_package_no_main:
 class Test__any:
     def test_with_models(self) -> None:
         assert beb._any({plot(), table()}, lambda x: isinstance(x, models.Plot)) is True
-        assert beb._any({plot(), table()}, lambda x: isinstance(x, models.Button)) is False
+        assert beb._any({plot(), table()}, lambda x: isinstance(x, models.Legend)) is False
 
 
 class Test__use_gl:
@@ -183,53 +181,6 @@ class Test__use_gl:
         d.add_root(widget())
         d.add_root(glplot())
         assert beb._use_gl(beb._all_objs([d])) is True
-
-
-class Test__use_tables:
-    def test_without_tables(self) -> None:
-        assert beb._use_tables(beb._all_objs([plot()])) is False
-        assert beb._use_tables(beb._all_objs([plot(), glplot()])) is False
-        assert beb._use_tables(beb._all_objs([plot(), widget()])) is False
-        d = Document()
-        d.add_root(plot())
-        d.add_root(glplot())
-        d.add_root(widget())
-        assert beb._use_tables(beb._all_objs([d])) is False
-
-    def test_with_tables(self) -> None:
-        assert beb._use_tables(beb._all_objs([table()])) is True
-        assert beb._use_tables(beb._all_objs([table(), plot()])) is True
-        assert beb._use_tables(beb._all_objs([table(), plot(), glplot()])) is True
-        assert beb._use_tables(beb._all_objs([table(), widget(), table(), glplot()])) is True
-        d = Document()
-        d.add_root(plot())
-        d.add_root(table())
-        d.add_root(widget())
-        d.add_root(glplot())
-        assert beb._use_tables(beb._all_objs([d])) is True
-
-
-class Test__use_widgets:
-    def test_without_widgets(self) -> None:
-        assert beb._use_widgets(beb._all_objs([plot()])) is False
-        assert beb._use_widgets(beb._all_objs([plot(), glplot()])) is False
-        d = Document()
-        d.add_root(plot())
-        d.add_root(glplot())
-        assert beb._use_widgets(beb._all_objs([d])) is False
-
-    def test_with_widgets(self) -> None:
-        assert beb._use_widgets(beb._all_objs([widget()])) is True
-        assert beb._use_widgets(beb._all_objs([widget(), plot()])) is True
-        assert beb._use_widgets(beb._all_objs([widget(), plot(), glplot()])) is True
-        assert beb._use_widgets(beb._all_objs([widget(), plot(), glplot(), table()])) is True
-        assert beb._use_widgets(beb._all_objs([table(), table(), glplot()])) is True
-        d = Document()
-        d.add_root(plot())
-        d.add_root(table())
-        d.add_root(widget())
-        d.add_root(glplot())
-        assert beb._use_widgets(beb._all_objs([d])) is True
 
 
 class Test__use_mathjax:

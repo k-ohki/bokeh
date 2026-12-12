@@ -21,10 +21,9 @@ from functools import partial
 
 # Bokeh imports
 from bokeh.document import Document
-from bokeh.events import ButtonClick, Tap
+from bokeh.events import Reset, Tap
 from bokeh.model.util import HasDocumentRef
 from bokeh.models import (
-    Button,
     Plot,
     TabPanel,
     Tabs,
@@ -295,28 +294,28 @@ class TestPropertyCallbackManager:
 class TestEventCallbackManager:
     def test_on_button_click_before_attach(self) -> None:
         doc = Document()
-        button = Button()
-        other = Button()
+        button = Plot()
+        other = Plot()
         received = []
-        button.on_event(ButtonClick, received.append)
+        button.on_event(Reset, received.append)
         doc.add_root(button)
         doc.add_root(other)
-        event = ButtonClick(button)
-        doc.callbacks.trigger_event(ButtonClick(other))
+        event = Reset(button)
+        doc.callbacks.trigger_event(Reset(other))
         assert received == []
         doc.callbacks.trigger_event(event)
         assert received == [event]
 
     def test_on_button_click_after_attach(self) -> None:
         doc = Document()
-        button = Button()
-        other = Button()
+        button = Plot()
+        other = Plot()
         received = []
         doc.add_root(button)
         doc.add_root(other)
-        button.on_event(ButtonClick, received.append)
-        event = ButtonClick(button)
-        doc.callbacks.trigger_event(ButtonClick(other))
+        button.on_event(Reset, received.append)
+        event = Reset(button)
+        doc.callbacks.trigger_event(Reset(other))
         assert received == []
         doc.callbacks.trigger_event(event)
         assert received == [event]
@@ -353,12 +352,12 @@ class TestEventCallbackManager:
         doc = Document()
         tabs = Tabs()
         doc.add_root(tabs)
-        button = Button()
+        button = Plot()
         tabs.tabs.append(TabPanel(child=button))
         received = []
-        button.on_click(lambda: received.append("first"))
-        button.on_click(lambda: received.append("second"))
-        doc.callbacks.trigger_event(ButtonClick(button))
+        button.on_event(Reset, lambda: received.append("first"))
+        button.on_event(Reset, lambda: received.append("second"))
+        doc.callbacks.trigger_event(Reset(button))
         assert received == ["first", "second"]
 
     def test_creation(self) -> None:

@@ -771,23 +771,23 @@ class TestDocument:
         assert len(d.roots) == 1
 
     def test_event_handles_new_callbacks_in_event_callback(self) -> None:
-        from bokeh.models import Button
+        from bokeh.models import Plot
         d = document.Document()
-        button1 = Button(label="1")
-        button2 = Button(label="2")
+        button1 = Plot()
+        button2 = Plot()
         def clicked_1():
-            button2.on_event('button_click', clicked_2)
+            button2.on_event('reset', clicked_2)
             d.add_root(button2)
         def clicked_2():
             pass
 
-        button1.on_event('button_click', clicked_1)
+        button1.on_event('reset', clicked_1)
         d.add_root(button1)
 
         decoder = Deserializer(references=[button1])
         event = decoder.decode(dict(
             type="event",
-            name="button_click",
+            name="reset",
             values=dict(model=dict(id=button1.id)),
         ))
         try:
