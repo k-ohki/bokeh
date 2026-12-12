@@ -37,11 +37,8 @@ from bokeh.models.annotations.labels import Title
 from bokeh.plotting import figure
 from bokeh.resources import (
     CDN,
-    Resources,
     _get_cdn_urls,
-    _get_server_urls,
 )
-from bokeh.settings import settings
 from bokeh.themes import (
     DARK_MINIMAL,
     LIGHT_MINIMAL,
@@ -190,28 +187,6 @@ class Test_autoload_static:
             assert script.get_attribute("crossorigin") is None
             assert script.get_attribute("integrity") == ""
 
-    @pytest.mark.selenium
-    def test_js_release_server(self, monkeypatch: pytest.MonkeyPatch, driver: WebDriver,
-            test_file_path_and_url: tuple[str, str], test_plot: figure) -> None:
-        monkeypatch.setattr(buv, "__version__", "2.0.0")
-        monkeypatch.setattr(resources, "__version__", "2.0.0")
-        js, tag = bes.autoload_static(test_plot, resources.Resources(mode="server"), "some/path")
-
-        page = PAGE.render(js=js, tag=tag)
-
-        path, url = test_file_path_and_url
-        with open(path, "w") as f:
-            f.write(page)
-
-        driver.get(url)
-
-        scripts = driver.find_elements(CSS_SELECTOR, 'head script')
-        assert len(scripts) == 5
-        for script in scripts:
-            assert script.get_attribute("crossorigin") is None
-            assert script.get_attribute("integrity") == ""
-
-
 class Test_components:
     def test_return_type(self) -> None:
         plot1 = figure()
@@ -352,23 +327,6 @@ class Test_file_html:
         r = bes.file_html(test_plot, CDN, "&<")
         assert "<title>&amp;&lt;</title>" in r
 
-    def test_entire_doc_is_not_used(self) -> None:
-        from bokeh.document import Document
-        from bokeh.models.widgets import Button
-
-        fig = figure()
-        fig.scatter(marker="x", x=[0], y=[0])
-
-        button = Button(label="Button")
-
-        d = Document()
-        d.add_root(fig)
-        d.add_root(button)
-        out = bes.file_html([fig], CDN)
-
-        # this is a very coarse test but it will do
-        assert "bokeh-widgets" not in out
-
     def test_empty_document(self) -> None:
         doc = Document()
         with pytest.raises(ValueError, match="Document has no root Models"):
@@ -376,43 +334,17 @@ class Test_file_html:
 
     def test_resources(self, test_plot: figure) -> None:
         [cdn_url] = _get_cdn_urls(minified=True).urls(["bokeh"], "js")
-        [server_url] = _get_server_urls(minified=False).urls(["bokeh"], "js")
 
+        # default resources are inline (this fork ships its own BokehJS)
         html0 = bes.file_html(test_plot, resources=None)
-        assert cdn_url in html0
+        assert "/* BEGIN bokeh.min.js */" in html0
+        assert cdn_url not in html0
 
         html1 = bes.file_html(test_plot, resources=CDN)
         assert cdn_url in html1
 
         html2 = bes.file_html(test_plot, resources="cdn")
         assert cdn_url in html2
-
-        html3 = bes.file_html(test_plot, resources=Resources(mode="server-dev"))
-        assert server_url in html3
-
-        html4 = bes.file_html(test_plot, resources="server-dev")
-        assert server_url in html4
-
-        settings.resources = "server-dev"
-        try:
-            html5 = bes.file_html(test_plot, resources=None)
-            assert server_url in html5
-        finally:
-            del settings.resources
-
-        settings.resources = "server-dev"
-        try:
-            html6 = bes.file_html(test_plot, resources=CDN)
-            assert cdn_url in html6 and server_url not in html6
-        finally:
-            del settings.resources
-
-        settings.resources = "server-dev"
-        try:
-            html7 = bes.file_html(test_plot, resources="cdn")
-            assert cdn_url in html7 and server_url not in html7
-        finally:
-            del settings.resources
 
 JSON_ITEMS_KEYS = {"target_id", "root_id", "doc", "version"}
 

@@ -138,7 +138,6 @@ class RegionSelectTool(SelectTool):
 
     continuous: bool = ...
 
-    select_every_mousemove: bool = ...
 
     persistent: bool = ...
 
@@ -147,8 +146,7 @@ class RegionSelectTool(SelectTool):
 @abstract
 @dataclass(init=False)
 class InspectTool(GestureTool):
-
-    toggleable: bool = ...
+    ...
 
 @dataclass
 class Toolbar(UIElement):

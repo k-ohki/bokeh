@@ -17,11 +17,6 @@ export class SegmentView extends GlyphView {
   declare model: Segment
   declare visuals: Segment.Visuals
 
-  protected override _project_data(): void {
-    this._project_xy<Segment.Data>("x0", this.x0, "y0", this.y0)
-    this._project_xy<Segment.Data>("x1", this.x1, "y1", this.y1)
-  }
-
   protected _index_data(index: SpatialIndex): void {
     const {min, max} = Math
     const {x0, x1, y0, y1, data_size} = this

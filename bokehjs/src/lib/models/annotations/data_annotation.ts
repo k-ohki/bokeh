@@ -3,7 +3,6 @@ import {ColumnarDataSource} from "../sources/columnar_data_source"
 import {ColumnDataSource} from "../sources/column_data_source"
 
 import type {Context2d} from "core/util/canvas"
-import {inplace} from "core/util/projections"
 import * as p from "core/properties"
 
 export abstract class DataAnnotationView extends AnnotationView {
@@ -38,15 +37,6 @@ export abstract class DataAnnotationView extends AnnotationView {
       } else {
         const uniform = prop.uniform(source)
         self[`${prop.attr}`] = uniform
-      }
-    }
-
-    if (this.plot_model.use_map) {
-      if (self._x != null) {
-        inplace.project_xy(self._x, self._y)
-      }
-      if (self._xs != null) {
-        inplace.project_xsys(self._xs, self._ys)
       }
     }
 

@@ -13,7 +13,6 @@ import {task, task2, success, passthrough, BuildError} from "../task.js"
 import * as paths from "../paths.js"
 import {platform, find_port, retry, terminate, keep_alive} from "./_util.js"
 import {compile_typescript} from "./_util.js"
-import {start_server as start_js_server} from "./server.js"
 
 import {Linker} from "#compiler/linker.js"
 import * as preludes from "#compiler/prelude.js"
@@ -360,38 +359,13 @@ export const build_unit = task("test:build:unit", [
   await bundle("unit")
 })
 
-task2("test:unit", [start, start_js_server, build_unit], async ([devtools_port, server_port]) => {
+task2("test:unit", [start, build_unit], async ([devtools_port, server_port]) => {
   await devtools(devtools_port, server_port, "unit")
   return success(undefined)
 })
 
-task2("test:unit:minified", [start, start_js_server, build_unit], async ([devtools_port, server_port]) => {
+task2("test:unit:minified", [start, build_unit], async ([devtools_port, server_port]) => {
   await devtools(devtools_port, server_port, "unit", undefined, false)
-  return success(undefined)
-})
-
-task("test:compile:integration", [passthrough("test:framework:compile")], async () => {
-  await tsc("integration")
-})
-task("test:auto_index:integration", async () => {
-  await auto_index("integration")
-})
-export const build_integration = task("test:build:integration", [
-  passthrough("test:compile:integration"), passthrough("test:auto_index:integration"),
-], async () => {
-  await bundle("integration")
-})
-
-task2("test:integration", [start, build_integration], async ([devtools_port, server_port]) => {
-  const baselines_root = (() => {
-    if (platform == "linux") {
-      return "test/baselines"
-    } else {
-      console.log(`${chalk.yellow("warning")}: baseline testing is not supported on this platform`)
-      return undefined
-    }
-  })()
-  await devtools(devtools_port, server_port, "integration", baselines_root)
   return success(undefined)
 })
 
@@ -414,7 +388,7 @@ task2("test:defaults", [start, build_defaults], async ([devtools_port, server_po
   return success(undefined)
 })
 
-task("test:build", ["test:build:defaults", "test:build:unit", "test:build:integration"])
+task("test:build", ["test:build:defaults", "test:build:unit"])
 
-task("test:lib", ["test:unit", "test:integration"])
+task("test:lib", ["test:unit"])
 task("test", ["test:codebase", "test:defaults", "test:lib"])

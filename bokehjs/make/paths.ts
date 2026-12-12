@@ -17,7 +17,6 @@ export const build_dir = {
   test: join(BUILD_DIR, "test"),
   lib: join(JS_BUILD_DIR, "lib"),
   compiler: join(JS_BUILD_DIR, "compiler"),
-  server: join(JS_BUILD_DIR, "server"),
   packages: join(BUILD_DIR, "packages"),
 }
 
@@ -26,7 +25,6 @@ export const src_dir = {
   grammar: join(base_dir, "src", "grammar"),
   less: join(base_dir, "src", "less"),
   compiler: join(base_dir, "src", "compiler"),
-  server: join(base_dir, "src", "server"),
   test: join(base_dir, "test"),
   examples: join(base_dir, "examples"),
 }
@@ -34,7 +32,6 @@ export const src_dir = {
 export const test_dir = {
   defaults: join(base_dir, "test", "defaults"),
   unit: join(base_dir, "test", "unit"),
-  integration: join(base_dir, "test", "integration"),
 }
 
 export const bundles = {
@@ -53,14 +50,6 @@ export const bundles = {
   api: {
     main: join(build_dir.lib, "api/main.js"),
     output: join(build_dir.js, "bokeh-api.js"),
-  },
-  widgets: {
-    main: join(build_dir.lib, "models/widgets/main.js"),
-    output: join(build_dir.js, "bokeh-widgets.js"),
-  },
-  tables: {
-    main: join(build_dir.lib, "models/widgets/tables/main.js"),
-    output: join(build_dir.js, "bokeh-tables.js"),
   },
   mathjax: {
     main: join(build_dir.lib, "models/text/mathjax/main.js"),

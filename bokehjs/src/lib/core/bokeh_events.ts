@@ -15,9 +15,6 @@ import type {Legend} from "../models/annotations/legend"
 import type {Axis} from "../models/axes/axis"
 import type {LegendItem} from "../models/annotations/legend_item"
 import type {Factor} from "../models/ranges/factor_range"
-import type {ClearInput} from "../models/widgets/input_widget"
-import type {ClientConnection} from "../client/connection"
-import type {FileInputChange} from "../models/widgets/file_input"
 
 Deserializer.register("event", (rep: BokehEventRep, deserializer: Deserializer): BokehEvent => {
   const cls = deserializable_events.get(rep.name)
@@ -35,20 +32,11 @@ export type BokehEventType =
   ModelEventType
 
 export type DocumentEventType =
-  "document_ready" |
-  ConnectionEventType
-
-export type ConnectionEventType =
-  "connection_lost" |
-  "client_reconnected"
+  "document_ready"
 
 export type ModelEventType =
   "axis_click" |
-  "button_click" |
-  "file_input_change" |
   "legend_item_click" |
-  "menu_item_click" |
-  "value_submit" |
   UIEventType
 
 export type UIEventType =
@@ -84,17 +72,11 @@ export type PointEventType =
  */
 export type BokehEventMap = {
   axis_click: AxisClick
-  button_click: ButtonClick
-  clear_input: ClearInput
-  connection_lost: ConnectionLost
-  client_reconnected: ClientReconnected
   document_ready: DocumentReady
   doubletap: DoubleTap
-  file_input_change: FileInputChange
   legend_item_click: LegendItemClick
   lodend: LODEnd
   lodstart: LODStart
-  menu_item_click: MenuItemClick
   mouseenter: MouseEnter
   mouseleave: MouseLeave
   mousemove: MouseMove
@@ -113,7 +95,6 @@ export type BokehEventMap = {
   rotatestart: RotateStart
   selectiongeometry: SelectionGeometry
   tap: Tap
-  value_submit: ValueSubmit
   wheel: MouseWheel
 }
 
@@ -221,52 +202,6 @@ export class DocumentReady extends DocumentEvent {
   }
 }
 
-export abstract class ConnectionEvent extends DocumentEvent {}
-
-/**
- * Announce when a WebSocket connection was disconnected.
- *
- * @member timestamp when the last connection attempt was made
- * @member attempts  the number of times reconnection was attempted
- * @member timeout   milliseconds till next reconnection attempt or `null`
- *                   indicating that no further attempts will be made
- */
-export class ConnectionLost extends ConnectionEvent {
-  readonly timestamp = Date.now()
-
-  constructor(private readonly connection: WeakRef<ClientConnection>, readonly attempts: number, readonly timeout: number | null) {
-    super()
-  }
-
-  protected get event_values(): Attrs {
-    const {timestamp, attempts, timeout} = this
-    return {timestamp, attempts, timeout}
-  }
-
-  static {
-    this.prototype.event_name = "connection_lost"
-    this.prototype.publish = false
-  }
-
-  reconnect(): void {
-    void this.connection.deref()?.reconnect()
-  }
-}
-
-/**
- * Announce when a connection to the client has been reconnected.
- */
-export class ClientReconnected extends ConnectionEvent {
-
-  protected get event_values(): Attrs {
-    return {}
-  }
-
-  static {
-    this.prototype.event_name = "client_reconnected"
-  }
-}
-
 @event("axis_click")
 export class AxisClick extends ModelEvent {
 
@@ -280,9 +215,6 @@ export class AxisClick extends ModelEvent {
   }
 }
 
-@event("button_click")
-export class ButtonClick extends ModelEvent {}
-
 @event("legend_item_click")
 export class LegendItemClick extends ModelEvent {
 
@@ -293,32 +225,6 @@ export class LegendItemClick extends ModelEvent {
   protected override get event_values(): Attrs {
     const {item} = this
     return {...super.event_values, item}
-  }
-}
-
-@event("menu_item_click")
-export class MenuItemClick extends ModelEvent {
-
-  constructor(readonly item: string) {
-    super()
-  }
-
-  protected override get event_values(): Attrs {
-    const {item} = this
-    return {...super.event_values, item}
-  }
-}
-
-@event("value_submit")
-export class ValueSubmit extends ModelEvent {
-
-  constructor(readonly value: string) {
-    super()
-  }
-
-  protected override get event_values(): Attrs {
-    const {value} = this
-    return {...super.event_values, value}
   }
 }
 

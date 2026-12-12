@@ -38,10 +38,10 @@ ROOT = Path(__file__).resolve().parent
 SRC_ROOT = ROOT / "src"
 BUILD_JS = ROOT / 'bokehjs' / 'build' / 'js'
 BUILD_TSLIB = ROOT / 'bokehjs' / 'node_modules' / 'typescript' / 'lib'
-PKG_STATIC = SRC_ROOT / 'bokeh' / 'server' / 'static'
+PKG_STATIC = SRC_ROOT / 'bokeh' / 'static'
 PKG_JS = PKG_STATIC / 'js'
 PKG_TSLIB = PKG_STATIC / 'lib'
-COMPONENTS = ("bokeh", "bokeh-widgets", "bokeh-tables", "bokeh-api", "bokeh-gl", "bokeh-mathjax")
+COMPONENTS = ("bokeh", "bokeh-api", "bokeh-gl", "bokeh-mathjax")
 JS_FILES = [f"{c}{m}.js" for c, m in product(COMPONENTS, ("", ".min"))]
 PACKAGED = (ROOT / 'PKG-INFO').exists()
 
@@ -109,7 +109,7 @@ def install_js(packages: list[str]) -> None:
 def build_or_install_bokehjs(packages: list[str]) -> None:
     action = os.environ.get("BOKEHJS_ACTION", "build")
     if PACKAGED:
-        kind, loc = "PACKAGED", "bokeh.server.static"
+        kind, loc = "PACKAGED", "bokeh.static"
     elif action == "install":
         kind, loc = "PREVIOUSLY BUILT", "bokehjs/build"
         install_js(packages)

@@ -38,17 +38,12 @@ from ..core.property.any import Any as AnyVal, AnyRef
 from ..core.property.container import ColumnData, Dict, Seq
 from ..core.property.data_class import Dataclass
 from ..core.property.data_frame import EagerDataFrame, PandasGroupBy
-from ..core.property.enum import Enum
 from ..core.property.instance import Instance, InstanceDefault
-from ..core.property.json import JSON
-from ..core.property.nullable import Nullable
-from ..core.property.primitive import Bool, Int, String
+from ..core.property.primitive import String
 from ..core.property.readonly import Readonly
-from ..core.property.required import Required
 from ..model import Model
 from ..util.dependencies import uses_pandas
 from ..util.serialization import convert_datetime_array
-from .callbacks import CustomJS
 from .filters import AllIndices, Filter
 from .selections import Selection, SelectionPolicy, UnionRenderers
 
@@ -63,14 +58,10 @@ if TYPE_CHECKING:
 #-----------------------------------------------------------------------------
 
 __all__ = (
-    'AjaxDataSource',
     'CDSView',
     'ColumnarDataSource',
     'ColumnDataSource',
     'DataSource',
-    'GeoJSONDataSource',
-    'ServerSentDataSource',
-    'WebDataSource',
 )
 
 #-----------------------------------------------------------------------------
@@ -800,135 +791,6 @@ class CDSView(Model):
 
         # filters everything but indexes 10 and 11
         cds_view.filter &= ~IndexFilter(indices=[10, 11])
-    """)
-
-class GeoJSONDataSource(ColumnarDataSource):
-    '''
-
-    '''
-
-    # explicit __init__ to support Init signatures
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-
-    geojson = Required(JSON, help="""
-    GeoJSON that contains features for plotting. Currently
-    ``GeoJSONDataSource`` can only process a ``FeatureCollection`` or
-    ``GeometryCollection``.
-    """)
-
-@abstract
-class WebDataSource(ColumnDataSource):
-    ''' Base class for web column data sources that can update from data
-    URLs.
-
-    .. note::
-        This base class is typically not useful to instantiate on its own.
-
-    '''
-
-    # explicit __init__ to support Init signatures
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-
-    adapter = Nullable(Instance(CustomJS), help="""
-    A JavaScript callback to adapt raw JSON responses to Bokeh ``ColumnDataSource``
-    format.
-
-    If provided, this callback is executes immediately after the JSON data is
-    received, but before appending or replacing data in the data source. The
-    ``CustomJS`` callback will receive the ``AjaxDataSource`` as ``cb_obj`` and
-    will receive the raw JSON response as ``cb_data.response``. The callback
-    code should return a ``data`` object suitable for a Bokeh ``ColumnDataSource``
-    (i.e.  a mapping of string column names to arrays of data).
-    """)
-
-    max_size = Nullable(Int, help="""
-    Maximum size of the data columns. If a new fetch would result in columns
-    larger than ``max_size``, then earlier data is dropped to make room.
-    """)
-
-    mode = Enum("replace", "append", help="""
-    Whether to append new data to existing data (up to ``max_size``), or to
-    replace existing data entirely.
-    """)
-
-    data_url = Required(String, help="""
-    A URL to to fetch data from.
-    """)
-
-class ServerSentDataSource(WebDataSource):
-    ''' A data source that can populate columns by receiving server sent
-    events endpoints.
-
-    '''
-
-    # explicit __init__ to support Init signatures
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-
-class AjaxDataSource(WebDataSource):
-    ''' A data source that can populate columns by making Ajax calls to REST
-    endpoints.
-
-    The ``AjaxDataSource`` can be especially useful if you want to make a
-    standalone document (i.e. not backed by the Bokeh server) that can still
-    dynamically update using an existing REST API.
-
-    The response from the REST API should match the ``.data`` property of a
-    standard ``ColumnDataSource``, i.e. a JSON dict that maps names to arrays
-    of values:
-
-    .. code-block:: python
-
-        {
-            'x' : [1, 2, 3, ...],
-            'y' : [9, 3, 2, ...]
-        }
-
-    Alternatively, if the REST API returns a different format, a ``CustomJS``
-    callback can be provided to convert the REST response into Bokeh format,
-    via the ``adapter`` property of this data source.
-
-    Initial data can be set by specifying the ``data`` property directly.
-    This is necessary when used in conjunction with a ``FactorRange``, even
-    if the columns in `data`` are empty.
-
-    A full example can be seen at :bokeh-tree:`examples/basic/data/ajax_source.py`
-
-    '''
-
-    # explicit __init__ to support Init signatures
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-
-    polling_interval = Nullable(Int, help="""
-    A polling interval (in milliseconds) for updating data source.
-    """)
-
-    method = Enum('POST', 'GET', help="""
-    Specify the HTTP method to use for the Ajax request (GET or POST)
-    """)
-
-    if_modified = Bool(False, help="""
-    Whether to include an ``If-Modified-Since`` header in Ajax requests
-    to the server. If this header is supported by the server, then only
-    new data since the last request will be returned.
-    """)
-
-    content_type = String(default='application/json', help="""
-    Set the "contentType" parameter for the Ajax request.
-    """)
-
-    http_headers = Dict(String, String, help="""
-    Specify HTTP headers to set for the Ajax request.
-
-    Example:
-
-    .. code-block:: python
-
-        ajax_source.headers = { 'x-my-custom-header': 'some value' }
-
     """)
 
 #-----------------------------------------------------------------------------

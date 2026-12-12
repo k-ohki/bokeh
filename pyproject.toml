@@ -15,8 +15,6 @@ dependencies = [
     "packaging >=16.8",
     "pillow >=7.1.0",
     "pyyaml >=3.10",
-    "tornado >=6.2; sys_platform != 'emscripten'",
-    "xyzservices >=2021.09.1",
 ]
 authors = [
   {email = "info@bokeh.org"},
@@ -54,9 +52,6 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-sampledata = [
-    "bokeh_sampledata >=2025.0",
-]
 extra = [
     "contourpy >=1.2",
     "pandas >=2.0",
@@ -65,16 +60,11 @@ export = [
     "selenium ~=4.2",
 ]
 all = [
-    "bokeh[sampledata,extra,export]",
+    "bokeh[extra,export]",
 ]
 
 [project.urls]
-homepage = "https://bokeh.org"
-documentation = "https://docs.bokeh.org"
-repository = "https://github.com/bokeh/bokeh"
-
-[project.scripts]
-bokeh = "bokeh.__main__:main"
+repository = "https://github.com/k-ohki/bokeh"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -86,7 +76,6 @@ asyncio_default_fixture_loop_scope = "function"
 norecursedirs = "build _build node_modules tests/support"
 python_files = "*_tests.py *_test.py test_*.py"
 markers = [
-    "sampledata: a test for bokeh.sampledata",
     "selenium: a test as requiring selenium",
 ]
 filterwarnings = [
@@ -127,12 +116,12 @@ filterwarnings = [
 
 [tool.coverage.run]
 source = ["src/bokeh"]
-omit = ["*/sampledata/*", "*/sphinxext/*", "*/tmp/tmp*.py"]
+omit = ["*/tmp/tmp*.py"]
 
 [tool.mypy]
 python_version = "3.12"
 mypy_path = "src/typings/"
-files = ["src/typings", "src/bokeh", "release", "tests"]
+files = ["src/typings", "src/bokeh", "tests"]
 
 strict = true
 
@@ -202,7 +191,6 @@ line-length = 165
 # For now ignore each remaining untyped module individually.
 [[tool.mypy.overrides]]
 module = [
-    "bokeh.application.handlers.notebook",
     "bokeh.layouts",
     "bokeh.models.annotations.arrows",
     "bokeh.models.annotations.geometry",
@@ -211,15 +199,11 @@ module = [
     "bokeh.models.mappers",
     "bokeh.models.plots",
     "bokeh.models.tools",
-    "bokeh.models.util.structure",
     "bokeh.plotting._figure",
-    "bokeh.plotting._geo_feature",
-    "bokeh.plotting._graph",
     "bokeh.plotting._legends",
     "bokeh.plotting._plot",
     "bokeh.plotting._renderer",
     "bokeh.plotting.contour",
-    "bokeh.plotting.graph",
     "tests",
     "tests.*",
 ]

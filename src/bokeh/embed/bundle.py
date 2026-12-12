@@ -21,7 +21,6 @@ log = logging.getLogger(__name__)
 #-----------------------------------------------------------------------------
 
 # Standard library imports
-import hashlib
 import json
 import os
 from dataclasses import dataclass
@@ -44,7 +43,6 @@ from ..core.has_props import HasProps
 from ..core.templates import CSS_RESOURCES, JS_RESOURCES
 from ..document.document import Document
 from ..resources import Resources
-from ..settings import settings
 from ..util.compiler import bundle_models
 from .util import contains_tex_string
 
@@ -161,15 +159,11 @@ def bundle_for_objs_and_resources(objs: Sequence[HasProps | Document] | None, re
     '''
     if objs is not None:
         all_objs    = _all_objs(objs)
-        use_widgets = _use_widgets(all_objs)
-        use_tables  = _use_tables(all_objs)
         use_gl      = _use_gl(all_objs)
         use_mathjax = _use_mathjax(all_objs)
     else:
         # XXX: force all components on server and in notebook, because we don't know in advance what will be used
         all_objs    = None
-        use_widgets = True
-        use_tables  = True
         use_gl      = True
         use_mathjax = True
 
@@ -180,8 +174,6 @@ def bundle_for_objs_and_resources(objs: Sequence[HasProps | Document] | None, re
 
     if resources is not None:
         components = list(resources.components)
-        if not use_widgets: components.remove("bokeh-widgets")
-        if not use_tables:  components.remove("bokeh-tables")
         if not use_gl:      components.remove("bokeh-gl")
         if not use_mathjax: components.remove("bokeh-mathjax")
 
@@ -197,8 +189,6 @@ def bundle_for_objs_and_resources(objs: Sequence[HasProps | Document] | None, re
         mode = resources.mode
         if mode == "inline":
             js_raw.extend([ Resources._inline(bundle.artifact_path) for bundle in extensions ])
-        elif mode == "server":
-            js_files.extend([ bundle.server_url for bundle in extensions ])
         elif mode == "cdn":
             for bundle in extensions:
                 if bundle.cdn_url is not None:
@@ -255,7 +245,6 @@ class URL:
 @dataclass(frozen=True)
 class ExtensionEmbed:
     artifact_path: Path
-    server_url: URL
     cdn_url: URL | None = None
 
 class Pkg(TypedDict):
@@ -284,11 +273,6 @@ def _bundle_extensions(objs: set[HasProps] | None, resources: Resources) -> list
             continue
         if name in names:
             continue
-        if name.startswith("bokeh_app_"):
-            # Application modules are created dynamically (see
-            # application/handlers/code_runner.py) and are not importable
-            # once the application that created them has been discarded.
-            continue
         names.add(name)
         module = __import__(name)
         if module.__file__ is None:
@@ -301,7 +285,6 @@ def _bundle_extensions(objs: set[HasProps] | None, resources: Resources) -> list
         if not ext_path.exists():
             continue
 
-        server_prefix = URL(resources.root_url) / "static" / "extensions"
         package_path = base_dir / "package.json"
 
         pkg: Pkg | None = None
@@ -313,7 +296,6 @@ def _bundle_extensions(objs: set[HasProps] | None, resources: Resources) -> list
                     pass
 
         artifact_path: Path
-        server_url: URL
         cdn_url: URL | None = None
 
         if pkg is not None:
@@ -329,26 +311,17 @@ def _bundle_extensions(objs: set[HasProps] | None, resources: Resources) -> list
                 pkg_main_path = dist_dir / f"{name}.js"
             artifact_path = base_dir / pkg_main_path
             artifacts_dir = artifact_path.parent
-            artifact_name = artifact_path.name
-            server_path = f"{name}/{artifact_name}"
-            if not settings.dev:
-                sha = hashlib.sha256()
-                sha.update(pkg_version.encode())
-                vstring = sha.hexdigest()
-                server_path = f"{server_path}?v={vstring}"
         else:
             for ext in extensions:
                 artifact_path = dist_dir / f"{name}{ext}"
                 artifacts_dir = dist_dir
-                server_path = f"{name}/{name}{ext}"
                 if artifact_path.exists():
                     break
             else:
                 raise ValueError(f"can't resolve artifact path for '{name}' extension")
 
         extension_dirs[name] = Path(artifacts_dir)
-        server_url = server_prefix / server_path
-        embed = ExtensionEmbed(artifact_path, server_url, cdn_url)
+        embed = ExtensionEmbed(artifact_path, cdn_url)
         bundles.append(embed)
 
     return bundles
@@ -379,32 +352,6 @@ def _any(objs: set[HasProps], query: Callable[[HasProps], bool]) -> bool:
     '''
     return any(query(x) for x in objs)
 
-def _use_tables(all_objs: set[HasProps]) -> bool:
-    ''' Whether a collection of Bokeh objects contains a TableWidget
-
-    Args:
-        all_objs (seq[HasProps or Document]) :
-
-    Returns:
-        bool
-
-    '''
-    from ..models.widgets import TableWidget
-    return _any(all_objs, lambda obj: isinstance(obj, TableWidget)) or _ext_use_tables(all_objs)
-
-def _use_widgets(all_objs: set[HasProps]) -> bool:
-    ''' Whether a collection of Bokeh objects contains a any Widget
-
-    Args:
-        all_objs (seq[HasProps or Document]) :
-
-    Returns:
-        bool
-
-    '''
-    from ..models.widgets import Widget
-    return _any(all_objs, lambda obj: isinstance(obj, Widget)) or _ext_use_widgets(all_objs)
-
 def _model_requires_mathjax(model: HasProps) -> bool:
     """Whether a model requires MathJax to be loaded
     Args:
@@ -417,15 +364,9 @@ def _model_requires_mathjax(model: HasProps) -> bool:
 
     from ..models.annotations import TextAnnotation
     from ..models.axes import Axis
-    from ..models.widgets.markups import Div, Paragraph
-    from ..models.widgets.sliders import AbstractSlider
 
     if isinstance(model, TextAnnotation):
         if isinstance(model.text, str) and contains_tex_string(model.text):
-            return True
-
-    if isinstance(model, AbstractSlider):
-        if isinstance(model.title, str) and contains_tex_string(model.title):
             return True
 
     if isinstance(model, Axis):
@@ -435,14 +376,6 @@ def _model_requires_mathjax(model: HasProps) -> bool:
         for val in model.major_label_overrides.values():
             if isinstance(val, str) and contains_tex_string(val):
                 return True
-
-    if isinstance(model, Div) and not model.disable_math and not model.render_as_text:
-        if contains_tex_string(model.text):
-            return True
-
-    if isinstance(model, Paragraph) and not model.disable_math:
-        if contains_tex_string(model.text):
-            return True
 
     return False
 
@@ -470,14 +403,6 @@ def _use_gl(all_objs: set[HasProps]) -> bool:
     '''
     from ..models.plots import Plot
     return _any(all_objs, lambda obj: isinstance(obj, Plot) and obj.output_backend == "webgl")
-
-def _ext_use_tables(all_objs: set[HasProps]) -> bool:
-    from ..models.widgets import TableWidget
-    return _query_extensions(all_objs, lambda cls: issubclass(cls, TableWidget))
-
-def _ext_use_widgets(all_objs: set[HasProps]) -> bool:
-    from ..models.widgets import Widget
-    return _query_extensions(all_objs, lambda cls: issubclass(cls, Widget))
 
 def _ext_use_mathjax(all_objs: set[HasProps]) -> bool:
     from ..models.text import MathText

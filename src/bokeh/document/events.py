@@ -89,8 +89,6 @@ if TYPE_CHECKING:
     from ..core.serialization import Serializer
     from ..model import Model
     from ..models.sources import DataDict, Patches
-    from ..protocol.message import BufferRef
-    from ..server.callbacks import SessionCallback
     from .document import Document
 
 #-----------------------------------------------------------------------------
@@ -106,8 +104,6 @@ __all__ = (
     'ModelChangedEvent',
     'RootAddedEvent',
     'RootRemovedEvent',
-    'SessionCallbackAdded',
-    'SessionCallbackRemoved',
     'TitleChangedEvent',
     'MessageSentEvent',
 )
@@ -121,7 +117,6 @@ __all__ = (
 #-----------------------------------------------------------------------------
 
 if TYPE_CHECKING:
-    type Buffers = list[BufferRef] | None
 
     type Invoker = Callable[..., Any] # TODO
     type PatchEventHandler = Callable[[Document, Setter | None, dict[str, Any]], None]
@@ -161,13 +156,6 @@ class ColumnsStreamedMixin(Protocol):
 @runtime_checkable
 class ColumnsPatchedMixin(Protocol):
     def _columns_patched(self, event: ColumnsPatchedEvent) -> None: ...
-@runtime_checkable
-class SessionCallbackAddedMixin(Protocol):
-    def _session_callback_added(self, event: SessionCallbackAdded) -> None: ...
-@runtime_checkable
-class SessionCallbackRemovedMixin(Protocol):
-    def _session_callback_removed(self, event: SessionCallbackRemoved) -> None: ...
-
 @runtime_checkable
 class StreamableDataSource(Protocol):
     def _stream(self, new_data: DataDict | pd.Series[Any] | pd.DataFrame,  # pyright: ignore[reportInvalidTypeArguments]
@@ -929,69 +917,6 @@ class RootRemovedEvent(DocumentPatchedEvent, kind="RootRemoved"):
     def _handle_event(doc: Document, event: RootRemovedEvent) -> None:
         model = event.model
         doc.remove_root(model, event.setter)
-
-class SessionCallbackAdded(DocumentChangedEvent):
-    ''' A concrete event representing a change to add a new callback (e.g.
-    periodic, timeout, or "next tick") to a Document.
-
-    '''
-
-    def __init__(self, document: Document, callback: SessionCallback) -> None:
-        '''
-
-        Args:
-            document (Document) :
-                A Bokeh document that is to be updated.
-
-            callback (SessionCallback) :
-                The callback to add
-
-        '''
-        super().__init__(document)
-        self.callback = callback
-
-    def dispatch(self, receiver: Any) -> None:
-        ''' Dispatch handling of this event to a receiver.
-
-        This method will invoke ``receiver._session_callback_added`` if
-        it exists.
-
-        '''
-        super().dispatch(receiver)
-        if isinstance(receiver, SessionCallbackAddedMixin):
-            receiver._session_callback_added(self)
-
-class SessionCallbackRemoved(DocumentChangedEvent):
-    ''' A concrete event representing a change to remove an existing callback
-    (e.g. periodic, timeout, or "next tick") from a Document.
-
-
-    '''
-
-    def __init__(self, document: Document, callback: SessionCallback) -> None:
-        '''
-
-        Args:
-            document (Document) :
-                A Bokeh document that is to be updated.
-
-            callback (SessionCallback) :
-                The callback to remove
-
-        '''
-        super().__init__(document)
-        self.callback = callback
-
-    def dispatch(self, receiver: Any) -> None:
-        ''' Dispatch handling of this event to a receiver.
-
-        This method will invoke ``receiver._session_callback_removed`` if
-        it exists.
-
-        '''
-        super().dispatch(receiver)
-        if isinstance(receiver, SessionCallbackRemovedMixin):
-            receiver._session_callback_removed(self)
 
 DocumentChangeCallback = Callable[[DocumentChangedEvent], None]
 

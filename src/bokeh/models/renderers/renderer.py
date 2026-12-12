@@ -152,7 +152,7 @@ class CompositeRenderer(Renderer):
 
 @abstract
 class DataRenderer(Renderer):
-    """ An abstract base class for data renderer types (e.g. ``GlyphRenderer``, ``GraphRenderer``).
+    """ An abstract base class for data renderer types (e.g. ``GlyphRenderer``).
 
     """
 

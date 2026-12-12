@@ -2,7 +2,7 @@ import {task, run, log} from "../task.js"
 import {keep_alive, debounce} from "./_util.js"
 
 import {build_scripts} from "./build.js"
-import {build_defaults, build_unit, build_integration} from "./test.js"
+import {build_defaults, build_unit} from "./test.js"
 
 import * as paths from "../paths.js"
 import {argv} from "../args.js"
@@ -17,7 +17,6 @@ task("watch", [], async () => {
     [paths.src_dir.grammar, build_scripts],
     [paths.test_dir.defaults, build_defaults],
     [paths.test_dir.unit, build_unit],
-    [paths.test_dir.integration, build_integration],
   ])
 
   log("Watching paths:")

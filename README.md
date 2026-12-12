@@ -4,7 +4,7 @@
 主に Tauri アプリから BokehJS を直接使う用途を想定している。
 
 - ベース: Bokeh 3.10.2（履歴は引き継がず、ソースのスナップショットのみ取り込み）
-- 方針: 既定の挙動は上流と同じ。高速化はすべてオプトイン
+- 方針: 静的な HTML / BokehJS 埋め込みでのプロットに機能を絞る。高速化はすべてオプトイン
 
 ## 上流との違い
 
@@ -30,6 +30,18 @@
 hover や選択ツールを使わない線では構築を丸ごと省ける（1,000万点で約730 ms 削減）。
 `bbox`（オートレンジ）は従来どおり即時に得られる。
 
+### 3. 削除した機能
+
+| 区分 | 削除したもの |
+|---|---|
+| サーバー / ノートブック | `bokeh serve`・`bokeh` CLI、`bokeh.server`/`client`/`application`/`protocol`、Jupyter 連携（`output_notebook`、`push_notebook`）、`server_document` などのサーバー埋め込み、Document のセッションコールバック、BokehJS の WebSocket クライアント |
+| UI | widgets 全般（Button、Slider、Select、TextInput など）と DataTable（`bokeh-widgets` / `bokeh-tables` バンドル） |
+| 地図 | GMapPlot、タイル（`add_tile`、`TileRenderer`、xyzservices）、Cartopy 連携（`coastlines()` など） |
+| その他 | GraphRenderer（`from_networkx`）、Ajax/ServerSent/GeoJSON データソース、`bokeh.sampledata`、ツールバーのロゴ、非推奨 API（`p.x()` などのマーカー別メソッド、`circle(size=)` など） |
+
+あわせて、Python が出力する HTML の既定の読み込み方法を `inline` に変えた（上流の CDN にはこのフォークの BokehJS がないため）。
+`Plot.hidpi` は非推奨扱いをやめて残している（`hidpi=False` で PNG 出力の縁が画素ぴったりになる）。
+
 ## 使い方
 
 Python:
@@ -50,6 +62,9 @@ const glyph = new Line({x: {field: "x"}, y: {field: "y"}, decimation: "minmax"})
 ```
 
 論文用の最終出力で全点を描きたいときは `decimation="none"`（既定）に戻す。
+
+Python からの出力は `show(p)` / `save(p)`（HTML ファイル）、`export_png` / `export_svg` を使う。
+`show()` に渡した `title`・`template` などの追加引数は `save()` へ渡される。
 
 ### 推奨設定（大量データ表示）
 

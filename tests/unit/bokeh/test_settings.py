@@ -43,19 +43,12 @@ logging.basicConfig(level=logging.DEBUG)
 Test___all__ = verify_all(bs, ALL)
 
 _expected_settings = (
-    'allowed_ws_origin',
-    'auth_module',
     'browser',
     'cdn_version',
     'chromedriver_path',
     'compression_level',
-    'cookie_secret',
-    'default_server_host',
-    'default_server_port',
     'docs_cdn',
-    'docs_version',
     'export_backend',
-    'ico_path',
     'ignore_filename',
     'log_level',
     'minified',
@@ -66,15 +59,9 @@ _expected_settings = (
     'py_log_level',
     'resources',
     'rootdir',
-    'secret_key',
     'serialize_include_defaults',
-    'sign_sessions',
     'simple_ids',
-    'ssl_certfile',
-    'ssl_keyfile',
-    'ssl_password',
     'validation_level',
-    'xsrf_cookies',
 )
 
 
@@ -99,9 +86,7 @@ class TestSettings:
         assert bs.settings.perform_document_validation.convert_type == "Bool"
         assert bs.settings.perform_error_diagnostics.convert_type == "Bool"
         assert bs.settings.simple_ids.convert_type == "Bool"
-        assert bs.settings.xsrf_cookies.convert_type == "Bool"
 
-        assert bs.settings.default_server_port.convert_type == "Int"
 
         assert bs.settings.compression_level.convert_type == "Compression Level (0-9)"
 
@@ -109,15 +94,8 @@ class TestSettings:
 
         assert bs.settings.validation_level.convert_type == "Validation Level"
 
-        assert bs.settings.allowed_ws_origin.convert_type == "List[String]"
-
-        assert bs.settings.ico_path.convert_type == "Ico Path"
-
         default_typed = set(_expected_settings) - {
-            'allowed_ws_origin',
             'compression_level',
-            'default_server_port',
-            'ico_path',
             'ignore_filename',
             'minified',
             'perform_document_validation',
@@ -125,7 +103,6 @@ class TestSettings:
             'py_log_level',
             'simple_ids',
             'validation_level',
-            'xsrf_cookies',
         }
         for name in default_typed:
             ps = getattr(bs.settings, name)
@@ -184,21 +161,6 @@ class TestConverters:
     def test_convert_validation_bad(self) -> None:
         with pytest.raises(ValueError):
             bs.convert_validation("junk")
-
-    @pytest.mark.parametrize("value", ["none", "NONE", "None"])
-    def test_convert_ico_path_none(self, value: str) -> None:
-        assert bs.convert_ico_path(value) == "none"
-
-    def test_convert_ico_path_default(self) -> None:
-        assert bs.convert_ico_path("default").endswith("bokeh.ico")
-        assert bs.convert_ico_path("default-dev").endswith("bokeh-dev.ico")
-
-    def test_convert_ico_path_good(self) -> None:
-        assert bs.convert_ico_path("/foo/bar.ico") == "/foo/bar.ico"
-
-    def test_convert_ico_path_bad(self) -> None:
-        with pytest.raises(ValueError):
-            bs.convert_ico_path("junk")
 
 class TestPrioritizedSetting:
     def test_env_var_property(self) -> None:
@@ -346,12 +308,6 @@ class TestPrioritizedSetting:
 
 class TestDefaults:
 
-    def test_allowed_ws_origin(self):
-        assert bs.settings.allowed_ws_origin.default == []
-
-    def test_auth_module(self):
-        assert bs.settings.auth_module.default is None
-
     def test_browser(self):
         assert bs.settings.browser.default is None
 
@@ -364,17 +320,8 @@ class TestDefaults:
     def test_compression_level(self):
         assert bs.settings.compression_level.default == 2
 
-    def test_cookie_secret(self):
-        assert bs.settings.cookie_secret.default is None
-
     def test_docs_cdn(self):
         assert bs.settings.docs_cdn.default is None
-
-    def test_docs_version(self):
-        assert bs.settings.docs_version.default is None
-
-    def test_ico_path(self):
-        assert bs.settings.ico_path.default == "default"
 
     def test_ignore_filename(self):
         assert bs.settings.ignore_filename.default is False
@@ -401,38 +348,19 @@ class TestDefaults:
         assert bs.settings.py_log_level.default == "none"
 
     def test_resources(self):
-        assert bs.settings.resources.default == "cdn"
+        assert bs.settings.resources.default == "inline"
 
     def test_rootdir(self):
         assert bs.settings.rootdir.default is None
 
-    def test_secret_key(self):
-        assert bs.settings.secret_key.default is None
-
     def test_serialize_include_defaults(self):
         assert bs.settings.serialize_include_defaults.default is False
-
-    def test_sign_sessions(self):
-        assert bs.settings.sign_sessions.default is False
 
     def test_simple_ids(self):
         assert bs.settings.simple_ids.default is True
 
-    def test_ssl_certfile(self):
-        assert bs.settings.ssl_certfile.default is None
-
-    def test_ssl_keyfile(self):
-        assert bs.settings.ssl_keyfile.default is None
-
-    def test_ssl_password(self):
-        assert bs.settings.ssl_password.default is None
-
     def test_validation_level(self):
         assert bs.settings.validation_level.default == "none"
-
-    def test_xsrf_cookies(self):
-        assert bs.settings.xsrf_cookies.default is False
-
 
 #-----------------------------------------------------------------------------
 # Private API

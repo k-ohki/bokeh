@@ -36,14 +36,6 @@ class MenuItem(Model):
     action: Callback | None = ...
 
 @dataclass
-class ActionItem(MenuItem):
-    ...
-
-@dataclass
-class CheckableItem(ActionItem):
-    ...
-
-@dataclass
 class DividerItem(Model):
     ...
 

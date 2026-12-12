@@ -44,7 +44,6 @@ from ..sources import (
     CDSView,
     ColumnDataSource,
     DataSource,
-    WebDataSource,
 )
 from .renderer import DataRenderer
 
@@ -82,7 +81,7 @@ class GlyphRenderer(DataRenderer):
     def _check_bad_column_name(self):
         source = self.data_source
 
-        if not isinstance(source, ColumnDataSource) or isinstance(source, WebDataSource):
+        if not isinstance(source, ColumnDataSource):
             return
 
         colnames = source.column_names

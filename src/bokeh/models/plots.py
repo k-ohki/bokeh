@@ -25,7 +25,6 @@ log = logging.getLogger(__name__)
 # Standard library imports
 from contextlib import contextmanager
 from typing import (
-    TYPE_CHECKING,
     Any,
     Generator,
     Literal,
@@ -69,7 +68,6 @@ from ..core.validation.errors import (
 )
 from ..core.validation.warnings import MISSING_RENDERERS
 from ..model import Model
-from ..util.deprecation import deprecated
 from .annotations import Annotation, Legend, Title
 from .axes import Axis
 from .dom import HTML
@@ -82,7 +80,7 @@ from .ranges import (
     Range,
     Range1d,
 )
-from .renderers import GlyphRenderer, Renderer, TileRenderer
+from .renderers import GlyphRenderer, Renderer
 from .scales import (
     CategoricalScale,
     LinearScale,
@@ -90,12 +88,8 @@ from .scales import (
     Scale,
 )
 from .sources import ColumnarDataSource, ColumnDataSource, DataSource
-from .tiles import TileSource, WMTSTileSource
 from .tools import HoverTool, Tool, Toolbar
 from .ui import StyledElement
-
-if TYPE_CHECKING:
-    import xyzservices
 
 #-----------------------------------------------------------------------------
 # Globals and constants
@@ -121,14 +115,6 @@ class Plot(LayoutDOM):
     # explicit __init__ to support Init signatures
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-
-    def __setattr__(self, name: str, value: Any) -> None:
-        if name == "hidpi":
-            deprecated(
-                "Plot.hidpi is deprecated and will be removed in Bokeh 4.0. "
-                "HiDPI rendering will always be enabled.",
-            )
-        super().__setattr__(name, value)
 
     def select(self, *args, **kwargs):
         ''' Query this object and all of its references for objects that
@@ -399,69 +385,6 @@ class Plot(LayoutDOM):
         g = GlyphRenderer(data_source=source, glyph=glyph, **kwargs)
         self.renderers.append(g)
         return g
-
-    def add_tile(self, tile_source: TileSource | xyzservices.TileProvider | str, retina: bool = False, **kwargs: Any) -> TileRenderer:
-        ''' Adds new ``TileRenderer`` into ``Plot.renderers``
-
-        Args:
-            tile_source (TileSource, xyzservices.TileProvider, str) :
-                A tile source instance which contain tileset configuration
-
-            retina (bool) :
-                Whether to use retina version of tiles (if available). This
-                also sets ``TileSource.pixel_ratio``, so that the tiles are
-                displayed at their natural size.
-
-        Keyword Arguments:
-            Additional keyword arguments are passed on as-is to the tile renderer
-
-        Returns:
-            TileRenderer : TileRenderer
-
-        '''
-        if not isinstance(tile_source, TileSource):
-            import xyzservices
-
-            if isinstance(tile_source, xyzservices.TileProvider):
-                selected_provider = tile_source
-
-            # allow the same string input you can now pass to get_provider
-            elif isinstance(tile_source, str):
-                # Mapping of custom keys to those used in xyzservices
-                tile_source = tile_source.lower()
-
-                if tile_source == "esri_imagery":
-                    tile_source = "esri_worldimagery"
-                if tile_source == "osm":
-                    tile_source = "openstreetmap_mapnik"
-                if tile_source.startswith("stamen"):
-                    tile_source = f"stadia.{tile_source}"
-                if "retina" in tile_source:
-                    tile_source = tile_source.replace("retina", "")
-                    retina = True
-
-                selected_provider = xyzservices.providers.query_name(tile_source)
-            else:
-                raise ValueError(f"expected a TileSource, xyzservices.TileProvider, or str, got {tile_source!r}")
-
-            scale_factor = "@2x" if retina else None
-            url = selected_provider.build_url(scale_factor=scale_factor)
-
-            # a provider without a scale factor placeholder ignores the request
-            # for retina tiles, in which case the tiles are of the usual size
-            high_res = retina and "{r}" in selected_provider.get("url", "")
-
-            tile_source = WMTSTileSource(
-                url=url,
-                pixel_ratio=2 if high_res else 1,
-                attribution=selected_provider.html_attribution,
-                min_zoom=selected_provider.get("min_zoom", 0),
-                max_zoom=selected_provider.get("max_zoom", 30),
-            )
-
-        tile_renderer = TileRenderer(tile_source=tile_source, **kwargs)
-        self.renderers.append(tile_renderer)
-        return tile_renderer
 
     @contextmanager
     def hold(self, *, render: bool) -> Generator[None, None, None]:

@@ -10,7 +10,6 @@ from dataclasses import dataclass
 from typing import (
     TYPE_CHECKING,
     Any,
-    Literal,
     Mapping,
     Sequence,
     overload,
@@ -24,22 +23,16 @@ if TYPE_CHECKING:
     from pandas.core.groupby import GroupBy
 
 # Bokeh imports
-from .._types import JSON
 from ..core.has_props import Setter, abstract
 from ..model import Model
-from .callbacks import CustomJS
 from .filters import Filter
 from .selections import Selection, SelectionPolicy
 
 __all__ = (
-    "AjaxDataSource",
     "CDSView",
     "ColumnarDataSource",
     "ColumnDataSource",
     "DataSource",
-    "GeoJSONDataSource",
-    "ServerSentDataSource",
-    "WebDataSource",
 )
 
 type DataDict = dict[str, Sequence[Any] | npt.NDArray[Any] | pd.Series[Any] | pd.Index[Any]]  # pyright: ignore[reportInvalidTypeArguments]
@@ -103,37 +96,3 @@ class ColumnDataSource(ColumnarDataSource):
 class CDSView(Model):
 
     filter: Filter = ...
-
-@dataclass
-class GeoJSONDataSource(ColumnarDataSource):
-
-    geojson: JSON = ...
-
-@abstract
-@dataclass(init=False)
-class WebDataSource(ColumnDataSource):
-
-    adapter: CustomJS | None = ...
-
-    max_size: int | None = ...
-
-    mode: Literal["replace", "append"] = ...
-
-    data_url: str = ...
-
-@dataclass
-class ServerSentDataSource(WebDataSource):
-    ...
-
-@dataclass
-class AjaxDataSource(WebDataSource):
-
-    polling_interval: int | None = ...
-
-    method: Literal["POST", "GET"] = ...
-
-    if_modified: bool = ...
-
-    content_type: str = ...
-
-    http_headers: dict[str, str] = ...

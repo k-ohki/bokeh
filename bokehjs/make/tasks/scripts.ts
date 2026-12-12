@@ -215,8 +215,8 @@ function min_js(js: string): string {
 }
 
 task("scripts:bundle", [passthrough("scripts:compile")], async () => {
-  const {bokehjs, gl, api, widgets, tables, mathjax} = paths.bundles
-  const packages = [bokehjs, gl, api, widgets, tables, mathjax]
+  const {bokehjs, gl, api, mathjax} = paths.bundles
+  const packages = [bokehjs, gl, api, mathjax]
 
   const linker = new Linker({
     entries: packages.map((pkg) => pkg.main),

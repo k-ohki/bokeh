@@ -11,11 +11,8 @@ export const argv = yargs(process.argv.slice(2)).help(false).options({
   rebuild: {type: "boolean", default: false},
   // scripts
   detectCycles: {type: "boolean", default: true},
-  // server, test
+  // test
   host: {type: "string", default: "127.0.0.1"},
-  // server
-  port: {type: "number", default: 5877},
-  inspect: {type: "boolean", default: false},
   // test
   executable: {type: "string", alias: "e"},
   debug: {type: "boolean", default: false},

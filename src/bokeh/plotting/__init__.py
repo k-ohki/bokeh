@@ -31,13 +31,9 @@ __all__ = (
     'DEFAULT_TOOLS',
     'Document',
     'figure',
-    'from_networkx',
-    'gmap',
-    'GMap',
     'gridplot',
     'markers',
     'output_file',
-    'output_notebook',
     'reset_output',
     'row',
     'Row',
@@ -57,10 +53,7 @@ from ._figure import figure
 from ._figure import markers
 from ._figure import DEFAULT_TOOLS
 
-from .gmap import GMap
-from .gmap import gmap
 
-from .graph import from_networkx
 
 # extra imports -- just things to add to 'from bokeh.plotting import'
 from ..document import Document
@@ -70,7 +63,6 @@ from ..models.layouts import Row, Column
 
 from ..io import curdoc
 from ..io import output_file
-from ..io import output_notebook
 from ..io import reset_output
 from ..io import save
 from ..io import show

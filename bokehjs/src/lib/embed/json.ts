@@ -8,10 +8,8 @@ export type Roots = {[index: string]: ID | EmbedTarget}
 
 export interface RenderItem {
   docid?: string
-  token?: string
   elementid?: string
   roots?: Roots
   root_ids?: ID[]
   use_for_title?: boolean
-  notebook_comms_target?: string
 }

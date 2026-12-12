@@ -22,7 +22,6 @@ from unittest import mock
 from unittest.mock import MagicMock, patch
 
 # External imports
-import xyzservices.providers as xyz
 
 # Bokeh imports
 from bokeh.core.validation import check_integrity, process_validation_issues
@@ -43,7 +42,6 @@ from bokeh.models import (
     Range1d,
     ResetTool,
     Title,
-    WMTSTileSource,
     ZoomInTool,
     ZoomOutTool,
 )
@@ -405,64 +403,6 @@ def test__check_compatible_scale_and_ranges_incompat_factor_scale_and_numeric_ra
     check = plot._check_compatible_scale_and_ranges()
     assert check != []
 
-
-@pytest.mark.parametrize("test_input, provider", [
-    ("OpenStreetMap Mapnik", xyz.OpenStreetMap.Mapnik),
-    ("OSM", xyz.OpenStreetMap.Mapnik),
-    pytest.param(
-        "CARTODBPOSITRON",
-        xyz.CartoDB.Positron,
-        marks=pytest.mark.filterwarnings("ignore:CartoDB tiles now require an API key:UserWarning"),
-    ),
-    pytest.param(
-        "CARTODBPOSITRON_RETINA",
-        xyz.CartoDB.Positron,
-        marks=pytest.mark.filterwarnings("ignore:CartoDB tiles now require an API key:UserWarning"),
-    ),
-    ("STAMEN_TERRAIN", xyz.Stadia.StamenTerrain),
-    ("STAMEN_TERRAIN_RETINA", xyz.Stadia.StamenTerrain),
-    ("STAMEN_TONER", xyz.Stadia.StamenToner),
-    ("STAMEN_TONER_BACKGROUND", xyz.Stadia.StamenTonerBackground),
-    ("STAMEN_TONER_LABELS", xyz.Stadia.StamenTonerLabels),
-    ("ESRI_IMAGERY", xyz.Esri.WorldImagery),
-    (xyz.Stadia.StamenTerrain, xyz.Stadia.StamenTerrain),
-    ])
-def test_add_tile(test_input, provider):
-    plot = figure(x_range=(-2000000, 6000000), y_range=(-1000000, 7000000),
-            x_axis_type="mercator", y_axis_type="mercator")
-    plot.add_tile(test_input)
-    tile_source = plot.renderers[0].tile_source
-    sf = "@2x" if "RETINA" in test_input else None
-    assert tile_source.url == provider.build_url(scale_factor=sf)
-    assert tile_source.attribution == provider.html_attribution
-    assert tile_source.pixel_ratio == (2 if sf and "{r}" in provider.url else 1)
-    if hasattr(provider, "max_zoom"):
-        assert tile_source.max_zoom == provider.max_zoom
-
-    # test retina keyword
-    if "RETINA" not in test_input and "{r}" in provider.url:
-        plot2 = figure(x_range=(-2000000, 6000000), y_range=(-1000000, 7000000),
-            x_axis_type="mercator", y_axis_type="mercator")
-        plot2.add_tile(test_input, retina=True)
-        tile_source2 = plot2.renderers[0].tile_source
-        assert tile_source2.url == provider.build_url(scale_factor="@2x")
-        assert tile_source2.pixel_ratio == 2
-
-def test_add_tile_tilesource():
-    mapnik = xyz.OpenStreetMap.Mapnik
-    tilesource = WMTSTileSource(
-        url=mapnik.build_url(),
-        attribution=mapnik.html_attribution,
-        min_zoom=mapnik.get("min_zoom", 0),
-        max_zoom=mapnik.get("max_zoom", 30),
-    )
-    plot = figure(x_range=(-2000000, 6000000), y_range=(-1000000, 7000000),
-            x_axis_type="mercator", y_axis_type="mercator")
-    plot.add_tile(tilesource)
-    tile_source = plot.renderers[0].tile_source
-
-    assert tile_source.url == mapnik.build_url()
-    assert tile_source.attribution == mapnik.html_attribution
 
 def test_Plot_add_tools() -> None:
     plot = Plot()

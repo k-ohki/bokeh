@@ -27,10 +27,6 @@ export class PatchesView extends GlyphView {
     return PatchesGL
   }
 
-  protected override _project_data(): void {
-    this._project_xy<Patches.Data>("xs", this.xs.data, "ys", this.ys.data)
-  }
-
   protected _index_data(index: SpatialIndex): void {
     const {data_size} = this
 

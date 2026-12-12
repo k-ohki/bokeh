@@ -26,7 +26,7 @@ from bokeh.core.properties import Instance, Nullable
 from bokeh.core.types import ID
 from bokeh.document import Document
 from bokeh.model import Model
-from bokeh.models import Div, Row
+from bokeh.models import Row, Spacer
 
 # Module under test
 import bokeh.document.models as bdm # isort:skip
@@ -54,8 +54,8 @@ class TestDocumentModelManager:
         dm = d.models
         assert len(dm) == 0
 
-        r1 = Row(children=[Div()])
-        r2 = Row(children=[Div(), Div()])
+        r1 = Row(children=[Spacer()])
+        r2 = Row(children=[Spacer(), Spacer()])
 
         d.add_root(r1)
         assert len(dm) == 2
@@ -74,7 +74,7 @@ class TestDocumentModelManager:
         dm = bdm.DocumentModelManager(d)
         assert len(dm) == 0
 
-        m = Div()
+        m = Spacer()
 
         dm[m.id] = m
         assert len(dm) == 1
@@ -89,7 +89,7 @@ class TestDocumentModelManager:
         dm = bdm.DocumentModelManager(d)
         assert len(dm) == 0
 
-        m = Div()
+        m = Spacer()
 
         dm[m.id] = m
 
@@ -101,9 +101,9 @@ class TestDocumentModelManager:
         dm = bdm.DocumentModelManager(d)
         assert len(dm) == 0
 
-        m1 = Div()
-        m2 = Div()
-        m3 = Div()
+        m1 = Spacer()
+        m2 = Spacer()
+        m3 = Spacer()
 
         dm["m1"] = m1
         dm["m2"] = m2
@@ -120,9 +120,9 @@ class TestDocumentModelManager:
         dm = d.models
         assert len(dm) == 0
 
-        m1 = Div()
-        m2 = Div()
-        m3 = Div()
+        m1 = Spacer()
+        m2 = Spacer()
+        m3 = Spacer()
 
         d.add_root(m1)
         d.add_root(m2)
@@ -164,9 +164,9 @@ class TestDocumentModelManager:
         dm = d.models
         assert len(dm) == 0
 
-        m1 = Div(name="foo")
-        m2 = Div(name="foo")
-        m3 = Div(name="bar")
+        m1 = Spacer(name="foo")
+        m2 = Spacer(name="foo")
+        m3 = Spacer(name="bar")
 
         d.add_root(m1)
         d.add_root(m2)
@@ -181,8 +181,8 @@ class TestDocumentModelManager:
         dm = d.models
         assert len(dm) == 0
 
-        m1 = Div()
-        m2 = Div()
+        m1 = Spacer()
+        m2 = Spacer()
 
         d.add_root(m1)
         d.add_root(m2)
@@ -196,9 +196,9 @@ class TestDocumentModelManager:
         dm = d.models
         assert len(dm) == 0
 
-        m1 = Div(name="foo")
-        m2 = Div(name="foo")
-        m3 = Div(name="bar")
+        m1 = Spacer(name="foo")
+        m2 = Spacer(name="foo")
+        m3 = Spacer(name="bar")
 
         d.add_root(m1)
         d.add_root(m2)
@@ -229,8 +229,8 @@ class TestDocumentModelManager:
         dm = d.models
         assert len(dm) == 0
 
-        r1 = Row(children=[Div(name="dr1")])
-        r2 = Row(children=[Div(name="dr2"), Div(name="dr2")])
+        r1 = Row(children=[Spacer(name="dr1")])
+        r2 = Row(children=[Spacer(name="dr2"), Spacer(name="dr2")])
 
         d.add_root(r1)
         d.add_root(r2)
@@ -256,8 +256,8 @@ class TestDocumentModelManager:
         dm = d.models
         assert len(dm) == 0
 
-        m1 = Div()
-        m2 = Div()
+        m1 = Spacer()
+        m2 = Spacer()
 
         d.add_root(m1)
         d.add_root(m2)
@@ -280,9 +280,9 @@ class TestDocumentModelManager:
         dm = d.models
         assert len(dm) == 0
 
-        m1 = Div(name="foo")
-        m2 = Div()
-        m3 = Div(name="bar")
+        m1 = Spacer(name="foo")
+        m2 = Spacer()
+        m3 = Spacer(name="bar")
 
         d.add_root(m1)
         d.add_root(m2)

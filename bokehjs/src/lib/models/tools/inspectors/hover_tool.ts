@@ -37,7 +37,6 @@ import {VAreaView} from "../../glyphs/varea"
 import {VAreaStepView} from "../../glyphs/varea_step"
 import {DataRenderer} from "../../renderers/data_renderer"
 import {GlyphRenderer} from "../../renderers/glyph_renderer"
-import {GraphRenderer} from "../../renderers/graph_renderer"
 import type {Renderer} from "../../renderers/renderer"
 import type {ImageIndex, MultiIndices, OpaqueIndices, Selection} from "../../selections/selection"
 import type {ColumnarDataSource} from "../../sources/columnar_data_source"
@@ -211,9 +210,6 @@ export class HoverToolView extends InspectToolView {
 
       if (r instanceof GlyphRenderer) {
         ttmodels.set(r, tooltip)
-      } else if (r instanceof GraphRenderer) {
-        ttmodels.set(r.node_renderer, tooltip)
-        ttmodels.set(r.edge_renderer, tooltip)
       }
     }
 
@@ -223,9 +219,6 @@ export class HoverToolView extends InspectToolView {
       for (const r of computed_renderers) {
         if (r instanceof GlyphRenderer) {
           yield r
-        } else if (r instanceof GraphRenderer) {
-          yield r.node_renderer
-          yield r.edge_renderer
         }
       }
     })()]

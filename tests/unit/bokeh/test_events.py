@@ -18,19 +18,13 @@ import pytest ; pytest
 
 # Bokeh imports
 from bokeh.core.serialization import Deserializer
-from bokeh.document import Document
-from bokeh.document.events import DocumentChangedEvent, MessageSentEvent
 from bokeh.models import (
-    Button,
-    Div,
-    FileInput,
     Legend,
     LegendItem,
     LinearAxis,
     Plot,
-    TextInput,
+    Spacer,
 )
-from bokeh.models.widgets.inputs import ClearInput
 
 # Module under test
 from bokeh import events # isort:skip
@@ -67,18 +61,10 @@ def test_common_decode_json() -> None:
 
         legend_item = LegendItem()
 
-        if issubclass(event_cls, events.ButtonClick):
-            model = Button()
-        elif issubclass(event_cls, events.AxisClick):
+        if issubclass(event_cls, events.AxisClick):
             model = LinearAxis()
         elif issubclass(event_cls, events.LegendItemClick):
             model = Legend(items=[legend_item])
-        elif issubclass(event_cls, events.ValueSubmit):
-            model = TextInput()
-        elif issubclass(event_cls, events.FileInputChange):
-            model = FileInput()
-        elif issubclass(event_cls, ClearInput):
-            model = FileInput()
         else:
             model = Plot()
 
@@ -87,12 +73,6 @@ def test_common_decode_json() -> None:
             entries.append(["model", model.ref])
         if issubclass(event_cls, events.LegendItemClick):
             entries.append(["item", legend_item.ref])
-        if issubclass(event_cls, events.ValueSubmit):
-            entries.append(["value", ""])
-        if issubclass(event_cls, events.FileInputChange):
-            entries.append(["value", ""])
-            entries.append(["filename", ""])
-            entries.append(["mime_type", ""])
 
         decoder = Deserializer(references=[model, legend_item])
         event = decoder.decode(dict(
@@ -233,13 +213,8 @@ def test_pinchevent_decode_json() -> None:
     assert event.x == 10
     assert event.y == 100
 
-def test_event_constructor_button() -> None:
-    model = Button()
-    event = events.ModelEvent(model)
-    assert event.model == model
-
 def test_event_constructor_div() -> None:
-    model = Div()
+    model = Spacer()
     event = events.ModelEvent(model)
     assert event.model == model
 
@@ -248,39 +223,18 @@ def test_event_constructor_plot() -> None:
     event = events.ModelEvent(model)
     assert event.model == model
 
-def test_buttonclick_constructor_button() -> None:
-    model = Button()
-    event = events.ButtonClick(model)
-    assert event.model == model
-
-def test_buttonclick_constructor_div() -> None:
-    with pytest.raises(ValueError):
-        events.ButtonClick(Div())
-
-def test_buttonclick_constructor_plot() -> None:
-    with pytest.raises(ValueError):
-        events.ButtonClick(Plot())
-
-def test_lodstart_constructor_button() -> None:
-    with pytest.raises(ValueError):
-        events.LODStart(Button())
-
 def test_lodstart_constructor_div() -> None:
     with pytest.raises(ValueError):
-        events.LODStart(Div())
+        events.LODStart(Spacer())
 
 def test_lodstart_constructor_plot() -> None:
     model = Plot()
     event = events.LODStart(model)
     assert event.model == model
 
-def test_lodend_constructor_button() -> None:
-    with pytest.raises(ValueError):
-        events.LODEnd(Button())
-
 def test_lodend_constructor_div() -> None:
     with pytest.raises(ValueError):
-        events.LODEnd(Div())
+        events.LODEnd(Spacer())
 
 def test_lodend_constructor_plot() -> None:
     model = Plot()
@@ -288,13 +242,9 @@ def test_lodend_constructor_plot() -> None:
     assert event.model == model
 
 
-def test_plotevent_constructor_button() -> None:
-    with pytest.raises(ValueError):
-        events.PlotEvent(Button())
-
 def test_plotevent_constructor_div() -> None:
     with pytest.raises(ValueError):
-        events.PlotEvent(Div())
+        events.PlotEvent(Spacer())
 
 def test_plotevent_constructor_plot() -> None:
     model = Plot()
@@ -310,13 +260,9 @@ def test_pointEvent_constructor_plot() -> None:
     assert event.x == 10
     assert event.y == 100
 
-def test_pointevent_constructor_button() -> None:
-    with pytest.raises(ValueError):
-        events.PointEvent(Button(), sx=3, sy=-2, x=10, y=100)
-
 def test_pointevent_constructor_div() -> None:
     with pytest.raises(ValueError):
-        events.PointEvent(Div(), sx=3, sy=-2, x=10, y=100)
+        events.PointEvent(Spacer(), sx=3, sy=-2, x=10, y=100)
 
 def test_pointevent_subclass_constructor_plot() -> None:
     model = Plot()
@@ -328,27 +274,13 @@ def test_pointevent_subclass_constructor_plot() -> None:
         assert event.x == 10
         assert event.y == 100
 
-def test_pointevent_subclass_constructor_button() -> None:
-    model = Button()
-    for subcls in point_events:
-        with pytest.raises(ValueError):
-            subcls(model, sx=3, sy=-2, x=10, y=100)
-
 def test_pointevent_subclass_constructor_div() -> None:
-    model = Div()
+    model = Spacer()
     for subcls in point_events:
         with pytest.raises(ValueError):
             subcls(model, sx=3, sy=-2, x=10, y=100)
 
 # Testing event callback invocation
-
-def test_buttonclick_event_callbacks() -> None:
-    button = Button()
-    test_callback = EventCallback()
-    button.on_event(events.ButtonClick, test_callback)
-    assert test_callback.event_name is None
-    button._trigger_event(events.ButtonClick(button))
-    assert test_callback.event_name == events.ButtonClick.event_name
 
 def test_atomic_plot_event_callbacks() -> None:
     plot = Plot()
@@ -400,26 +332,6 @@ def test_pinch_callbacks() -> None:
     plot._trigger_event(events.Pinch(plot, **payload))
     assert test_callback.event_name == events.Pinch.event_name
     assert test_callback.payload == payload
-
-def test_FileInput_clear() -> None:
-    file_input = FileInput()
-    doc = Document()
-    doc.add_root(file_input)
-
-    collected_events: list[DocumentChangedEvent] = []
-    def on_change(event: DocumentChangedEvent) -> None:
-        collected_events.append(event)
-    doc.on_change(on_change)
-
-    file_input.clear()
-
-    assert len(collected_events) == 1
-    [event] = collected_events
-
-    assert isinstance(event, MessageSentEvent)
-    assert event.msg_type == "bokeh_event"
-    assert isinstance(event.msg_data, ClearInput)
-    assert event.msg_data.model == file_input
 
 #-----------------------------------------------------------------------------
 # Dev API

@@ -144,7 +144,7 @@ def _get_save_resources(state: State, resources: ResourcesLike | None, suppress_
     if not suppress_warning:
         from ..util.warnings import warn
 
-        warn("save() called but no resources were supplied and output_file(...) was never called, defaulting to resources.CDN")
+        warn("save() called but no resources were supplied and output_file(...) was never called, defaulting to resources.INLINE")
 
     return Resources(mode=settings.resources())
 

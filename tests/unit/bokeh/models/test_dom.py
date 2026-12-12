@@ -19,7 +19,7 @@ import pytest ; pytest
 # Bokeh imports
 from bokeh.core.properties import UnsetValueError
 from bokeh.core.property.singletons import Intrinsic
-from bokeh.models.widgets import Slider
+from bokeh.models import Range1d
 
 # Module under test
 import bokeh.models.dom as bmd # isort:skip
@@ -37,8 +37,8 @@ class Test_DOM:
         assert bmd.DOMNode.__qualified_model__ == "bokeh.models.dom.DOMNode"
 
 def test_HTML___init__() -> None:
-    obj = Slider()
-    val_of = bmd.ValueOf(obj, "value")
+    obj = Range1d()
+    val_of = bmd.ValueOf(obj, "start")
 
     html0 = bmd.HTML()
     with pytest.raises(UnsetValueError):

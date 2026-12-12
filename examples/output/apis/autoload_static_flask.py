@@ -20,7 +20,7 @@ def render_plot():
 
     p = figure(tools=TOOLS)
 
-    p.scatter(x, y, radius=radii,
+    p.circle(x, y, radius=radii,
               fill_color=colors, fill_alpha=0.6,
               line_color=None)
 

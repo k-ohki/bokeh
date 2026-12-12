@@ -45,7 +45,6 @@ from os.path import relpath
 from pathlib import Path
 from typing import (
     TYPE_CHECKING,
-    Callable,
     ClassVar,
     Literal,
     Protocol,
@@ -61,34 +60,24 @@ from .core.templates import CSS_RESOURCES, JS_RESOURCES
 from .model import Model
 from .settings import LogLevel, settings
 from .util.paths import ROOT_DIR
-from .util.token import generate_session_id
 from .util.version import is_full_release
 
 if TYPE_CHECKING:
-    from .core.types import ID, PathLike
+    from .core.types import PathLike
 
 # -----------------------------------------------------------------------------
 # Globals and constants
 # -----------------------------------------------------------------------------
 
-DEFAULT_SERVER_HOST = settings.default_server_host()
-DEFAULT_SERVER_PORT = settings.default_server_port()
-
-def server_url(host: str | None = None, port: int | None = None, ssl: bool = False) -> str:
-    protocol = "https" if ssl else "http"
-    return f"{protocol}://{host or DEFAULT_SERVER_HOST}:{port or DEFAULT_SERVER_PORT}/"
-
-DEFAULT_SERVER_HTTP_URL = server_url()
-
-type BaseMode = Literal["inline", "cdn", "server", "relative", "absolute"]
+type BaseMode = Literal["inline", "cdn", "relative", "absolute"]
 BaseModeEnum = enumeration(BaseMode)
 
-type DevMode = Literal["server-dev", "relative-dev", "absolute-dev"]
+type DevMode = Literal["relative-dev", "absolute-dev"]
 DevModeEnum = enumeration(DevMode)
 
 type ResourcesMode = BaseMode | DevMode
 
-type Component = Literal["bokeh", "bokeh-gl", "bokeh-widgets", "bokeh-tables", "bokeh-mathjax", "bokeh-api"]
+type Component = Literal["bokeh", "bokeh-gl", "bokeh-mathjax", "bokeh-api"]
 ComponentEnum = enumeration(Component)
 
 LogLevelEnum = enumeration(LogLevel)
@@ -215,8 +204,6 @@ def verify_sri_hashes() -> None:
     if bad:
         raise RuntimeError(f"SRI Hash mismatches in the package: {bad!r}")
 
-PathVersioner = Callable[[str], str]
-
 type Kind = Literal["css", "js"]
 
 @dataclass
@@ -261,16 +248,10 @@ class Resources:
 
         minified (bool, optional) : whether JavaScript and CSS should be minified or not (default: True)
 
-        root_url (str, optional) : URL and port of Bokeh Server to load resources from
-
-            Only valid with ``'server'`` and ``'server-dev'`` modes
-
     The following **mode** values are available for configuring a Resource object:
 
     * ``'inline'`` configure to provide entire Bokeh JS and CSS inline
     * ``'cdn'`` configure to load Bokeh JS and CSS from ``https://cdn.bokeh.org``
-    * ``'server'`` configure to load from a Bokeh Server
-    * ``'server-dev'`` same as ``server`` but supports non-minified assets
     * ``'relative'`` configure to load relative to the given directory
     * ``'relative-dev'`` same as ``relative`` but supports non-minified assets
     * ``'absolute'`` configure to load from the installed Bokeh library static directory
@@ -291,7 +272,6 @@ class Resources:
     """
 
     _default_root_dir = Path(os.curdir)
-    _default_root_url = DEFAULT_SERVER_HTTP_URL
 
     mode: BaseMode
     messages: list[RuntimeMessage]
@@ -301,11 +281,11 @@ class Resources:
     components: list[Component]
 
     _component_defs: ClassVar[ComponentDefs] = {
-        "js": ["bokeh", "bokeh-gl", "bokeh-widgets", "bokeh-tables", "bokeh-mathjax", "bokeh-api"],
+        "js": ["bokeh", "bokeh-gl", "bokeh-mathjax", "bokeh-api"],
         "css": [],
     }
 
-    _default_components: ClassVar[list[Component]] = ["bokeh", "bokeh-gl", "bokeh-widgets", "bokeh-tables", "bokeh-mathjax"]
+    _default_components: ClassVar[list[Component]] = ["bokeh", "bokeh-gl", "bokeh-mathjax"]
 
     def __init__(
         self,
@@ -316,8 +296,6 @@ class Resources:
         dev: bool | None = None,
         minified: bool | None = None,
         log_level: LogLevel | None = None,
-        root_url: str | None = None,
-        path_versioner: PathVersioner | None = None,
         components: list[Component] | None = None,
         base_dir: PathLike | None = None,
     ):
@@ -331,7 +309,7 @@ class Resources:
         if self.mode not in BaseModeEnum:
             raise ValueError(
                 "wrong value for 'mode' parameter, expected "
-                f"'inline', 'cdn', 'server(-dev)', 'relative(-dev)' or 'absolute(-dev)', got {mode}",
+                f"'inline', 'cdn', 'relative(-dev)' or 'absolute(-dev)', got {mode}",
             )
 
         if root_dir and not self.mode.startswith("relative"):
@@ -339,9 +317,6 @@ class Resources:
 
         if version and not self.mode.startswith("cdn"):
             raise ValueError("setting 'version' makes sense only when 'mode' is set to 'cdn'")
-
-        if root_url and not self.mode.startswith("server"):
-            raise ValueError("setting 'root_url' makes sense only when 'mode' is set to 'server'")
 
         self.root_dir = settings.rootdir(root_dir)
         del root_dir
@@ -353,23 +328,12 @@ class Resources:
         del minified
         self.log_level = settings.log_level(log_level)
         del log_level
-        self.path_versioner = path_versioner
-        del path_versioner
-
-        if root_url and not root_url.endswith("/"):
-            # root_url should end with a /, adding one
-            root_url = root_url + "/"
-        self._root_url = root_url
-
         self.messages = []
 
         match self.mode:
             case "cdn":
                 cdn = self._cdn_urls()
                 self.messages.extend(cdn.messages)
-            case "server":
-                server = self._server_urls()
-                self.messages.extend(server.messages)
             case "inline" | "relative" | "absolute":
                 pass
 
@@ -384,8 +348,6 @@ class Resources:
             dev=self.dev,
             minified=self.minified,
             log_level=self.log_level,
-            root_url=self._root_url,
-            path_versioner=self.path_versioner,
             components=components if components is not None else list(self.components),
             base_dir=self.base_dir,
         )
@@ -419,13 +381,6 @@ class Resources:
         if not (level is None or level in valid_levels):
             raise ValueError(f"Unknown log level '{level}', valid levels are: {valid_levels}")
         self._log_level = level
-
-    @property
-    def root_url(self) -> str:
-        if self._root_url is not None:
-            return self._root_url
-        else:
-            return self._default_root_url
 
     # Public methods ----------------------------------------------------------
 
@@ -462,9 +417,6 @@ class Resources:
     def _cdn_urls(self) -> Urls:
         return _get_cdn_urls(self.version, self.minified)
 
-    def _server_urls(self) -> Urls:
-        return _get_server_urls(self.root_url, self.minified, self.path_versioner)
-
     def _resolve(self, kind: Kind) -> tuple[list[str], list[str], Hashes]:
         paths = self._file_paths(kind)
         files, raw = [], []
@@ -483,9 +435,6 @@ class Resources:
                 files = list(cdn.urls(self.components_for(kind), kind))
                 if cdn.hashes:
                     hashes = cdn.hashes(self.components_for(kind), kind)
-            case "server":
-                server = self._server_urls()
-                files = list(server.urls(self.components_for(kind), kind))
 
         return (files, raw, hashes)
 
@@ -547,48 +496,6 @@ class Resources:
         css, js = self.render_css(), self.render_js()
         return f"{css}\n{js}"
 
-class SessionCoordinates:
-    """ Internal class used to parse kwargs for server URL, app_path, and session_id."""
-
-    _url: str
-    _session_id: ID | None
-
-    def __init__(self, *, url: str = DEFAULT_SERVER_HTTP_URL, session_id: ID | None = None) -> None:
-        self._url = url
-
-        if self._url == "default":
-            self._url = DEFAULT_SERVER_HTTP_URL
-
-        if self._url.startswith("ws"):
-            raise ValueError("url should be the http or https URL for the server, not the websocket URL")
-
-        self._url = self._url.rstrip("/")
-
-        # we lazy-generate the session_id so we can generate it server-side when appropriate
-        self._session_id = session_id
-
-    # Properties --------------------------------------------------------------
-
-    @property
-    def url(self) -> str:
-        return self._url
-
-    @property
-    def session_id(self) -> ID:
-        """ Session ID derived from the kwargs provided."""
-        if self._session_id is None:
-            self._session_id = generate_session_id()
-        return self._session_id
-
-    @property
-    def session_id_allowing_none(self) -> ID | None:
-        """ Session ID provided in kwargs, keeping it None if it hasn't been generated yet.
-
-        The purpose of this is to preserve ``None`` as long as possible... in some cases
-        we may never generate the session ID because we generate it on the server.
-        """
-        return self._session_id
-
 # -----------------------------------------------------------------------------
 # Private API
 # -----------------------------------------------------------------------------
@@ -634,22 +541,6 @@ def _get_cdn_urls(version: str | None = None, minified: bool = True) -> Urls:
         }
 
     return result
-
-
-def _get_server_urls(
-    root_url: str = DEFAULT_SERVER_HTTP_URL,
-    minified: bool = True,
-    path_versioner: PathVersioner | None = None,
-) -> Urls:
-    _minified = ".min" if minified else ""
-
-    def mk_url(comp: str, kind: Kind) -> str:
-        path = f"{kind}/{comp}{_minified}.{kind}"
-        if path_versioner is not None:
-            path = path_versioner(path)
-        return f"{root_url}static/{path}"
-
-    return Urls(urls=lambda components, kind: [mk_url(component, kind) for component in components])
 
 
 def _compute_single_hash(path: Path) -> str:

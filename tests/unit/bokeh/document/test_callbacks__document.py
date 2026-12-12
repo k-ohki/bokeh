@@ -24,19 +24,14 @@ from unittest.mock import MagicMock, patch
 
 # Bokeh imports
 from bokeh.core.enums import HoldPolicy, HoldPolicyType
-from bokeh.core.types import ID
 from bokeh.document import Document
 from bokeh.document.events import (
     DocumentChangedEvent,
-    SessionCallbackAdded,
-    SessionCallbackRemoved,
 )
-from bokeh.document.locking import UnlockedDocumentProxy
-from bokeh.events import ButtonClick, DocumentReady
+from bokeh.events import DocumentReady, Reset
 from bokeh.io import curdoc
 from bokeh.models.callbacks import CustomJS
-from bokeh.models.widgets import Button, Div
-from bokeh.server.callbacks import SessionCallback
+from bokeh.models import Plot, Spacer
 from bokeh.util.logconfig import basicConfig
 
 # Module under test
@@ -61,51 +56,6 @@ class TestDocumentCallbackManager:
 
         assert len(cm._message_callbacks) == 1
         assert cm._message_callbacks == {"bokeh_event": [cm.trigger_event]}
-
-    def test_session_callbacks(self) -> None:
-        d = Document()
-        cm = bdc.DocumentCallbackManager(d)
-        assert set(cm.session_callbacks) == set()
-        s1 = SessionCallback(lambda: None, callback_id=ID("1"))
-        cm._session_callbacks.add(s1)
-        assert set(cm.session_callbacks) == {s1}
-        s2 = SessionCallback(lambda: None, callback_id=ID("2"))
-        cm._session_callbacks.add(s2)
-        assert set(cm.session_callbacks) == {s1, s2}
-
-    def test_session_destroyed_callbacks(self) -> None:
-        d = Document()
-        cm = bdc.DocumentCallbackManager(d)
-        assert cm.session_destroyed_callbacks == set()
-        s1 = lambda x: None
-        cm._session_destroyed_callbacks.add(s1)
-        assert cm.session_destroyed_callbacks == {s1}
-        s2 = lambda x: None
-        cm._session_destroyed_callbacks.add(s2)
-        assert cm.session_destroyed_callbacks == {s1, s2}
-
-        cm.session_destroyed_callbacks = {s2}
-        assert cm.session_destroyed_callbacks == {s2}
-
-    def test_add_session_callback(self) -> None:
-        d = Document()
-        cm = bdc.DocumentCallbackManager(d)
-
-        events = []
-        def listener(event: DocumentChangedEvent) -> None:
-            events.append(event)
-        cm.on_change(listener)
-
-        assert len(cm.session_callbacks) == 0
-        assert not events
-
-        def cb() -> None: pass
-        obj = SessionCallback(cb, callback_id=ID("1"))
-
-        callback_obj = cm.add_session_callback(obj, cb, one_shot=False)
-        assert len(cm.session_callbacks) == len(events) == 1
-        assert isinstance(events[0], SessionCallbackAdded)
-        assert callback_obj == cm.session_callbacks[0] == events[0].callback
 
     def test_destroy(self) -> None:
         d = Document()
@@ -169,8 +119,8 @@ class TestDocumentCallbackManager:
             nonlocal reported_foo
             reported_curdoc = curdoc()
             reported_foo = 10
-        m = Button()
-        cm.notify_event(m, ButtonClick(m), invoker)
+        m = Plot()
+        cm.notify_event(m, Reset(m), invoker)
         assert reported_curdoc is d
         assert reported_foo == 10
 
@@ -250,7 +200,7 @@ class TestDocumentCallbackManager:
         def good(event: Any) -> None:
             pass
         with pytest.raises(ValueError):
-            cm.on_event(ButtonClick, good)
+            cm.on_event(Reset, good)
         assert cm._event_callbacks == {}
 
     def test_js_on_event_good_string(self) -> None:
@@ -281,7 +231,7 @@ class TestDocumentCallbackManager:
         cm = bdc.DocumentCallbackManager(d)
         cb = CustomJS()
         with pytest.raises(ValueError):
-            cm.js_on_event(ButtonClick, cb)
+            cm.js_on_event(Reset, cb)
         assert cm._js_event_callbacks == {}
 
     def test_on_message(self) -> None:
@@ -291,21 +241,6 @@ class TestDocumentCallbackManager:
             pass
         cm.on_message("foo", cb)
         assert cm._message_callbacks == {"foo": [cb], "bokeh_event": [cm.trigger_event]}
-
-    def test_on_session_destroyed(self) -> None:
-        d = Document()
-        cm = bdc.DocumentCallbackManager(d)
-
-        def good(session_context: Any) -> None:
-            pass
-        cm.on_session_destroyed(good)
-        assert cm.session_destroyed_callbacks == {good}
-
-        def bad() -> None:  # wrong signature
-            pass
-
-        with pytest.raises(ValueError):
-            cm.on_session_destroyed(bad) # type: ignore  [arg-type]  # want to test bad param
 
     def test_change_callbacks(self) -> None:
         d = Document()
@@ -345,33 +280,10 @@ class TestDocumentCallbackManager:
         cm.remove_on_message("foo", cb)
         assert cm._message_callbacks == {"foo": [], "bokeh_event": [cm.trigger_event]}
 
-    def test_remove_session_callback(self) -> None:
-        d = Document()
-        cm = bdc.DocumentCallbackManager(d)
-
-        events = []
-        def listener(event: DocumentChangedEvent) -> None:
-            events.append(event)
-        cm.on_change(listener)
-
-        assert len(cm.session_callbacks) == 0
-        assert not events
-
-        def cb() -> None: pass
-        obj = SessionCallback(cb, callback_id=ID("1"))
-
-        cm.add_session_callback(obj, cb, one_shot=False)
-
-        cm.remove_session_callback(obj)
-        assert len(cm.session_callbacks) == 0
-        assert len(events) == 2
-        assert isinstance(events[0], SessionCallbackAdded)
-        assert isinstance(events[1], SessionCallbackRemoved)
-
     def test_subscribe(self) -> None:
         d = Document()
         cm = bdc.DocumentCallbackManager(d)
-        m = Div()
+        m = Spacer()
         assert cm._subscribed_models == {}
         cm.subscribe("foo", m)
         assert "foo" in cm._subscribed_models
@@ -418,17 +330,6 @@ def test_invoke_with_curdoc() -> None:
         reported_curdoc = curdoc()
     bdc.invoke_with_curdoc(d, f)
     assert reported_curdoc == d
-
-def test_invoke_with_curdoc_nolock() -> None:
-    reported_curdoc: Document | UnlockedDocumentProxy | None = None
-    d = Document()
-    def f() -> None:
-        nonlocal reported_curdoc
-        reported_curdoc = curdoc()
-    f.nolock = True  # type: ignore [attr-defined]
-    bdc.invoke_with_curdoc(d, f)
-    assert isinstance(reported_curdoc, UnlockedDocumentProxy)
-    assert reported_curdoc._doc == d
 
 #-----------------------------------------------------------------------------
 # Private API

@@ -343,38 +343,6 @@ describe("ToolbarView", () => {
     })
   })
 
-  describe("toggleable attribute with inspect tools", () => {
-    it("should not show inspect tools if toggleable=false", async () => {
-      const hover = new HoverTool({toggleable: false})
-      const tb = new Toolbar({tools: [hover]})
-      const tbv = await build_view(tb, {parent: null})
-      tbv.render()
-
-      expect(hover.visible).to.be.false
-      expect(tbv.tool_button_views[0].class_list.has(tb_css.hidden)).to.be.true
-    })
-
-    it("should show inspect tools if toggleable=true", async () => {
-      const hover = new HoverTool({toggleable: true})
-      const tb = new Toolbar({tools: [hover]})
-      const tbv = await build_view(tb, {parent: null})
-      tbv.render()
-
-      expect(hover.visible).to.be.true
-      expect(tbv.tool_button_views[0].class_list.has(tb_css.hidden)).to.be.false
-    })
-
-    it("should show inspect tools if toggleable is not set", async () => {
-      const hover = new HoverTool()
-      const tb = new Toolbar({tools: [hover]})
-      const tbv = await build_view(tb, {parent: null})
-      tbv.render()
-
-      expect(hover.visible).to.be.true
-      expect(tbv.tool_button_views[0].class_list.has(tb_css.hidden)).to.be.false
-    })
-  })
-
   describe("visible attribute of tools in toolbar", () => {
 
     it("should have correct visibility status of tools", () => {

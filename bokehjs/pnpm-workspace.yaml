@@ -2,7 +2,6 @@ packages:
   - "make"
   - "src/compiler"
   - "src/lib"
-  - "src/server"
   - "test"
 onlyBuiltDependencies:
   - esbuild

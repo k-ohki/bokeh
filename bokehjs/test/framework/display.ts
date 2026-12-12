@@ -12,7 +12,6 @@ import type {Size} from "@bokehjs/core/layout"
 import {Row, Column, GridBox} from "@bokehjs/models/layouts"
 import {Toolbar} from "@bokehjs/models/tools/toolbar"
 import {GridPlot} from "@bokehjs/models/plots"
-import {Button, Div} from "@bokehjs/models/widgets"
 
 import {current_test, container} from "./framework"
 
@@ -162,12 +161,6 @@ function _infer_layoutdom_viewport(obj: LayoutDOM): Size {
           height = 0
           break
       }
-    } else if (obj instanceof Button) {
-      width = 300
-      height = 50
-    } else if (obj instanceof Div) {
-      width = 300
-      height = 100
     } else {
       width = obj.width ?? Infinity
       height = obj.height ?? Infinity

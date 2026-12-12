@@ -1,10 +1,5 @@
 @import "./_mixins.less";
 
-.tool-icon(@icon, @file) {
-  @path: "../../../docs/bokeh/source/_images/icons";
-  background-image: var(@icon, data-uri("@{path}/@{file}.png"));
-}
-
 .bk-tool-icon-copy {
   .tool-icon-mask(var(--bokeh-icon-copy));
 }

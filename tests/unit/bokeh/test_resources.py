@@ -101,16 +101,16 @@ class TestSRIHashes:
 class TestResources:
     def test_basic(self) -> None:
         r = resources.Resources()
-        assert r.mode == "cdn"
+        assert r.mode == "inline"
 
     def test_clone(self) -> None:
-        r = resources.Resources(mode="server-dev")
-        assert r.mode == "server"
+        r = resources.Resources(mode="absolute-dev")
+        assert r.mode == "absolute"
         assert r.dev is True
-        assert r.components == ["bokeh", "bokeh-gl", "bokeh-widgets", "bokeh-tables", "bokeh-mathjax"]
+        assert r.components == ["bokeh", "bokeh-gl", "bokeh-mathjax"]
 
         c = r.clone(components=["bokeh", "bokeh-gl"])
-        assert c.mode == "server"
+        assert c.mode == "absolute"
         assert c.dev is True
         assert c.components == ["bokeh", "bokeh-gl"]
 
@@ -121,11 +121,11 @@ class TestResources:
         r1 = resources.Resources(mode="inline")
         assert str(r1) == "Resources(mode='inline')"
 
-        r2 = resources.Resources(mode="server-dev")
-        assert str(r2) == "Resources(mode='server', dev=True)"
+        r2 = resources.Resources(mode="absolute-dev")
+        assert str(r2) == "Resources(mode='absolute', dev=True)"
 
-        r3 = resources.Resources(mode="server-dev", components=["bokeh", "bokeh-gl"])
-        assert str(r3) == "Resources(mode='server', dev=True, components=['bokeh', 'bokeh-gl'])"
+        r3 = resources.Resources(mode="absolute-dev", components=["bokeh", "bokeh-gl"])
+        assert str(r3) == "Resources(mode='absolute', dev=True, components=['bokeh', 'bokeh-gl'])"
 
     def test_build(self) -> None:
         r0 = resources.Resources(mode="cdn")
@@ -171,7 +171,7 @@ class TestResources:
         assert r.mode == "inline"
         assert r.dev is False
 
-        assert len(r.js_raw) == 6
+        assert len(r.js_raw) == 4
         assert r.js_raw[-1] == DEFAULT_LOG_JS_RAW
         assert len(r.css_raw) == 0
         assert r.messages == []
@@ -209,82 +209,6 @@ class TestResources:
                 type="warn",
             ),
         ]
-
-    def test_server_default(self) -> None:
-        r = resources.Resources(mode="server")
-        assert r.mode == "server"
-        assert r.dev is False
-
-        assert r.js_raw == [DEFAULT_LOG_JS_RAW]
-        assert r.css_raw == []
-        assert r.messages == []
-
-        assert r.js_files == [
-            "http://localhost:5006/static/js/bokeh.min.js",
-            "http://localhost:5006/static/js/bokeh-gl.min.js",
-            "http://localhost:5006/static/js/bokeh-widgets.min.js",
-            "http://localhost:5006/static/js/bokeh-tables.min.js",
-            "http://localhost:5006/static/js/bokeh-mathjax.min.js",
-        ]
-
-    def test_server_root_url(self) -> None:
-        r = resources.Resources(mode="server", root_url="http://foo/")
-
-        assert r.js_raw == [DEFAULT_LOG_JS_RAW]
-        assert r.css_raw == []
-        assert r.messages == []
-
-        assert r.js_files == [
-            "http://foo/static/js/bokeh.min.js",
-            "http://foo/static/js/bokeh-gl.min.js",
-            "http://foo/static/js/bokeh-widgets.min.js",
-            "http://foo/static/js/bokeh-tables.min.js",
-            "http://foo/static/js/bokeh-mathjax.min.js",
-        ]
-
-    def test_server_root_url_empty(self) -> None:
-        r = resources.Resources(mode="server", root_url="")
-
-        assert r.js_raw == [DEFAULT_LOG_JS_RAW]
-        assert r.css_raw == []
-        assert r.messages == []
-
-        assert r.js_files == [
-            "static/js/bokeh.min.js",
-            "static/js/bokeh-gl.min.js",
-            "static/js/bokeh-widgets.min.js",
-            "static/js/bokeh-tables.min.js",
-            "static/js/bokeh-mathjax.min.js",
-        ]
-
-    def test_server_with_versioner(self) -> None:
-        def versioner(path: str) -> str:
-            return path + "?v=VERSIONED"
-
-        r = resources.Resources(mode="server", root_url="http://foo/", path_versioner=versioner)
-
-        assert r.js_files == [
-            "http://foo/static/js/bokeh.min.js?v=VERSIONED",
-            "http://foo/static/js/bokeh-gl.min.js?v=VERSIONED",
-            "http://foo/static/js/bokeh-widgets.min.js?v=VERSIONED",
-            "http://foo/static/js/bokeh-tables.min.js?v=VERSIONED",
-            "http://foo/static/js/bokeh-mathjax.min.js?v=VERSIONED",
-        ]
-
-    def test_server_dev(self) -> None:
-        r = resources.Resources(mode="server-dev")
-        assert r.mode == "server"
-        assert r.dev is True
-
-        assert len(r.js_raw) == 2
-        assert r.css_raw == []
-        assert r.messages == []
-
-        r = resources.Resources(mode="server-dev", root_url="http://foo/")
-
-        assert r.js_raw == [DEFAULT_LOG_JS_RAW, "Bokeh.settings.dev = true"]
-        assert r.css_raw == []
-        assert r.messages == []
 
     @pytest.mark.skipif(sys.platform == "win32", reason="tests/package on different drives")
     def test_relative(self) -> None:
@@ -328,17 +252,13 @@ class TestResources:
         with pytest.raises(ValueError):
             resources.Resources("foo")
 
-        for mode in ("inline", "cdn", "server", "server-dev", "absolute", "absolute-dev"):
+        for mode in ("inline", "cdn", "absolute", "absolute-dev"):
             with pytest.raises(ValueError):
                 resources.Resources(mode, root_dir="foo")
 
-        for mode in ("inline", "server", "server-dev", "relative", "relative-dev", "absolute", "absolute-dev"):
+        for mode in ("inline", "relative", "relative-dev", "absolute", "absolute-dev"):
             with pytest.raises(ValueError):
                 resources.Resources(mode, version="foo")
-
-        for mode in ("inline", "cdn", "relative", "relative-dev", "absolute", "absolute-dev"):
-            with pytest.raises(ValueError):
-                resources.Resources(mode, root_url="foo")
 
     @pytest.mark.parametrize('env', ["BOKEH_CDN_VERSION", "BOKEH_ROOTDIR"])
     def test_builtin_importable_with_env(self, monkeypatch: pytest.MonkeyPatch, env) -> None:

@@ -187,11 +187,8 @@ def OutputDocumentFor(objs: Sequence[Model], apply_theme: ThemeSource = None,
 
 
 class RenderItem:
-    def __init__(self, docid: ID | None = None, token: str | None = None, elementid: ID | None = None,
+    def __init__(self, docid: ID, elementid: ID | None = None,
             roots: list[Model] | dict[Model, ID] | None = None, use_for_title: bool | None = None):
-
-        if (docid is None and token is None) or (docid is not None and token is not None):
-            raise ValueError("either docid or sessionid must be provided")
 
         if roots is None:
             roots = dict()
@@ -199,7 +196,6 @@ class RenderItem:
             roots = {root: make_globally_unique_id() for root in roots}
 
         self.docid = docid
-        self.token = token
         self.elementid = elementid
         self.roots = RenderRoots(roots)
         self.use_for_title = use_for_title
@@ -207,10 +203,7 @@ class RenderItem:
     def to_json(self) -> dict[str, Any]:
         json: dict[str, Any] = {}
 
-        if self.docid is not None:
-            json["docid"] = self.docid
-        else:
-            json["token"] = self.token
+        json["docid"] = self.docid
 
         if self.elementid is not None:
             json["elementid"] = self.elementid

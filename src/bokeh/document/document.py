@@ -34,13 +34,10 @@ log = logging.getLogger(__name__)
 #-----------------------------------------------------------------------------
 
 # Standard library imports
-import gc
-import weakref
 from json import loads
 from typing import (
     TYPE_CHECKING,
     Any,
-    Callable,
     Iterable,
     Literal,
     overload,
@@ -67,10 +64,8 @@ from ..themes import (
     built_in_themes,
     default as default_theme,
 )
-from ..util.serialization import make_id
 from ..util.version import __version__
 from .callbacks import (
-    Callback,
     DocumentCallbackManager,
     EventCallback,
     JSEventCallback,
@@ -87,21 +82,13 @@ from .models import DocumentModelManager
 from .modules import DocumentModuleManager
 
 if TYPE_CHECKING:
-    from ..application.application import SessionContext, SessionDestroyedCallback
     from ..core.has_props import Setter
     from ..core.query import SelectorType
     from ..core.types import ID
     from ..events import Event
     from ..model import Model
-    from ..server.callbacks import (
-        NextTickCallback,
-        PeriodicCallback,
-        SessionCallback,
-        TimeoutCallback,
-    )
     from .events import DocumentChangeCallback
     from .json import DocJson, PatchJson
-    from .locking import LockedCallback, LockedCallbackPolicy
 
 #-----------------------------------------------------------------------------
 # Globals and constants
@@ -145,7 +132,6 @@ class Document:
     _theme: Theme
     _title: str
     _template: Template
-    _session_context: weakref.ReferenceType[SessionContext] | None
     _template_variables: dict[str, Any]
 
     def __init__(self, *, theme: Theme = default_theme, title: str = DEFAULT_TITLE) -> None:
@@ -159,8 +145,6 @@ class Document:
         self._template_variables = {}
         self._theme = theme
         self._title = title # avoid triggering title event
-
-        self._session_context = None
 
     # Properties --------------------------------------------------------------
 
@@ -177,31 +161,6 @@ class Document:
 
         '''
         return list(self._roots)
-
-    @property
-    def session_callbacks(self) -> list[SessionCallback]:
-        ''' A list of all the session callbacks for this document.
-
-        '''
-        return self.callbacks.session_callbacks
-
-    @property
-    def session_destroyed_callbacks(self) -> set[SessionDestroyedCallback]:
-        ''' A list of all the on_session_destroyed callbacks for this document.
-
-        '''
-        return self.callbacks.session_destroyed_callbacks
-
-    @session_destroyed_callbacks.setter
-    def session_destroyed_callbacks(self, callbacks: set[SessionDestroyedCallback]) -> None:
-        self.callbacks.session_destroyed_callbacks = callbacks
-
-    @property
-    def session_context(self) -> SessionContext | None:
-        ''' The ``SessionContext`` for this document.
-
-        '''
-        return self._session_context() if self._session_context is not None else None
 
     @property
     def template(self) -> Template:
@@ -276,111 +235,6 @@ class Document:
 
     # Public methods ----------------------------------------------------------
 
-    def add_next_tick_callback(self, callback: Callback) -> NextTickCallback:
-        ''' Add callback to be invoked once on the next tick of the event loop.
-
-        Args:
-            callback (callable) :
-                A callback function to execute on the next tick.
-
-        Returns:
-            NextTickCallback : can be used with ``remove_next_tick_callback``
-
-        .. note::
-            Next tick callbacks only work within the context of a Bokeh server
-            session. This function will no effect when Bokeh outputs to
-            standalone HTML or Jupyter notebook cells.
-
-        '''
-        from ..server.callbacks import NextTickCallback
-        cb = NextTickCallback(callback=_no_op_callback, callback_id=make_id())
-        return self.callbacks.add_session_callback(cb, callback, one_shot=True)
-
-    @overload
-    def locked_callback[**P](self, callback: Callable[P, Any], *, policy: LockedCallbackPolicy = "every") -> LockedCallback[P]: ...
-
-    @overload
-    def locked_callback[**P](self, callback: None = None, *, policy: LockedCallbackPolicy = "every") -> Callable[[Callable[P, Any]], LockedCallback[P]]: ...
-
-    def locked_callback[**P](
-        self, callback: Callable[P, Any] | None = None, *, policy: LockedCallbackPolicy = "every",
-    ) -> LockedCallback[P] | Callable[[Callable[P, Any]], LockedCallback[P]]:
-        ''' Decorate a callback to safely update this document from any thread.
-
-        The decorated function schedules its work on this document's server
-        session and executes with the document lock held. Calls return
-        immediately instead of returning the wrapped function's result.
-
-        Parentheses are optional when using the default policy. That is,
-        ``@doc.locked_callback`` and ``@doc.locked_callback()`` are equivalent.
-
-        Args:
-            callback (callable, optional):
-                The function to decorate when this method is used without
-                parentheses.
-
-            policy (``"every"`` or ``"latest"``, optional):
-                With ``"every"``, invoke the callback once for every call, in
-                order. With ``"latest"``, keep at most one waiting invocation,
-                replacing its arguments with those from the most recent call.
-
-        Returns:
-            A decorator that produces a
-            :class:`~bokeh.document.locking.LockedCallback`.
-
-        Example:
-
-            .. code-block:: python
-
-                @curdoc().locked_callback(policy="latest")
-                def update(value):
-                    source.data = value
-
-                @curdoc().locked_callback
-                def notify(value):
-                    status.text = value
-
-                # Safe to call from another thread:
-                update(new_data)
-
-        .. note::
-            Locked callbacks require a Bokeh server session and are closed
-            automatically when that session is destroyed.
-
-        '''
-        from .locking import LockedCallback
-
-        if callback is not None:
-            return LockedCallback(self, callback, policy=policy)
-
-        def decorator(callback: Callable[P, Any]) -> LockedCallback[P]:
-            return LockedCallback(self, callback, policy=policy)
-
-        return decorator
-
-    def add_periodic_callback(self, callback: Callback, period_milliseconds: int) -> PeriodicCallback:
-        ''' Add a callback to be invoked on a session periodically.
-
-        Args:
-            callback (callable) :
-                A callback function to execute periodically
-
-            period_milliseconds (int) :
-                Number of milliseconds between each callback execution.
-
-        Returns:
-            PeriodicCallback : can be used with ``remove_periodic_callback``
-
-        .. note::
-            Periodic callbacks only work within the context of a Bokeh server
-            session. This function will no effect when Bokeh outputs to
-            standalone HTML or Jupyter notebook cells.
-
-        '''
-        from ..server.callbacks import PeriodicCallback
-        cb = PeriodicCallback(callback=_no_op_callback, period=period_milliseconds, callback_id=make_id())
-        return self.callbacks.add_session_callback(cb, callback, one_shot=False)
-
     def add_root(self, model: Model, setter: Setter | None = None) -> None:
         ''' Add a model as a root of this Document.
 
@@ -411,29 +265,6 @@ class Document:
             self._roots.append(model)
 
         self.callbacks.trigger_on_change(RootAddedEvent(self, model, setter))
-
-    def add_timeout_callback(self, callback: Callback, timeout_milliseconds: int) -> TimeoutCallback:
-        ''' Add callback to be invoked once, after a specified timeout passes.
-
-        Args:
-            callback (callable) :
-                A callback function to execute after timeout
-
-            timeout_milliseconds (int) :
-                Number of milliseconds before callback execution.
-
-        Returns:
-            TimeoutCallback : can be used with ``remove_timeout_callback``
-
-        .. note::
-            Timeout callbacks only work within the context of a Bokeh server
-            session. This function will no effect when Bokeh outputs to
-            standalone HTML or Jupyter notebook cells.
-
-        '''
-        from ..server.callbacks import TimeoutCallback
-        cb = TimeoutCallback(callback=_no_op_callback, timeout=timeout_milliseconds, callback_id=make_id())
-        return self.callbacks.add_session_callback(cb, callback, one_shot=True)
 
     def apply_json_patch(self, patch_json: PatchJson | Serialized[PatchJson], *, setter: Setter | None = None) -> None:
         ''' Apply a JSON patch object and process any resulting events.
@@ -492,21 +323,6 @@ side of a communications channel while it was being removed on the other end.\
             while len(self._roots) > 0:
                 r = next(iter(self._roots))
                 self.remove_root(r)
-
-    def destroy(self, session: Any) -> None:
-        self.remove_on_change(session)
-        del self._roots
-        del self._theme
-        del self._template
-        self._session_context = None
-
-        self.callbacks.destroy()
-        self.models.destroy()
-        self.modules.destroy()
-
-        # TODO (bev) ideally this should not be needed, but removing it will probably
-        # require converting all Model back-references to Document to be weakrefs
-        gc.collect()
 
     @classmethod
     def from_json(cls, doc_json: DocJson | Serialized[DocJson]) -> Document:
@@ -654,28 +470,6 @@ side of a communications channel while it was being removed on the other end.\
         '''
         self.callbacks.on_message(msg_type, *callbacks)
 
-    def on_session_destroyed(self, *callbacks: SessionDestroyedCallback) -> None:
-        ''' Provide callbacks to invoke when the session serving the Document
-        is destroyed
-
-        '''
-        self.callbacks.on_session_destroyed(*callbacks)
-
-    def remove_next_tick_callback(self, callback_obj: NextTickCallback) -> None:
-        ''' Remove a callback added earlier with ``add_next_tick_callback``.
-
-        Args:
-            callback_obj : a value returned from ``add_next_tick_callback``
-
-        Returns:
-            None
-
-        Raises:
-            ValueError, if the callback was never added or has already been run or removed
-
-        '''
-        self.callbacks.remove_session_callback(callback_obj)
-
     def remove_on_change(self, *callbacks: Any) -> None:
         ''' Remove a callback added earlier with ``on_change``.
 
@@ -690,21 +484,6 @@ side of a communications channel while it was being removed on the other end.\
 
         '''
         self.callbacks.remove_on_message(msg_type, callback)
-
-    def remove_periodic_callback(self, callback_obj: PeriodicCallback) -> None:
-        ''' Remove a callback added earlier with ``add_periodic_callback``
-
-        Args:
-            callback_obj : a value returned from ``add_periodic_callback``
-
-        Returns:
-            None
-
-        Raises:
-            ValueError, if the callback was never added or has already been removed
-
-        '''
-        self.callbacks.remove_session_callback(callback_obj)
 
     def remove_root(self, model: Model, setter: Setter | None = None) -> None:
         ''' Remove a model as root model from this Document.
@@ -736,21 +515,6 @@ side of a communications channel while it was being removed on the other end.\
             self._roots.remove(model)
 
         self.callbacks.trigger_on_change(RootRemovedEvent(self, model, setter))
-
-    def remove_timeout_callback(self, callback_obj: TimeoutCallback) -> None:
-        ''' Remove a callback added earlier with ``add_timeout_callback``.
-
-        Args:
-            callback_obj : a value returned from ``add_timeout_callback``
-
-        Returns:
-            None
-
-        Raises:
-            ValueError, if the callback was never added or has already been run or removed
-
-        '''
-        self.callbacks.remove_session_callback(callback_obj)
 
     def replace_with_json(self, json: DocJson | Serialized[DocJson]) -> None:
         ''' Overwrite everything in this document with the JSON-encoded

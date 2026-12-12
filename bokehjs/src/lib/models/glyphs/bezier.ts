@@ -14,11 +14,6 @@ export class BezierView extends GlyphView {
   declare model: Bezier
   declare visuals: Bezier.Visuals
 
-  protected override _project_data(): void {
-    this._project_xy<Bezier.Data>("x0", this.x0, "y0", this.y0)
-    this._project_xy<Bezier.Data>("x1", this.x1, "y1", this.y1)
-  }
-
   protected _index_data(index: SpatialIndex): void {
     const {data_size, x0, y0, x1, y1, cx0, cy0, cx1, cy1} = this
 

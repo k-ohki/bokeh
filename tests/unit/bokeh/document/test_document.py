@@ -18,8 +18,6 @@ import pytest ; pytest
 
 # Standard library imports
 import logging
-import weakref
-from typing import Any
 from unittest.mock import patch
 
 # Bokeh imports
@@ -32,7 +30,6 @@ from bokeh.core.properties import (
     Nullable,
     Override,
 )
-from bokeh.core.property.vectorization import Field, Value
 from bokeh.core.serialization import (
     Deserializer,
     MapRep,
@@ -48,22 +45,17 @@ from bokeh.document.events import (
     ModelChangedEvent,
     RootAddedEvent,
     RootRemovedEvent,
-    SessionCallbackAdded,
-    SessionCallbackRemoved,
     TitleChangedEvent,
 )
 from bokeh.document.json import ModelChanged, PatchJson
 from bokeh.io.doc import curdoc
 from bokeh.model import DataModel
 from bokeh.models import ColumnDataSource
-from bokeh.protocol.messages.patch_doc import patch_doc
-from bokeh.server.contexts import BokehSessionContext
 from bokeh.util.logconfig import basicConfig
 
 from _util_document import (
     AnotherModelInTestDocument,
     ModelThatOverridesName,
-    ModelWithSpecInTestDocument,
     SomeModelInTestDocument,
 )
 
@@ -127,110 +119,6 @@ class TestDocument:
         d = document.Document()
         assert not d.roots
         assert d.template_variables == {}
-        assert d.session_context is None
-
-    def test_session_context(self) -> None:
-        d = document.Document()
-        assert d.session_context is None
-
-        sc = BokehSessionContext(None, None, d)
-        d._session_context = weakref.ref(sc)
-        assert d.session_context is sc
-
-    def test_locked_callback_requires_server_session(self) -> None:
-        d = document.Document()
-
-        with pytest.raises(RuntimeError, match="require a Bokeh server session"):
-            @d.locked_callback
-            def update() -> None:
-                pass
-
-    def test_locked_callback_rejects_unknown_policy(self) -> None:
-        d = document.Document()
-
-        with pytest.raises(ValueError, match="unknown locked callback policy"):
-            @d.locked_callback(policy="unknown") # type: ignore[arg-type]
-            def update() -> None:
-                pass
-
-    def test_locked_callback_latest_coalesces_and_preserves_metadata(self) -> None:
-        d = document.Document()
-        sc = BokehSessionContext(None, None, d)
-        d._session_context = weakref.ref(sc)
-        scheduled: list[Any] = []
-        calls: list[int] = []
-
-        with patch.object(d, "add_next_tick_callback", side_effect=lambda callback: scheduled.append(callback)):
-            @d.locked_callback(policy="latest")
-            def update(value: int) -> None:
-                ''' Update the value. '''
-                calls.append(value)
-
-            assert update.__name__ == "update"
-            assert update.__doc__ == update.__wrapped__.__doc__
-            assert update.policy == "latest"
-            assert not update.pending
-            assert not update.closed
-
-            update(1)
-            update(2)
-            update(3)
-
-            assert update.pending
-            assert len(scheduled) == 1
-            scheduled.pop(0)()
-
-            assert calls == [3]
-            assert not update.pending
-
-    def test_locked_callback_every_continues_after_exception(self) -> None:
-        d = document.Document()
-        sc = BokehSessionContext(None, None, d)
-        d._session_context = weakref.ref(sc)
-        scheduled: list[Any] = []
-        calls: list[int] = []
-
-        with patch.object(d, "add_next_tick_callback", side_effect=lambda callback: scheduled.append(callback)):
-            @d.locked_callback
-            def update(value: int) -> None:
-                calls.append(value)
-                if value == 1:
-                    raise RuntimeError("transient failure")
-
-            update(1)
-            update(2)
-
-            assert len(scheduled) == 1
-            with pytest.raises(RuntimeError, match="transient failure"):
-                scheduled.pop(0)()
-
-            assert len(scheduled) == 1
-            scheduled.pop(0)()
-            assert calls == [1, 2]
-            assert not update.pending
-
-    def test_locked_callback_closes_on_session_destroyed(self) -> None:
-        d = document.Document()
-        sc = BokehSessionContext(None, None, d)
-        d._session_context = weakref.ref(sc)
-        scheduled: list[Any] = []
-        calls: list[int] = []
-
-        with patch.object(d, "add_next_tick_callback", side_effect=lambda callback: scheduled.append(callback)):
-            @d.locked_callback()
-            def update(value: int) -> None:
-                calls.append(value)
-
-            update(1)
-            for callback in d.session_destroyed_callbacks:
-                callback(sc)
-
-            assert update.closed
-            assert not update.pending
-
-            update(2)
-            scheduled.pop(0)()
-            assert calls == []
 
     def test_add_roots(self) -> None:
         d = document.Document()
@@ -620,134 +508,6 @@ class TestDocument:
         assert events[0].document is d
         assert events[0].title == "Foo"
 
-    def test_add_remove_periodic_callback(self) -> None:
-        d = document.Document()
-
-        events = []
-        def listener(event):
-            events.append(event)
-        d.on_change(listener)
-
-        assert len(d.session_callbacks) == 0
-        assert not events
-
-        def cb(): pass
-
-        callback_obj = d.add_periodic_callback(cb, 1)
-        assert len(d.session_callbacks) == len(events) == 1
-        assert isinstance(events[0], SessionCallbackAdded)
-        assert callback_obj == d.session_callbacks[0] == events[0].callback
-        assert callback_obj.period == 1
-
-        d.remove_periodic_callback(callback_obj)
-        assert len(d.session_callbacks) == 0
-        assert len(events) == 2
-        assert isinstance(events[0], SessionCallbackAdded)
-        assert isinstance(events[1], SessionCallbackRemoved)
-
-    def test_add_remove_timeout_callback(self) -> None:
-        d = document.Document()
-
-        events = []
-        def listener(event):
-            events.append(event)
-        d.on_change(listener)
-
-        assert len(d.session_callbacks) == 0
-        assert not events
-
-        def cb(): pass
-
-        callback_obj = d.add_timeout_callback(cb, 1)
-        assert len(d.session_callbacks) == len(events) == 1
-        assert isinstance(events[0], SessionCallbackAdded)
-        assert callback_obj == d.session_callbacks[0] == events[0].callback
-        assert callback_obj.timeout == 1
-
-        d.remove_timeout_callback(callback_obj)
-        assert len(d.session_callbacks) == 0
-        assert len(events) == 2
-        assert isinstance(events[0], SessionCallbackAdded)
-        assert isinstance(events[1], SessionCallbackRemoved)
-
-    def test_add_partial_callback(self) -> None:
-        from functools import partial
-        d = document.Document()
-
-        events = []
-        def listener(event):
-            events.append(event)
-        d.on_change(listener)
-
-        assert len(d.session_callbacks) == 0
-        assert not events
-
-        def _cb(): pass
-        cb = partial(_cb)
-
-        callback_obj = d.add_timeout_callback(cb, 1)
-        assert len(d.session_callbacks) == len(events) == 1
-        assert isinstance(events[0], SessionCallbackAdded)
-        assert callback_obj == d.session_callbacks[0] == events[0].callback
-        assert callback_obj.timeout == 1
-
-    def test_add_remove_next_tick_callback(self) -> None:
-        d = document.Document()
-
-        events = []
-        def listener(event):
-            events.append(event)
-        d.on_change(listener)
-
-        assert len(d.session_callbacks) == 0
-        assert not events
-
-        def cb(): pass
-
-        callback_obj = d.add_next_tick_callback(cb)
-        assert len(d.session_callbacks) == len(events) == 1
-        assert isinstance(events[0], SessionCallbackAdded)
-        assert callback_obj == d.session_callbacks[0] == events[0].callback
-
-        d.remove_next_tick_callback(callback_obj)
-        assert len(d.session_callbacks) == 0
-        assert len(events) == 2
-        assert isinstance(events[0], SessionCallbackAdded)
-        assert isinstance(events[1], SessionCallbackRemoved)
-
-    def test_periodic_callback_gets_curdoc(self) -> None:
-        d = document.Document()
-        assert curdoc() is not d
-        curdoc_from_cb = []
-        def cb():
-            curdoc_from_cb.append(curdoc())
-        callback_obj = d.add_periodic_callback(cb, 1)
-        callback_obj.callback()
-        assert len(curdoc_from_cb) == 1
-        assert curdoc_from_cb[0] is d
-
-    def test_timeout_callback_gets_curdoc(self) -> None:
-        d = document.Document()
-        assert curdoc() is not d
-        curdoc_from_cb = []
-        def cb():
-            curdoc_from_cb.append(curdoc())
-        callback_obj = d.add_timeout_callback(cb, 1)
-        callback_obj.callback()
-        assert len(curdoc_from_cb) == 1
-        assert curdoc_from_cb[0] is d
-
-    def test_next_tick_callback_gets_curdoc(self) -> None:
-        d = document.Document()
-        assert curdoc() is not d
-        curdoc_from_cb = []
-        def cb():
-            curdoc_from_cb.append(curdoc())
-        callback_obj = d.add_next_tick_callback(cb)
-        callback_obj.callback()
-        assert len(curdoc_from_cb) == 1
-        assert curdoc_from_cb[0] is d
-
     def test_model_callback_gets_curdoc(self) -> None:
         d = document.Document()
         m = AnotherModelInTestDocument(bar=42)
@@ -910,151 +670,6 @@ class TestDocument:
         json = d.to_json().content
         assert json["version"] == __version__
 
-    def test_patch_integer_property(self) -> None:
-        d = document.Document()
-        assert not d.roots
-        assert len(d.models) == 0
-        root1 = SomeModelInTestDocument(foo=42)
-        root2 = SomeModelInTestDocument(foo=43)
-        child1 = SomeModelInTestDocument(foo=44)
-        root1.child = child1
-        root2.child = child1
-        d.add_root(root1)
-        d.add_root(root2)
-        assert len(d.roots) == 2
-
-        event1 = ModelChangedEvent(d, root1, 'foo', 57)
-        patch1 = patch_doc.create([event1]).content
-        d.apply_json_patch(patch1)
-
-        assert root1.foo == 57
-
-        event2 = ModelChangedEvent(d, child1, 'foo', 67)
-        patch2 = patch_doc.create([event2]).content
-        d.apply_json_patch(patch2)
-
-        assert child1.foo == 67
-
-    def test_patch_spec_property(self) -> None:
-        d = document.Document()
-        assert not d.roots
-        assert len(d.models) == 0
-        root1 = ModelWithSpecInTestDocument(foo=42)
-        d.add_root(root1)
-        assert len(d.roots) == 1
-
-        def patch_test(new_value: Any):
-            event1 = ModelChangedEvent(d, root1, 'foo', new_value)
-            patch1 = patch_doc.create([event1]).content
-            d.apply_json_patch(patch1)
-            if isinstance(new_value, dict):
-                return root1.lookup('foo').get_value(root1)
-            else:
-                return root1.foo
-        assert patch_test(57) == 57
-        assert 'data' == root1.foo_units
-        assert patch_test(dict(value=58)) == Value(58)
-        assert 'data' == root1.foo_units
-
-        assert patch_test(dict(value=58, units='screen')) == Value(58, units='screen')
-        assert 'screen' == root1.foo_units
-        assert patch_test(dict(value=59, units='screen')) == Value(59, units='screen')
-        assert 'screen' == root1.foo_units
-
-        assert patch_test(dict(value=59, units='data')) == Value(59)
-        assert 'data' == root1.foo_units
-        assert patch_test(dict(value=60, units='data')) == Value(60)
-        assert 'data' == root1.foo_units
-        assert patch_test(dict(value=60, units='data')) == Value(60)
-        assert 'data' == root1.foo_units
-
-        assert patch_test(61) == 61
-        assert 'data' == root1.foo_units
-        root1.foo = "a_string" # so "woot" gets set as a string
-        assert patch_test("woot") == "woot"
-        assert 'data' == root1.foo_units
-        assert patch_test(dict(field="woot2")) == Field("woot2")
-        assert 'data' == root1.foo_units
-        assert patch_test(dict(field="woot2", units='screen')) == Field("woot2", units='screen')
-        assert 'screen' == root1.foo_units
-        assert patch_test(dict(field="woot3")) == Field("woot3", units="screen")
-        assert 'screen' == root1.foo_units
-        assert patch_test(dict(value=70)) == Value(70, units="screen")
-        assert 'screen' == root1.foo_units
-        root1.foo = 123 # so 71 gets set as a number
-        assert patch_test(71) == 71
-        assert 'screen' == root1.foo_units
-
-    def test_patch_reference_property(self) -> None:
-        d = document.Document()
-        assert not d.roots
-        assert len(d.models) == 0
-        root1 = SomeModelInTestDocument(foo=42)
-        root2 = SomeModelInTestDocument(foo=43)
-        child1 = SomeModelInTestDocument(foo=44)
-        child2 = SomeModelInTestDocument(foo=45)
-        child3 = SomeModelInTestDocument(foo=46, child=child2)
-        root1.child = child1
-        root2.child = child1
-        d.add_root(root1)
-        d.add_root(root2)
-        assert len(d.roots) == 2
-
-        assert child1.id in d.models
-        assert child2.id not in d.models
-        assert child3.id not in d.models
-
-        assert d.models._new_models == {root1, root2, child1}
-        d.to_json() # clear new model queue
-        assert d.models._new_models == set()
-
-        event1 = ModelChangedEvent(d, root1, 'child', child3)
-        patch1 = patch_doc.create([event1]).content
-        d.apply_json_patch(patch1)
-        assert d.models._new_models == set()
-
-        assert root1.child.id == child3.id
-        assert root1.child.child.id == child2.id
-        assert child1.id in d.models
-        assert child2.id in d.models
-        assert child3.id in d.models
-
-        # put it back how it was before
-        event2 = ModelChangedEvent(d, root1, 'child', child1)
-        patch2 = patch_doc.create([event2]).content
-        d.apply_json_patch(patch2)
-        assert d.models._new_models == set()
-
-        assert root1.child.id == child1.id
-        assert root1.child.child is None
-
-        assert child1.id in d.models
-        assert child2.id not in d.models
-        assert child3.id not in d.models
-
-    def test_patch_two_properties_at_once(self) -> None:
-        d = document.Document()
-        assert not d.roots
-        assert len(d.models) == 0
-        root1 = SomeModelInTestDocument(foo=42)
-        child1 = SomeModelInTestDocument(foo=43)
-        root1.child = child1
-        d.add_root(root1)
-        assert len(d.roots) == 1
-        assert root1.child == child1
-        assert root1.foo == 42
-        assert root1.child.foo == 43
-
-        child2 = SomeModelInTestDocument(foo=44)
-
-        event1 = ModelChangedEvent(d, root1, 'foo', 57)
-        event2 = ModelChangedEvent(d, root1, 'child', child2)
-        patch1 = patch_doc.create([event1, event2]).content
-        d.apply_json_patch(patch1)
-
-        assert root1.foo == 57
-        assert root1.child.foo == 44
-
     def test_patch_a_reference_with_implicit_reference_set(self) -> None:
         m0 = SomeModelInTestDocument(foo=0, child=None)
         m1 = SomeModelInTestDocument(foo=1, child=m0)
@@ -1156,23 +771,23 @@ class TestDocument:
         assert len(d.roots) == 1
 
     def test_event_handles_new_callbacks_in_event_callback(self) -> None:
-        from bokeh.models import Button
+        from bokeh.models import Plot
         d = document.Document()
-        button1 = Button(label="1")
-        button2 = Button(label="2")
+        button1 = Plot()
+        button2 = Plot()
         def clicked_1():
-            button2.on_event('button_click', clicked_2)
+            button2.on_event('reset', clicked_2)
             d.add_root(button2)
         def clicked_2():
             pass
 
-        button1.on_event('button_click', clicked_1)
+        button1.on_event('reset', clicked_1)
         d.add_root(button1)
 
         decoder = Deserializer(references=[button1])
         event = decoder.decode(dict(
             type="event",
-            name="button_click",
+            name="reset",
             values=dict(model=dict(id=button1.id)),
         ))
         try:
