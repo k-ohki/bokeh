@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import os
 import runpy
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 example, out_dir, stem, static_dir, manifest = sys.argv[1:]
@@ -56,14 +58,19 @@ for mod in (bokeh.io, bokeh.io.saving, bokeh.io.showing, bokeh.plotting):
 for mod in (bokeh.embed, bokeh.embed.standalone):
     mod.file_html = file_html
 
-# examples that write HTML themselves (e.g. via file_html) do so into cwd
-os.chdir(example_path.parent)
-before = {p: p.stat().st_mtime for p in example_path.parent.glob("*.html")}
-sys.argv = [str(example_path)]
-runpy.run_path(str(example_path), run_name="__main__")
+# Run a private copy of the example's directory: examples may read data files
+# next to them, and some write HTML themselves (e.g. via file_html) into cwd.
+# A private copy keeps parallel runs from picking up each other's files.
+with tempfile.TemporaryDirectory() as tmp:
+    work = Path(tmp) / "example"
+    shutil.copytree(example_path.parent, work, ignore=shutil.ignore_patterns("*.html", "__pycache__"))
+    script = work / example_path.name
+    os.chdir(work)
+    sys.argv = [str(script)]
+    runpy.run_path(str(script), run_name="__main__")
 
-for p in sorted(example_path.parent.glob("*.html")):
-    if before.get(p) != p.stat().st_mtime:
+    for p in sorted(work.glob("*.html")):
         p.replace(next_name())
+    os.chdir(out)
 
 Path(manifest).write_text("\n".join(written), encoding="utf-8")
