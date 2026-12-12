@@ -1,101 +1,40 @@
-# bokeh (k-ohki fork)
+# Bokeh — 軽量・高速版
 
-論文品質の見た目を保ったまま、大量データを高速に表示するための個人用 Bokeh フォーク。
-主に Tauri アプリから BokehJS を直接使う用途を想定している。
+Bokeh 3.10.2 を、大量データを論文品質の見た目のまま高速に描画する用途に向けて、軽量化・高速化したもの。
+対象は静的な HTML 出力と、BokehJS の直接利用（Tauri などへの組み込み）。
+以下の差分を除き、API は Bokeh 3.10 と同じ。
 
-- ベース: Bokeh 3.10.2（履歴は引き継がず、ソースのスナップショットのみ取り込み）
-- 方針: 静的な HTML / BokehJS 埋め込みでのプロットに機能を絞る。高速化はすべてオプトイン
-- 上流からの変更点: [CHANGES.md](CHANGES.md)
+## 使えるもの・使えないもの
 
-## 機能
+- 使える: `bokeh.plotting` / `bokeh.models`（グリフ、注釈、軸、ツール、レイアウト、`CustomJS`）、`save` / `show`（HTML ファイル）、`export_png` / `export_svg`、`bokeh.embed`（`components` / `file_html` / `json_item` / `autoload_static`）、BokehJS の直接利用
+- 使えない: Bokeh サーバーとそれに依存する Python コールバック、Jupyter 連携、widgets / DataTable、地図（GMap・タイル）、GraphRenderer、Ajax / ServerSent / GeoJSON データソース、`bokeh.sampledata`、非推奨 API（例: `p.x()` → `p.scatter(marker="x")`）。一覧は [CHANGES.md](CHANGES.md)
+- HTML の既定の resources は `inline`（`cdn` は上流の BokehJS を読み込むので使わない）
+- `show(obj, **kw)` の追加引数（`title`、`template` など）は `save()` に渡される
 
-### 1. Line の min-max 間引き（`decimation="minmax"`）
+## 高速化
 
-同じデバイスピクセル列に入る連続点を「最初・最後・最小・最大」の4点にまとめてから描画する。
-画面解像度では見た目が変わらず、描画コストが点数ではなくプロット幅で決まる。
+| 機能 | 使い方 | 実装 |
+|---|---|---|
+| 線の min-max 間引き | `p.line(x, y, decimation="minmax")`（既定は `"none"`） | `bokehjs/src/lib/core/util/decimation.ts`、`bokehjs/src/lib/models/glyphs/line.ts` |
+| 空間インデックスの遅延構築 | 自動（hover・選択ツールがなければ構築しない） | `bokehjs/src/lib/core/util/spatial.ts` |
 
-| 点数 | 間引き時間 | 描画点数（800px, DPR 2） |
-|---:|---:|---:|
-| 100万 | 約9 ms | 約6,100 |
-| 1,000万 | 約51 ms | 約6,200 |
+- 間引きの効果: 1,000 万点を約 50 ms で約 6,000 点に減らす（800 px、DPR 2）。見た目は画面解像度では変わらない
+- `decimation="minmax"` の線は、`output_backend="webgl"` でも Canvas / SVG で描かれる
+- 論文用に全点を描くときは `decimation="none"`。PNG の縁を画素ぴったりにするときは `Plot(hidpi=False)`
 
-- 表示範囲外の点は左右それぞれ1列にまとめるため、拡大時も軽い
-- NaN / Inf は線の切れ目として保持する
-- ヒットテストは間引き前の全データで行う
-- 選択中のサブセット描画や、点数がプロット幅に比べて少ない場合は自動で通常描画になる
-- 有効時は `output_backend="webgl"` でも Canvas/SVG で描く（CPU で間引くほうが速いため）
+大量データでの推奨:
 
-### 2. 空間インデックスの遅延構築
+- hover・選択系ツールは付けない
+- データは `Float32Array` / `Float64Array` で渡し、更新には `source.stream()` を使う
+- 系列が多いときは `multi_line` などで renderer をまとめる
 
-`SpatialIndex` のツリー（Hilbert ソート＋内部ノード）を、最初の空間クエリが来るまで作らない。
-hover や選択ツールを使わない線では構築を丸ごと省ける（1,000万点で約730 ms 削減）。
-`bbox`（オートレンジ）は従来どおり即時に得られる。
-
-## 使い方
-
-Python:
-
-```python
-from bokeh.plotting import figure
-
-p = figure(width=800, height=400, tools="pan,wheel_zoom,box_zoom,reset")  # hover なし
-p.line(x, y, decimation="minmax")
-```
-
-BokehJS（Tauri など）:
-
-```ts
-import {Line} from "@bokehjs/models/glyphs/line"
-
-const glyph = new Line({x: {field: "x"}, y: {field: "y"}, decimation: "minmax"})
-```
-
-論文用の最終出力で全点を描きたいときは `decimation="none"`（既定）に戻す。
-
-Python からの出力は `show(p)` / `save(p)`（HTML ファイル）、`export_png` / `export_svg` を使う。
-`show()` に渡した `title`・`template` などの追加引数は `save()` へ渡される。
-
-### 推奨設定（大量データ表示）
-
-- hover・選択系ツールは付けない（空間インデックスが構築されない）
-- データは `Float32Array` / `Float64Array` で渡し、更新は `source.stream()` を使う
-- 系列が多い場合は renderer をまとめる（`multi_line` など）
-
-## ビルド
-
-パッケージマネージャは pnpm を使う（`bokehjs/pnpm-workspace.yaml`、`node-linker=hoisted`）。
+## インストール
 
 ```sh
-cd bokehjs
-pnpm install --frozen-lockfile
-node make build
-```
-
-Python パッケージ（JS をビルドした後に実行。バージョンは `pyproject.toml` の固定値）:
-
-```sh
+cd bokehjs && pnpm install --frozen-lockfile && node make build && cd ..
 BOKEHJS_ACTION=install pip install -e .
 ```
 
-## テスト / CI
+BokehJS は `bokehjs/build/js/`（`bokeh.min.js`、`bokeh-gl.min.js`、`bokeh-mathjax.min.js`、`bokeh-api.min.js`）を使う。
 
-CI（`.github/workflows/ci.yml`）で、高速描画の経路と出力（HTML / PNG / SVG）に関わるテストだけを回す。
-
-| ジョブ | 内容 |
-|---|---|
-| BokehJS | build → lint → `pnpm run test:ci`（ユニットテスト＋JS/Python の既定値整合） |
-| Python | `tests/test_defaults.py` を単独で実行し、その後 `tests/unit` を実行 |
-
-ローカルで回す場合（root 実行やコンテナ内では Chrome に `--no-sandbox` が要るため `BOKEH_IN_DOCKER=1` を付ける）:
-
-```sh
-cd bokehjs
-BOKEH_IN_DOCKER=1 pnpm run test:ci
-node make lint
-cd ..
-python -m pytest tests/test_defaults.py && python -m pytest tests/unit
-```
-
-## ライセンス
-
-BSD-3-Clause。上流 Bokeh の著作権表示は [LICENSE.txt](LICENSE.txt) に保持している。
+開発・テスト・CI については [DEVELOPMENT.md](DEVELOPMENT.md) を参照。ライセンスは BSD-3-Clause（[LICENSE.txt](LICENSE.txt)）。
