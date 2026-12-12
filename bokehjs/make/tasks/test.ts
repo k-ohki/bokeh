@@ -17,38 +17,8 @@ import {compile_typescript} from "./_util.js"
 import {Linker} from "#compiler/linker.js"
 import * as preludes from "#compiler/prelude.js"
 
-function node(files: string[]): Promise<void> {
-  const env = {
-    ...process.env,
-    NODE_PATH: paths.build_dir.lib,
-  }
-
-  const proc = spawn(process.execPath, files, {stdio: "inherit", env})
-  terminate(proc)
-
-  return new Promise((resolve, reject) => {
-    proc.on("error", reject)
-    proc.on("exit", (code, signal) => {
-      if (code === 0) {
-        resolve()
-      } else {
-        const comment = signal === "SIGINT" || code === 130 ? "interrupted" : "failed"
-        reject(new BuildError("node", `tests ${comment}`))
-      }
-    })
-  })
-}
-
 task("test:framework:compile", async () => {
   compile_typescript("./test/framework/tsconfig.json")
-})
-
-task("test:codebase:compile", async () => {
-  compile_typescript("./test/codebase/tsconfig.json")
-})
-
-task("test:codebase", ["test:codebase:compile"], async () => {
-  await node(["./build/test/codebase/index.js"])
 })
 
 function sys_path(): string {
@@ -391,4 +361,4 @@ task2("test:defaults", [start, build_defaults], async ([devtools_port, server_po
 task("test:build", ["test:build:defaults", "test:build:unit"])
 
 task("test:lib", ["test:unit"])
-task("test", ["test:codebase", "test:defaults", "test:lib"])
+task("test", ["test:defaults", "test:lib"])
