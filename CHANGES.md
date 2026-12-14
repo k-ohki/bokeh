@@ -4,6 +4,7 @@
 
 - `Line.decimation`（`"none"` / `"minmax"`）: 画面のピクセル列単位の min-max 間引き
 - `SpatialIndex` のツリーを、最初の空間クエリまで構築しない
+- `Line` の当たり判定（hover など）: x（`vline` では y）が単調なデータでは、二分探索で近くの線分だけを調べる。結果は全走査と同じ
 - `show()` の追加引数を `save()` に渡す
 - 静的 JS の置き場所を `bokeh/server/static` から `bokeh/static` に移動
 

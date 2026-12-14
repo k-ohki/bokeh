@@ -12,6 +12,73 @@ import {minmax_decimate, BREAK} from "core/util/decimation"
 import {Enum} from "core/kinds"
 import type {LineGL} from "./webgl/line_gl"
 
+/** 1: finite and non-decreasing, -1: finite and non-increasing, 0: otherwise. */
+type Order = 1 | -1 | 0
+
+function order_of(a: Arrayable<number>): Order {
+  const n = a.length
+  let inc = true
+  let dec = true
+  for (let i = 0; i < n; i++) {
+    const v = a[i]
+    if (!isFinite(v)) {
+      return 0
+    }
+    if (i > 0) {
+      const d = v - a[i-1]
+      if (d < 0) {
+        inc = false
+      } else if (d > 0) {
+        dec = false
+      }
+      if (!inc && !dec) {
+        return 0
+      }
+    }
+  }
+  return inc ? 1 : -1
+}
+
+/** First index `i` in `[lo, hi)` with `order*a[i] >= v`, or `hi` if none. `order*a` must be non-decreasing. */
+function lower_bound(a: Arrayable<number>, order: 1 | -1, v: number, lo: number, hi: number): number {
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    if (order*a[mid] < v) {
+      lo = mid + 1
+    } else {
+      hi = mid
+    }
+  }
+  return lo
+}
+
+/** First index `i` in `[lo, hi)` with `order*a[i] > v`, or `hi` if none. `order*a` must be non-decreasing. */
+function upper_bound(a: Arrayable<number>, order: 1 | -1, v: number, lo: number, hi: number): number {
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    if (order*a[mid] <= v) {
+      lo = mid + 1
+    } else {
+      hi = mid
+    }
+  }
+  return lo
+}
+
+/** Range `[start, end)` of segments `i` (between points `i` and `i+1`) whose extent along a monotonic
+ *  coordinate `a` intersects `[v0, v1]`. Segments outside the range can't come closer than that. */
+function segment_range(a: Arrayable<number>, order: 1 | -1, v0: number, v1: number): [number, number] {
+  const n = a.length
+  if (n < 2) {
+    return [0, 0]
+  }
+  const [lo, hi] = order == 1 ? [v0, v1] : [-v1, -v0]
+  // segment i reaches lo iff order*a[i+1] >= lo; starts before hi iff order*a[i] <= hi
+  const start = Math.max(lower_bound(a, order, lo, 1, n) - 1, 0)
+  const end = Math.min(upper_bound(a, order, hi, 0, n - 1), n - 1)
+  return [start, Math.max(start, end)]
+}
+
 export interface LineView extends Line.Data {}
 
 export class LineView extends XYGlyphView {
@@ -20,6 +87,46 @@ export class LineView extends XYGlyphView {
 
   /** @internal */
   declare glglyph?: LineGL
+
+  // Monotonicity of the coordinates, computed lazily on the first hit test and invalidated
+  // when the data (x, y) or the mapping (sx) changes. Lets hit tests skip all but the
+  // segments near the query, e.g. for time series with millions of points.
+  private _sx_order: Order | null = null
+  private _x_order: Order | null = null
+  private _y_order: Order | null = null
+
+  protected override _set_data(indices: number[] | null): void {
+    super._set_data(indices)
+    this._x_order = null
+    this._y_order = null
+    this._sx_order = null
+  }
+
+  protected override _map_data(): void {
+    super._map_data()
+    this._sx_order = null
+  }
+
+  protected get sx_order(): Order {
+    if (this._sx_order == null) {
+      this._sx_order = order_of(this.sx)
+    }
+    return this._sx_order
+  }
+
+  protected get x_order(): Order {
+    if (this._x_order == null) {
+      this._x_order = order_of(this.x)
+    }
+    return this._x_order
+  }
+
+  protected get y_order(): Order {
+    if (this._y_order == null) {
+      this._y_order = order_of(this.y)
+    }
+    return this._y_order
+  }
 
   override async load_glglyph() {
     const {LineGL} = await import("./webgl/line_gl")
@@ -132,7 +239,15 @@ export class LineView extends XYGlyphView {
     let shortest = 9999
     const threshold = Math.max(2, this.line_width.value/2)
 
-    for (let i = 0, end = this.sx.length-1; i < end; i++) {
+    // Only segments whose screen x extent comes within the threshold can be hit (the +1 px
+    // margin keeps rounding in dist_to_segment from changing the result).
+    const {sx} = this
+    const order = this.sx_order
+    const [start, end] = order == 0
+      ? [0, Math.max(sx.length - 1, 0)]
+      : segment_range(sx, order, geometry.sx - threshold - 1, geometry.sx + threshold + 1)
+
+    for (let i = start; i < end; i++) {
       const p0 = {x: this.sx[i],     y: this.sy[i]}
       const p1 = {x: this.sx[i + 1], y: this.sy[i + 1]}
       const dist = hittest.dist_to_segment(point, p0, p1)
@@ -153,16 +268,23 @@ export class LineView extends XYGlyphView {
 
     let val: number
     let values: Arrayable<number>
+    let order: Order
     if (geometry.direction == "v") {
       val = this.renderer.yscale.invert(sy)
       values = this.y
+      order = this.y_order
     } else {
       val = this.renderer.xscale.invert(sx)
       values = this.x
+      order = this.x_order
     }
 
+    const [start, end] = order == 0
+      ? [0, Math.max(values.length - 1, 0)]
+      : segment_range(values, order, val, val)
+
     const indices = []
-    for (let i = 0, end = values.length-1; i < end; i++) {
+    for (let i = start; i < end; i++) {
       const curr = values[i]
       const next = values[i + 1]
 
