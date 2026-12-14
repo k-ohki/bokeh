@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>models/legends.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>models/legends.py</h1>
+<p class="doc">This example shows different ways to place legends on a graph using the different location values included in the enumeration ``LegendLocation``.
+The legend can be defined in terms of title, shape and orientation. This graph shows sin and cos plots.</p>
+<p><a href="legends.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/models/legends.py">GitHub で見る</a></p>
+<iframe src="legends.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27;This example shows different ways to place legends on a graph using the different location values included in the enumeration ``LegendLocation``.
+The legend can be defined in terms of title, shape and orientation. This graph shows sin and cos plots.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.core.enums.LegendLocation, bokeh.models.ColumnDataSource, bokeh.models.DataRange1d, bokeh.models.Plot, bokeh.models.Legend
+    :refs: :ref:`ug_styling_plots_legends`
+    :keywords: sin, cos, pi, linspace, LegendLocation
+&#x27;&#x27;&#x27;
+
+from numpy import cos, linspace, pi, sin
+
+from bokeh.core.enums import LegendLocation
+from bokeh.io import show
+from bokeh.models import (ColumnDataSource, DataRange1d, Legend,
+                          Line, LinearAxis, Plot, Scatter)
+
+x = linspace(-2*pi, 2*pi, 400)
+y = sin(x)
+y2 = cos(x)
+
+source = ColumnDataSource(data=dict(x=x, y=y, y2=y2))
+
+xdr = DataRange1d()
+ydr = DataRange1d()
+
+plot = Plot(
+    x_range=xdr,
+    y_range=ydr,
+    width=1000,
+    height=1000,
+    min_border=0,
+    toolbar_location=None,
+    background_fill_color=&quot;#F0F0F0&quot;,
+    border_fill_color=&quot;lightgray&quot;,
+)
+
+line_glyph = Line(x=&quot;x&quot;, y=&quot;y&quot;, line_color=&quot;navy&quot;, line_width=2, line_dash=&quot;dashed&quot;)
+line = plot.add_glyph(source, line_glyph)
+circle = Scatter(x=&quot;x&quot;, y=&quot;y2&quot;, size=6, line_color=&quot;red&quot;, fill_color=&quot;orange&quot;, fill_alpha=0.6)
+circle = plot.add_glyph(source, circle)
+
+# Add axes (Note it&#x27;s important to add these before adding legends in side panels)
+plot.add_layout(LinearAxis(), &quot;below&quot;)
+plot.add_layout(LinearAxis(), &quot;left&quot;)
+plot.add_layout(LinearAxis(), &quot;right&quot;)
+
+
+def add_legend(location, orientation, side, background_fill_color=&quot;#FFFFFF&quot;):
+    legend = Legend(
+        items=[(&quot;line&quot;, [line]), (&quot;circle&quot;, [circle])],
+        location=location,
+        orientation=orientation,
+        border_line_color=&quot;black&quot;,
+        background_fill_color=background_fill_color,
+        title=f&quot;Legend at\n{location!r}\n{orientation!r}\n{side!r}&quot;,
+    )
+    plot.add_layout(legend, side)
+
+
+# Add legends in names positions e.g. &quot;top_right&quot;, &quot;top_left&quot; (see plot for all)
+for location in LegendLocation:
+    # redundant positions get a different background color and a vertical orientation to show ambiguity
+    if &quot;_&quot; not in location:
+        background_fill_color = &quot;#999999&quot;
+        orientation = &quot;vertical&quot;
+    else:
+        background_fill_color = &quot;#CCCCCC&quot;
+        orientation = &quot;horizontal&quot;
+    add_legend(location, orientation, &quot;center&quot;, background_fill_color=background_fill_color)
+
+# Add legend at fixed positions
+add_legend((150, 50), &quot;horizontal&quot;, &quot;center&quot;)
+
+# Add legend in side panels
+add_legend(&quot;center_left&quot;, &quot;horizontal&quot;, &quot;above&quot;)
+add_legend(&quot;center&quot;, &quot;horizontal&quot;, &quot;below&quot;)
+add_legend(&quot;center&quot;, &quot;vertical&quot;, &quot;left&quot;)
+add_legend(&quot;bottom_center&quot;, &quot;vertical&quot;, &quot;right&quot;)
+
+show(plot)
+</code></pre>
+</main>
+</body>
+</html>

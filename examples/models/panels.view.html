@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>models/panels.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>models/panels.py</h1>
+<p class="doc"></p>
+<p><a href="panels.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/models/panels.py">GitHub で見る</a></p>
+<iframe src="panels.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.io import show
+from bokeh.models import ColumnDataSource, LinearAxis, Plot, Range1d, Scatter, Title
+
+p = Plot(
+    title=None, toolbar_location=None,
+    width=800, height=800,
+    min_border=30,
+    background_fill_color=&quot;#F0F0F0&quot;,
+    border_fill_color=&quot;lightgray&quot;)
+
+p.extra_x_ranges[&quot;x&quot;] = Range1d(0, 100)
+p.extra_y_ranges[&quot;y&quot;] = Range1d(0, 100)
+
+source = ColumnDataSource(dict(x=[1.0, 2.0, 3.0], y=[1.0, 2.0, 3.0]))
+
+p.add_layout(LinearAxis(axis_label=&quot;x_label&quot;), &quot;above&quot;)
+p.add_layout(LinearAxis(x_range_name=&quot;x&quot;), &quot;above&quot;)
+
+p.add_layout(LinearAxis(axis_label=&quot;x_label&quot;), &quot;below&quot;)
+p.add_layout(LinearAxis(x_range_name=&quot;x&quot;), &quot;below&quot;)
+
+p.add_layout(LinearAxis(axis_label=&quot;y_label&quot;), &quot;left&quot;)
+p.add_layout(LinearAxis(y_range_name=&quot;y&quot;), &quot;left&quot;)
+
+p.add_layout(LinearAxis(axis_label=&quot;y_label&quot;), &quot;right&quot;)
+p.add_layout(LinearAxis(y_range_name=&quot;y&quot;), &quot;right&quot;)
+
+scatter = Scatter(x=&quot;x&quot;, y=&quot;y&quot;, size=10)
+p.add_glyph(source, scatter)
+
+def add_title(text, loc, bg):
+    lab = Title(text=text, background_fill_color=bg)
+    p.add_layout(lab, loc)
+
+add_title(&quot;Title A1&quot;, &quot;above&quot;, &quot;red&quot;)
+add_title(&quot;Title A2&quot;, &quot;above&quot;, &quot;green&quot;)
+add_title(&quot;Title A3&quot;, &quot;above&quot;, &quot;lightblue&quot;)
+add_title(&quot;Title A4&quot;, &quot;above&quot;, &quot;pink&quot;)
+
+add_title(&quot;Title B1&quot;, &quot;below&quot;, &quot;red&quot;)
+add_title(&quot;Title B2&quot;, &quot;below&quot;, &quot;green&quot;)
+
+add_title(&quot;Title L1&quot;, &quot;left&quot;, &quot;red&quot;)
+add_title(&quot;Title L2&quot;, &quot;left&quot;, &quot;green&quot;)
+
+add_title(&quot;Title R1&quot;, &quot;right&quot;, &quot;red&quot;)
+add_title(&quot;Title R2&quot;, &quot;right&quot;, &quot;green&quot;)
+add_title(&quot;Title R3&quot;, &quot;right&quot;, &quot;lightblue&quot;)
+add_title(&quot;Title R4&quot;, &quot;right&quot;, &quot;pink&quot;)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

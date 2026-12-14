@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>topics/contour/contour_polar.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>topics/contour/contour_polar.py</h1>
+<p class="doc">Contour plot with polar grid and many visual properties.</p>
+<p><a href="contour_polar.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/topics/contour/contour_polar.py">GitHub で見る</a></p>
+<iframe src="contour_polar.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; Contour plot with polar grid and many visual properties.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.contour, bokeh.models.ContourRenderer.contruct_color_bar
+    :refs: :ref:`ug_topics_contour_polar`
+    :keywords: contour
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.palettes import Cividis
+from bokeh.plotting import figure, show
+
+# Data to contour is a 2D sin wave on a polar grid.
+radius, angle = np.meshgrid(np.linspace(0, 1, 20), np.linspace(0, 2*np.pi, 120))
+x = radius*np.cos(angle)
+y = radius*np.sin(angle)
+z = 1 + np.sin(3*angle)*np.sin(np.pi*radius)
+
+p = figure(width=550, height=400)
+
+levels = np.linspace(0, 2, 11)
+
+contour_renderer = p.contour(
+    x=x, y=y, z=z, levels=levels,
+    fill_color=Cividis,
+    hatch_pattern=[&quot;x&quot;]*5 + [&quot; &quot;]*5,
+    hatch_color=&quot;white&quot;,
+    hatch_alpha=0.5,
+    line_color=[&quot;white&quot;]*5 + [&quot;black&quot;] + [&quot;red&quot;]*5,
+    line_dash=[&quot;solid&quot;]*6 + [&quot;dashed&quot;]*5,
+    line_width=[1]*6 + [2]*5,
+)
+
+colorbar = contour_renderer.construct_color_bar(title=&quot;Colorbar title&quot;)
+p.add_layout(colorbar, &quot;right&quot;)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

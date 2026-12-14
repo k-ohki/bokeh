@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>topics/categorical/categorical_offset.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>topics/categorical/categorical_offset.py</h1>
+<p class="doc"></p>
+<p><a href="categorical_offset.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/topics/categorical/categorical_offset.py">GitHub で見る</a></p>
+<iframe src="categorical_offset.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.plotting import figure, show
+
+fruits = [&#x27;Apples&#x27;, &#x27;Pears&#x27;, &#x27;Nectarines&#x27;, &#x27;Plums&#x27;, &#x27;Grapes&#x27;, &#x27;Strawberries&#x27;]
+
+p = figure(x_range=fruits, height=250, title=&quot;Fruit counts&quot;,
+           toolbar_location=None, tools=&quot;&quot;)
+
+offsets = [-0.5, -0.2, 0.0, 0.3, 0.1, 0.3]
+
+# This results in [[&#x27;Apples&#x27;, -0.2], [&#x27;Pears&#x27;, -0.1], ...]
+x = list(zip(fruits, offsets))
+
+p.vbar(x=x, top=[5, 3, 4, 2, 4, 6], width=0.5)
+
+p.xgrid.grid_line_color = None
+p.y_range.start = 0
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

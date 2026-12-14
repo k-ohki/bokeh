@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>topics/pie/pie.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>topics/pie/pie.py</h1>
+<p class="doc">A pie chart populated by a simple dict of values. This example demonstrates
+a cumulative sum transform for computing positions for the wedges.</p>
+<p><a href="pie.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/topics/pie/pie.py">GitHub で見る</a></p>
+<iframe src="pie.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A pie chart populated by a simple dict of values. This example demonstrates
+a cumulative sum transform for computing positions for the wedges.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.transform.cumsum, bokeh.plotting.figure.wedge
+    :refs: :ref:`ug_topics_pie`
+    :keywords: cumsum, pandas, pie, wedge
+
+&#x27;&#x27;&#x27;
+from math import pi
+
+import pandas as pd
+
+from bokeh.palettes import Category20c
+from bokeh.plotting import figure, show
+from bokeh.transform import cumsum
+
+x = {
+    &#x27;United States&#x27;: 157,
+    &#x27;United Kingdom&#x27;: 93,
+    &#x27;Japan&#x27;: 89,
+    &#x27;China&#x27;: 63,
+    &#x27;Germany&#x27;: 44,
+    &#x27;India&#x27;: 42,
+    &#x27;Italy&#x27;: 40,
+    &#x27;Australia&#x27;: 35,
+    &#x27;Brazil&#x27;: 32,
+    &#x27;France&#x27;: 31,
+    &#x27;Taiwan&#x27;: 31,
+    &#x27;Spain&#x27;: 29,
+}
+
+data = pd.Series(x).reset_index(name=&#x27;value&#x27;).rename(columns={&#x27;index&#x27;: &#x27;country&#x27;})
+data[&#x27;angle&#x27;] = data[&#x27;value&#x27;]/data[&#x27;value&#x27;].sum() * 2*pi
+data[&#x27;color&#x27;] = Category20c[len(x)]
+
+p = figure(height=350, title=&quot;Pie Chart&quot;, toolbar_location=None,
+           tools=&quot;hover&quot;, tooltips=&quot;@country: @value&quot;, x_range=(-0.5, 1.0))
+
+p.wedge(x=0, y=1, radius=0.4,
+        start_angle=cumsum(&#x27;angle&#x27;, include_zero=True), end_angle=cumsum(&#x27;angle&#x27;),
+        line_color=&quot;white&quot;, fill_color=&#x27;color&#x27;, legend_field=&#x27;country&#x27;, source=data)
+
+p.axis.axis_label = None
+p.axis.visible = False
+p.grid.grid_line_color = None
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

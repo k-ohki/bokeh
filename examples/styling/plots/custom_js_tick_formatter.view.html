@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>styling/plots/custom_js_tick_formatter.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>styling/plots/custom_js_tick_formatter.py</h1>
+<p class="doc"></p>
+<p><a href="custom_js_tick_formatter.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/styling/plots/custom_js_tick_formatter.py">GitHub で見る</a></p>
+<iframe src="custom_js_tick_formatter.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.models import CustomJSTickFormatter
+from bokeh.plotting import figure, show
+
+p = figure(width=500, height=500)
+p.scatter([0, 2, 4, 6, 8, 10], [6, 2, 4, 10, 8, 0], size=30)
+
+p.yaxis.formatter = CustomJSTickFormatter(code=&quot;&quot;&quot;
+    return Math.floor(tick) + &quot; + &quot; + (tick % 1).toFixed(2)
+&quot;&quot;&quot;)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

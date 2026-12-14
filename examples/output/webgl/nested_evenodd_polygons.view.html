@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>output/webgl/nested_evenodd_polygons.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>output/webgl/nested_evenodd_polygons.py</h1>
+<p class="doc">Compare Canvas and WebGL even-odd polygons with deep nesting.</p>
+<p><a href="nested_evenodd_polygons.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/output/webgl/nested_evenodd_polygons.py">GitHub で見る</a></p>
+<iframe src="nested_evenodd_polygons.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&quot;&quot;&quot;Compare Canvas and WebGL even-odd polygons with deep nesting.&quot;&quot;&quot;
+
+from bokeh.layouts import row
+from bokeh.plotting import figure, show
+
+nan = float(&quot;nan&quot;)
+
+# Deliberately ordered as hole, island, outer, island-hole. The second shape is
+# disjoint and also owns a hole. Orientation is mixed as well.
+xs = [
+    2, 10, 10, 2, nan,
+    4, 8, 8, 4, nan,
+    0, 12, 12, 0, nan,
+    5, 7, 7, 5, nan,
+    15, 27, 27, 15, nan,
+    18, 18, 24, 24,
+]
+ys = [
+    2, 2, 10, 10, nan,
+    4, 4, 8, 8, nan,
+    0, 0, 12, 12, nan,
+    5, 5, 7, 7, nan,
+    0, 0, 12, 12, nan,
+    3, 9, 9, 3,
+]
+
+def make_plot(backend):
+    p = figure(width=520, height=420, output_backend=backend, title=backend,
+               x_range=(-1, 28), y_range=(-1, 13), match_aspect=True)
+    p.patch(xs, ys, fill_color=&quot;#2563eb&quot;, fill_alpha=0.75,
+            hatch_pattern=&quot;/&quot;, hatch_alpha=0.35, line_color=&quot;white&quot;, line_width=2)
+    return p
+
+show(row(make_plot(&quot;canvas&quot;), make_plot(&quot;webgl&quot;)))
+</code></pre>
+</main>
+</body>
+</html>

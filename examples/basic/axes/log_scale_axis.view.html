@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/axes/log_scale_axis.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/axes/log_scale_axis.py</h1>
+<p class="doc"></p>
+<p><a href="log_scale_axis.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/axes/log_scale_axis.py">GitHub で見る</a></p>
+<iframe src="log_scale_axis.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.plotting import figure, show
+
+x = [0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+y = [10**xx for xx in x]
+
+# create a new plot with a log axis type
+p = figure(width=400, height=400, y_axis_type=&quot;log&quot;)
+
+p.line(x, y, line_width=2)
+p.scatter(x, y, fill_color=&quot;white&quot;, size=8)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

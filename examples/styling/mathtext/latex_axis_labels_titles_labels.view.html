@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>styling/mathtext/latex_axis_labels_titles_labels.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>styling/mathtext/latex_axis_labels_titles_labels.py</h1>
+<p class="doc">This example demonstrates the use of inline mathtext on titles and ``Label`` annotations.
+This example makes use of all the three LaTeX delimiters pairs ``$$...$$``, ``\[...\]`` and
+``\(...\)``.</p>
+<p><a href="latex_axis_labels_titles_labels.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/styling/mathtext/latex_axis_labels_titles_labels.py">GitHub で見る</a></p>
+<iframe src="latex_axis_labels_titles_labels.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; This example demonstrates the use of inline mathtext on titles and ``Label`` annotations.
+This example makes use of all the three LaTeX delimiters pairs ``$$...$$``, ``\\[...\\]`` and
+``\\(...\\)``.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.line, bokeh.models.Label
+    :refs: :ref:`ug_styling_mathtext`
+    :keywords: mathtext, latex
+&#x27;&#x27;&#x27;
+from numpy import arange, pi, sin
+
+from bokeh.models.annotations.labels import Label
+from bokeh.plotting import figure, show
+
+x = arange(-2*pi, 2*pi, 0.1)
+y = sin(x)
+
+p = figure(height=250, title=r&quot;$$\sin(x)$$ for \[x\] between \(-2\pi\) and $$2\pi$$&quot;)
+p.scatter(x, y, alpha=0.6, size=7)
+
+label = Label(
+    text=r&quot;$$y = \sin(x)$$&quot;,
+    x=150, y=130,
+    x_units=&quot;screen&quot;, y_units=&quot;screen&quot;,
+)
+p.add_layout(label)
+
+p.yaxis.axis_label = r&quot;\(\sin(x)\)&quot;
+p.xaxis.axis_label = r&quot;\[x\pi\]&quot;
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

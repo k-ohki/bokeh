@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/tools/box_edit_various.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/tools/box_edit_various.py</h1>
+<p class="doc"></p>
+<p><a href="box_edit_various.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/tools/box_edit_various.py">GitHub で見る</a></p>
+<iframe src="box_edit_various.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.io import show
+from bokeh.models import BoxEditTool, HoverTool
+from bokeh.palettes import Plasma256
+from bokeh.plotting import figure
+
+p = figure(
+    x_range=(-3, 5), y_range=(-3, 10),
+    title=&quot;Move, delete and draw new box-like glyphs&quot;,
+)
+
+palette = reversed(Plasma256[::20])
+
+r_rect = p.rect(x=[0.5], y=[0.5], width=[1], height=[1], color=next(palette))
+r_quad = p.quad(left=[0], bottom=[2], top=[3], right=[1], color=next(palette))
+r_block = p.block(x=[0], y=[4], width=[1], height=[1], color=next(palette))
+r_hbar = p.hbar(y=[6.5], height=[1], left=[0], right=[1], color=next(palette))
+r_vbar = p.vbar(x=[0.5], width=[1], top=[9], bottom=[8], color=next(palette))
+r_hstrip = p.hstrip(y0=[-1], y1=[-2], color=next(palette))
+r_vstrip = p.vstrip(x0=[-1], x1=[-2], color=next(palette))
+
+box_edit = BoxEditTool(renderers=[
+    r_quad,
+    r_rect,
+    r_block,
+    r_hbar,
+    r_vbar,
+    r_hstrip,
+    r_vstrip,
+])
+
+hover = HoverTool(
+    tooltips=[
+        (&quot;index&quot;, &quot;$index&quot;),
+        (&quot;type&quot;, &quot;$type&quot;),
+    ],
+)
+
+p.add_tools(box_edit, hover)
+p.toolbar.active_drag = box_edit
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

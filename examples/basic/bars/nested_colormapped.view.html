@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/bars/nested_colormapped.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/bars/nested_colormapped.py</h1>
+<p class="doc">A bar chart based on simple Python lists of data. This example demonstrates
+automatic colormapping of nested categorical factors.</p>
+<p><a href="nested_colormapped.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/bars/nested_colormapped.py">GitHub で見る</a></p>
+<iframe src="nested_colormapped.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A bar chart based on simple Python lists of data. This example demonstrates
+automatic colormapping of nested categorical factors.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.vbar, bokeh.transform.factor_cmap
+    :refs: :ref:`ug_basic_bars_filled_colors`
+    :keywords: bar, colormap, vbar
+
+&#x27;&#x27;&#x27;
+from bokeh.models import ColumnDataSource, FactorRange
+from bokeh.palettes import MediumContrast3
+from bokeh.plotting import figure, show
+from bokeh.transform import factor_cmap
+
+fruits = [&#x27;Apples&#x27;, &#x27;Pears&#x27;, &#x27;Nectarines&#x27;, &#x27;Plums&#x27;, &#x27;Grapes&#x27;, &#x27;Strawberries&#x27;]
+years = [&#x27;2015&#x27;, &#x27;2016&#x27;, &#x27;2017&#x27;]
+
+data = {&#x27;fruits&#x27; : fruits,
+        &#x27;2015&#x27;   : [2, 1, 4, 3, 2, 4],
+        &#x27;2016&#x27;   : [5, 3, 3, 2, 4, 6],
+        &#x27;2017&#x27;   : [3, 2, 4, 4, 5, 3]}
+
+# this creates [ (&quot;Apples&quot;, &quot;2015&quot;), (&quot;Apples&quot;, &quot;2016&quot;), (&quot;Apples&quot;, &quot;2017&quot;), (&quot;Pears&quot;, &quot;2015), ... ]
+x = [ (fruit, year) for fruit in fruits for year in years ]
+counts = sum(zip(data[&#x27;2015&#x27;], data[&#x27;2016&#x27;], data[&#x27;2017&#x27;]), ()) # like an hstack
+
+source = ColumnDataSource(data=dict(x=x, counts=counts))
+
+p = figure(x_range=FactorRange(*x), height=350, title=&quot;Fruit Counts by Year&quot;,
+           toolbar_location=None, tools=&quot;&quot;,output_backend=&quot;svg&quot;)
+
+p.vbar(x=&#x27;x&#x27;, top=&#x27;counts&#x27;, width=0.9, source=source, line_color=&quot;white&quot;,
+       fill_color=factor_cmap(&#x27;x&#x27;, palette=MediumContrast3, factors=years, start=1, end=2))
+
+p.y_range.start = 0
+p.x_range.range_padding = 0.1
+p.xaxis.major_label_orientation = 1
+p.xgrid.grid_line_color = None
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

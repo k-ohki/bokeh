@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plotting/data_models.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>plotting/data_models.py</h1>
+<p class="doc">This example shows creating sinusoidal wave using bokeh DataModel.</p>
+<p><a href="data_models.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/plotting/data_models.py">GitHub で見る</a></p>
+<iframe src="data_models.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; This example shows creating sinusoidal wave using bokeh DataModel.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.models.DataModel, bokeh.models.ColumnDataSource, bokeh.models.CustomJS, bokeh.core.properties.Float
+    :keywords: wave, sinusoidal, phase, frequency, amplitude
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.core.properties import Float
+from bokeh.model import DataModel
+from bokeh.models import ColumnDataSource, CustomJS
+from bokeh.plotting import figure, show
+
+
+class Params(DataModel):
+    amp = Float(default=0.1, help=&quot;Amplitude&quot;)
+    freq = Float(default=0.1, help=&quot;Frequency&quot;)
+    phase = Float(default=0, help=&quot;Phase&quot;)
+    offset = Float(default=-5, help=&quot;Offset&quot;)
+
+params = Params(amp=2, freq=3, phase=0.4, offset=1)
+
+A = params.amp
+k = params.freq
+phi = params.phase
+B = params.offset
+x = np.linspace(0, 10, 100)
+y = A*np.sin(k*x + phi) + B
+
+source = ColumnDataSource(data=dict(x=x, y=y))
+
+plot = figure(tags=[params], y_range=(-10, 10), title=&quot;Data models example&quot;)
+plot.line(&quot;x&quot;, &quot;y&quot;, source=source, line_width=3, line_alpha=0.6)
+
+callback = CustomJS(args=dict(source=source, params=params), code=&quot;&quot;&quot;
+    const data = source.data
+    const A = params.amp
+    const k = params.freq
+    const phi = params.phase
+    const B = params.offset
+
+    const x = source.data.x
+    const y = Array.from(x, (x) =&gt; B + A*Math.sin(k*x+phi))
+    source.data = { x, y }
+&quot;&quot;&quot;)
+
+params.js_on_change(&quot;amp&quot;, callback)
+params.js_on_change(&quot;freq&quot;, callback)
+params.js_on_change(&quot;phase&quot;, callback)
+params.js_on_change(&quot;offset&quot;, callback)
+
+show(plot)
+</code></pre>
+</main>
+</body>
+</html>

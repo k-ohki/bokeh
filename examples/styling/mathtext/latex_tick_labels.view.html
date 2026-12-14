@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>styling/mathtext/latex_tick_labels.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>styling/mathtext/latex_tick_labels.py</h1>
+<p class="doc">This example demonstrates the use of mathtext on tick labels through overwriting the labels
+by adding a dictionary with pairs of position and mathtext.</p>
+<p><a href="latex_tick_labels.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/styling/mathtext/latex_tick_labels.py">GitHub で見る</a></p>
+<iframe src="latex_tick_labels.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; This example demonstrates the use of mathtext on tick labels through overwriting the labels
+by adding a dictionary with pairs of position and mathtext.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.line, bokeh.plotting.figure.scatter
+    :refs: :ref:`ug_styling_mathtext`
+    :keywords: mathtext, latex
+&#x27;&#x27;&#x27;
+from numpy import arange
+
+from bokeh.plotting import figure, show
+
+x = arange(1, 4.5, 0.25)
+y = 1 / x
+
+plot = figure(height=200)
+plot.title = &quot;Current over Resistance at a static voltage of 1 volt&quot;
+plot.scatter(x, y, fill_color=&quot;blue&quot;, size=5)
+plot.line(x, y, color=&quot;darkgrey&quot;)
+
+plot.xaxis.axis_label = &quot;Resistance&quot;
+plot.xaxis.ticker = [1, 2, 3, 4]
+plot.xaxis.major_label_overrides = {
+    1: r&quot;1 $$\Omega$$&quot;,
+    2: r&quot;2 $$\Omega$$&quot;,
+    3: r&quot;3 $$\Omega$$&quot;,
+    4: r&quot;4 $$\Omega$$&quot;,
+}
+
+plot.yaxis.axis_label = &quot;Current&quot;
+plot.yaxis.ticker = [0.2, 0.4, 0.6, 0.8, 1.0]
+plot.yaxis.major_label_overrides = {
+    0.2: &quot;0.2 $$A$$&quot;,
+    0.4: &quot;0.4 $$A$$&quot;,
+    0.6: &quot;0.6 $$A$$&quot;,
+    0.8: &quot;0.8 $$A$$&quot;,
+    1: &quot;1 $$A$$&quot;,
+}
+show(plot)
+</code></pre>
+</main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>styling/plots/hatch_patterns.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>styling/plots/hatch_patterns.py</h1>
+<p class="doc"></p>
+<p><a href="hatch_patterns.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/styling/plots/hatch_patterns.py">GitHub で見る</a></p>
+<iframe src="hatch_patterns.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.core.enums import HatchPattern
+from bokeh.plotting import figure, show
+
+pats = list(HatchPattern)
+lefts  = [3,  4, 6,  5, 3, 7, 4,  5, 3,  4,  7,  5, 6,  4, 5, 6, 8]
+scales = [12, 6, 12, 4, 8, 4, 10, 8, 18, 16, 12, 8, 12, 8, 6, 8, 12]
+
+p = figure(y_range=pats, height=900, width=600, title=&quot;Built-in Hatch Patterns&quot;,
+           toolbar_location=None, tools=&quot;&quot;, y_axis_location=&quot;right&quot;)
+
+r = p.hbar(y=pats, left=lefts, right=10, height=0.9, fill_color=&quot;#fafafa&quot;, line_color=&quot;grey&quot;,
+       hatch_pattern=pats, hatch_scale=scales, hatch_color=&quot;black&quot;, hatch_weight=0.5, hatch_alpha=0.5)
+
+p.ygrid.grid_line_color = None
+p.x_range.end = 10
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

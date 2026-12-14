@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/widgets/tab_panes.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/widgets/tab_panes.py</h1>
+<p class="doc"></p>
+<p><a href="tab_panes.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/widgets/tab_panes.py">GitHub で見る</a></p>
+<iframe src="tab_panes.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.models import TabPanel, Tabs, Tooltip
+from bokeh.models.layouts import Row
+from bokeh.plotting import figure, show
+
+p1 = figure(width=300, height=300)
+p1.scatter([1, 2, 3, 4, 5], [6, 7, 2, 4, 5], size=20, color=&quot;navy&quot;, alpha=0.5)
+
+p2 = figure(width=300, height=300)
+p2.line([1, 2, 3, 4, 5], [6, 7, 2, 4, 5], line_width=3, color=&quot;navy&quot;, alpha=0.5)
+
+p3 = figure(width=300, height=300)
+p3.scatter([1, 2, 3, 4, 5], [6, 7, 2, 4, 5], size=20, color=&quot;navy&quot;, alpha=0.5)
+
+p4 = figure(width=300, height=300)
+p4.line([1, 2, 3, 4, 5], [6, 7, 2, 4, 5], line_width=3, color=&quot;navy&quot;, alpha=0.5)
+
+tabs0 = Tabs(tabs=[
+    TabPanel(child=p1, title=&quot;circle&quot;),
+    TabPanel(child=p2, title=&quot;line&quot;),
+])
+
+tabs1 = Tabs(tabs=[
+    TabPanel(child=p1, title=&quot;circle&quot;, tooltip=Tooltip(content=&quot;This is the first tab.&quot;, position=&quot;bottom_center&quot;)),
+    TabPanel(child=p2, title=&quot;line&quot;, tooltip=Tooltip(content=&quot;This is the second tab.&quot;, position=&quot;bottom_center&quot;)),
+])
+
+show(Row(tabs0, tabs1))
+</code></pre>
+</main>
+</body>
+</html>

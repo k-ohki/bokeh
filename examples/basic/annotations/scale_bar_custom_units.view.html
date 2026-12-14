@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/annotations/scale_bar_custom_units.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/annotations/scale_bar_custom_units.py</h1>
+<p class="doc"></p>
+<p><a href="scale_bar_custom_units.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/annotations/scale_bar_custom_units.py">GitHub で見る</a></p>
+<iframe src="scale_bar_custom_units.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.layouts import column
+from bokeh.models import ColumnDataSource, Metric, RangeTool, ScaleBar
+from bokeh.plotting import figure, show
+
+n_points = 3000
+x_values = np.linspace(0, 100, n_points)
+y_values = np.random.randn(n_points).cumsum()
+
+source = ColumnDataSource(data=dict(x=x_values, y=y_values))
+
+detailed_plot = figure(
+    width=800,
+    height=300,
+    tools=[&quot;xpan&quot;, &quot;xzoom_in&quot;, &quot;xzoom_out&quot;, &quot;reset&quot;, &quot;wheel_zoom&quot;],
+    toolbar_location=&quot;above&quot;,
+    active_scroll=&quot;wheel_zoom&quot;,
+    background_fill_color=&quot;#efefef&quot;,
+    x_range=(22, 30),
+    y_axis_location=None,
+)
+
+detailed_plot.line(&quot;x&quot;, &quot;y&quot;, source=source)
+
+scale_bar = ScaleBar(
+    range=detailed_plot.y_range,
+    unit=&quot;MeV&quot;,
+    dimensional=Metric(base_unit=&quot;eV&quot;),
+    orientation=&quot;vertical&quot;,
+    location=&quot;top_left&quot;,
+    background_fill_color=None,
+    border_line_color=None,
+)
+detailed_plot.add_layout(scale_bar)
+
+select_plot = figure(
+    width=detailed_plot.width,
+    height=150,
+    y_range=detailed_plot.y_range,
+    y_axis_location=None,
+    tools=&quot;&quot;,
+    toolbar_location=None,
+    background_fill_color=detailed_plot.background_fill_color,
+)
+
+select_plot.line(&quot;x&quot;, &quot;y&quot;, source=source)
+select_plot.x_range.range_padding = 0
+select_plot.ygrid.grid_line_color = None
+
+range_tool = RangeTool(x_range=detailed_plot.x_range)
+range_tool.overlay.fill_color = &quot;navy&quot;
+range_tool.overlay.fill_alpha = 0.2
+select_plot.add_tools(range_tool)
+
+show(column(detailed_plot, select_plot))
+</code></pre>
+</main>
+</body>
+</html>

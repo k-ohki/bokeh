@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>legends_item_visibility</title>
+    <style>
+      html, body {
+        box-sizing: border-box;
+        display: flow-root;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+    </style>
+<script src="../../../static/js/bokeh.min.js"></script>
+<script>
+Bokeh.set_log_level("info");
+</script>
+  </head>
+  <body>
+    <div id="f9fae1a1-520c-476e-a2c3-dfa05a91f010" data-root-id="p1006" style="display: contents;"></div>
+  
+    <script type="application/json" id="b156a197-f0d8-4e76-a80b-f85be67e580d">
+      {"109bbf95-a8b7-40de-94ba-6ff606cc4488":{"version":"3.10.2+kohki.1","title":"Bokeh Application","config":{"type":"object","name":"DocumentConfig","id":"p1063","attributes":{"notifications":{"type":"object","name":"Notifications","id":"p1064"}}},"roots":[{"type":"object","name":"Figure","id":"p1006","attributes":{"height":300,"x_range":{"type":"object","name":"DataRange1d","id":"p1007"},"y_range":{"type":"object","name":"DataRange1d","id":"p1008"},"x_scale":{"type":"object","name":"LinearScale","id":"p1015"},"y_scale":{"type":"object","name":"LinearScale","id":"p1016"},"title":{"type":"object","name":"Title","id":"p1013"},"renderers":[{"type":"object","name":"GlyphRenderer","id":"p1046","attributes":{"data_source":{"type":"object","name":"ColumnDataSource","id":"p1040","attributes":{"selected":{"type":"object","name":"Selection","id":"p1041","attributes":{"indices":[],"line_indices":[]}},"selection_policy":{"type":"object","name":"UnionRenderers","id":"p1042"},"data":{"type":"map","entries":[["x",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/y2Ra0hTYRyHT+qWt+nc3FU3t7Or0jCDUQzj/KqVpY2RCiOWhGH7ULGkG5llwookpDIijBIVhKygQCUywi5oMbqwoQsVE2NGg0bJkjG8RB/O/3w5nHPe9/0/z3MYhr+61DUXPdwbjr+HuNmHzY70w9P0vMDZvzd4be5Feh/j2vwB1Yw/Tt+XuOilqeM7qxK0bpm75vxZrfQkaX2K25SzUvrbt0L71rhQODdr/Nw/2s/A8Sl/ef+uDeDPSUNn+b3o1pp08HMzMH+bnWTrBODPFWJz8sk7kXcjeM5MBA7ah1JHssDPyUbk1Vh/9FgOeM5cWHR7u76cEoGfm4eWQLh99EI+eF8xfKdt22rfiomjAPmmxLOqiQLikeDF1+eW7UEJcUnR2NHau+WzlPgKke2AwhouJE4Zhn9l3NREZMQrx6GeoFA6IyduBQTuG22Z3xTEr8RTpi65vqAkDxU8Qwr/30UV+ajBNM39iMXU5FWER7L+hvl4EfkVo/bD0cjkUjF5arB6vswVXNaQrxYDZX/Gx1Ja8i6Ba264cmSthPx1WN1TOVvfrqMOOoR6tXfdaXrqocdAiqmtvqKnLnq0HIiKdgtZ6sPC9XgiyHWw1IkFmz541ZFtoF4GJL3Xd9g7DdTNgI8jJ9bL84zUz4g+kXu07JaROhpxxldx1iQxUU8T9r2WVujumKirCRplMq6Wm6mvGYnm6UFZt5k6m/E++LJJrLZQbwvusz26nAcW6m7BydbLcwKtlfpb4Zxq7Gb6rPQfrFDanPWr+lL8B9hW0IsgAwAA"},"shape":[100],"dtype":"float64","order":"little"}],["y",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/2NgAIEP9hm/2Fgl9r23V64X68v/+c4+ZuO9VQZb39rHL2T5Menba/swo4mKx468tN9iKep5ReO5vYNw4cka3Sf2MToLPrLff2C/Tej4TY1pt+yjnZMD9zFctu8p5q6TsjpmX6ywQWNFzAp7npMvluz03LLf/97qW1Lmp/bbKjaWr3t3ZX/3yRlx07Lv7D//7M7EbTsf7m+LKK+f9+XJ/tig41dMbj7fHytT/rcv+tX+g5/ec4YXvtkvrRvk9E3w3X7nT27tO8ze748z+fju+a33+9nZHXQe/H6/n8V2a4HkzPf7wwPOztba8m7/TX+O9YcC3u7vjOxeOLPk9X7VB7cuRqi/3H/LbmtZddGz/We28ExUT3y8/+d/ELi/37z7y/MHO2/s72k4pPeC9+L+ey78KfHmh/aH/NI4r2U/Yb/gmx3ZT+L32E+OeuAVqXvOvi24w8/y+jX7yK32pRss79kzruZtutz/yH56wNS4yG1P7c0Dzi/Kb35hv+tDSnvP61f2taYiRseevLH/6FnU/Tvtnb3aS/PdX7Pf20/11jzY+P69/RQorQoVfw9VVw/VtwNqjhXU3ClQe1ih9gZD3dEHdVcr1J0mUHcfh/rjLNRfk6H+1If6mx2cHh7sPw8Nl5vQcFKGhlsvNBxvQcMVFs7M0HDngMYDLF5coPEkB423A9B4hMVrAjSeG6HxfgaaDnqg6cIVmk4MoenmwwlIOsqFpqtiaDpLg6a7ndB0GAVNl9bQdLoDmm5h6TgOmq7joelcBZruYfkAHAzAfAEA0zC3eiADAAA="},"shape":[100],"dtype":"float64","order":"little"}]]}}},"view":{"type":"object","name":"CDSView","id":"p1047","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1048"}}},"glyph":{"type":"object","name":"Scatter","id":"p1043","attributes":{"x":{"type":"field","field":"x"},"y":{"type":"field","field":"y"},"line_color":{"type":"value","value":"#1f77b4"},"fill_color":{"type":"value","value":"#1f77b4"}}},"nonselection_glyph":{"type":"object","name":"Scatter","id":"p1044","attributes":{"x":{"type":"field","field":"x"},"y":{"type":"field","field":"y"},"line_color":{"type":"value","value":"#1f77b4"},"line_alpha":{"type":"value","value":0.1},"fill_color":{"type":"value","value":"#1f77b4"},"fill_alpha":{"type":"value","value":0.1},"hatch_alpha":{"type":"value","value":0.1}}},"muted_glyph":{"type":"object","name":"Scatter","id":"p1045","attributes":{"x":{"type":"field","field":"x"},"y":{"type":"field","field":"y"},"line_color":{"type":"value","value":"#1f77b4"},"line_alpha":{"type":"value","value":0.2},"fill_color":{"type":"value","value":"#1f77b4"},"fill_alpha":{"type":"value","value":0.2},"hatch_alpha":{"type":"value","value":0.2}}}}},{"type":"object","name":"GlyphRenderer","id":"p1057","attributes":{"data_source":{"type":"object","name":"ColumnDataSource","id":"p1051","attributes":{"selected":{"type":"object","name":"Selection","id":"p1052","attributes":{"indices":[],"line_indices":[]}},"selection_policy":{"type":"object","name":"UnionRenderers","id":"p1053"},"data":{"type":"map","entries":[["x",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/y2Ra0hTYRyHT+qWt+nc3FU3t7Or0jCDUQzj/KqVpY2RCiOWhGH7ULGkG5llwookpDIijBIVhKygQCUywi5oMbqwoQsVE2NGg0bJkjG8RB/O/3w5nHPe9/0/z3MYhr+61DUXPdwbjr+HuNmHzY70w9P0vMDZvzd4be5Feh/j2vwB1Yw/Tt+XuOilqeM7qxK0bpm75vxZrfQkaX2K25SzUvrbt0L71rhQODdr/Nw/2s/A8Sl/ef+uDeDPSUNn+b3o1pp08HMzMH+bnWTrBODPFWJz8sk7kXcjeM5MBA7ah1JHssDPyUbk1Vh/9FgOeM5cWHR7u76cEoGfm4eWQLh99EI+eF8xfKdt22rfiomjAPmmxLOqiQLikeDF1+eW7UEJcUnR2NHau+WzlPgKke2AwhouJE4Zhn9l3NREZMQrx6GeoFA6IyduBQTuG22Z3xTEr8RTpi65vqAkDxU8Qwr/30UV+ajBNM39iMXU5FWER7L+hvl4EfkVo/bD0cjkUjF5arB6vswVXNaQrxYDZX/Gx1Ja8i6Ba264cmSthPx1WN1TOVvfrqMOOoR6tXfdaXrqocdAiqmtvqKnLnq0HIiKdgtZ6sPC9XgiyHWw1IkFmz541ZFtoF4GJL3Xd9g7DdTNgI8jJ9bL84zUz4g+kXu07JaROhpxxldx1iQxUU8T9r2WVujumKirCRplMq6Wm6mvGYnm6UFZt5k6m/E++LJJrLZQbwvusz26nAcW6m7BydbLcwKtlfpb4Zxq7Gb6rPQfrFDanPWr+lL8B9hW0IsgAwAA"},"shape":[100],"dtype":"float64","order":"little"}],["y",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/zWTa0jTYRTGF2kzUsJulEUkZi5xXWQ1ZtgZacEKcmmk07kViQQSpqv2octakRZbi+WlJAiVPkRCGWxjK/CkiGswGZUUG7EWDV0luzWn29z+kZ6dLy+8vO+5PM/vsFhLIbwQX5W5eYSBAtUmXWssBdI37pf7jEmQD2QsPIom4EypPn9iPAYGwUbRFGcehOvbbNe5EZCW9IfY34NgWmd1cnp/Q0PF+VMjrJ+gVay5mVf2BRQ7hjkvpGbItvmeW0TjWOUecuXxXVier1a+8ntRY3si622ZRcf0N73JEsKOOqXqWSSCjdXWKZ5zHhu3KZO6hjiOhgOra9sWcSu3+kg0N4UV4WOd5oMMyngh/4yLQTZbWOJJMJhRbry0pY/BWvHk02JDCp1VWa/HxEm8L9EM9F1OYKHH9bGuKIauw8ar19qjaDdk64vO/cUY8z8CyNdEZjwWH2pvje3x5fxAd+XaJjn/E56OcxzF0I+5s+YWr9wOXfWe4xKuGzpq7p0UfJ0GiRGuDAv8sGIo5/bnh2F4LO6RSUxzwBc7BlvvLMDbYFOn9k8cbhzYUDrhXYSQqF2TaE7Brl/8d3MtDPSc2D2qDjDQTWch3QfonYr+mSlPGeXtpjqZVLeG+tBRX3epTx71baU5JmmuLppzL83NXsIhiA7SxUk6FZBuD0hHF+ma1nkl6Z5FPqR9qSSftpNv78nHtK9nyWc1+W4nDrTExVHiZD9xE/ywzNFF4kpBnDUTdxbisJ64PEScmonbNMcy4lpOnO8k7tN7sLwWLOE/fpZR1iADAAA="},"shape":[100],"dtype":"float64","order":"little"}]]}}},"view":{"type":"object","name":"CDSView","id":"p1058","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1059"}}},"glyph":{"type":"object","name":"Line","id":"p1054","attributes":{"x":{"type":"field","field":"x"},"y":{"type":"field","field":"y"},"line_color":"orange","line_width":2,"line_dash":[4,4]}},"nonselection_glyph":{"type":"object","name":"Line","id":"p1055","attributes":{"x":{"type":"field","field":"x"},"y":{"type":"field","field":"y"},"line_color":"orange","line_alpha":0.1,"line_width":2,"line_dash":[4,4]}},"muted_glyph":{"type":"object","name":"Line","id":"p1056","attributes":{"x":{"type":"field","field":"x"},"y":{"type":"field","field":"y"},"line_color":"orange","line_alpha":0.2,"line_width":2,"line_dash":[4,4]}}}}],"toolbar":{"type":"object","name":"Toolbar","id":"p1014","attributes":{"tools":[{"type":"object","name":"PanTool","id":"p1027"},{"type":"object","name":"WheelZoomTool","id":"p1028","attributes":{"renderers":"auto"}},{"type":"object","name":"BoxZoomTool","id":"p1029","attributes":{"overlay":{"type":"object","name":"BoxAnnotation","id":"p1030","attributes":{"syncable":false,"line_color":"black","line_alpha":1.0,"line_width":2,"line_dash":[4,4],"fill_color":"lightgrey","fill_alpha":0.5,"level":"overlay","visible":false,"left":{"type":"number","value":"nan"},"right":{"type":"number","value":"nan"},"top":{"type":"number","value":"nan"},"bottom":{"type":"number","value":"nan"},"left_units":"canvas","right_units":"canvas","top_units":"canvas","bottom_units":"canvas","handles":{"type":"object","name":"BoxInteractionHandles","id":"p1036","attributes":{"all":{"type":"object","name":"AreaVisuals","id":"p1035","attributes":{"fill_color":"white","hover_fill_color":"lightgray"}}}}}}}},{"type":"object","name":"SaveTool","id":"p1037"},{"type":"object","name":"ResetTool","id":"p1038"},{"type":"object","name":"HelpTool","id":"p1039"}]}},"left":[{"type":"object","name":"LinearAxis","id":"p1022","attributes":{"ticker":{"type":"object","name":"BasicTicker","id":"p1023","attributes":{"mantissas":[1,2,5]}},"formatter":{"type":"object","name":"BasicTickFormatter","id":"p1024"},"major_label_policy":{"type":"object","name":"AllLabels","id":"p1025"}}}],"below":[{"type":"object","name":"LinearAxis","id":"p1017","attributes":{"ticker":{"type":"object","name":"BasicTicker","id":"p1018","attributes":{"mantissas":[1,2,5]}},"formatter":{"type":"object","name":"BasicTickFormatter","id":"p1019"},"major_label_policy":{"type":"object","name":"AllLabels","id":"p1020"}}}],"center":[{"type":"object","name":"Grid","id":"p1021","attributes":{"axis":{"id":"p1017"}}},{"type":"object","name":"Grid","id":"p1026","attributes":{"dimension":1,"axis":{"id":"p1022"}}},{"type":"object","name":"Legend","id":"p1049","attributes":{"items":[{"type":"object","name":"LegendItem","id":"p1050","attributes":{"label":{"type":"value","value":"cox(x)"},"renderers":[{"id":"p1046"}]}},{"type":"object","name":"LegendItem","id":"p1060","attributes":{"label":{"type":"value","value":"2*cos(x)"},"renderers":[{"id":"p1057"}],"visible":false}}]}}]}}]}}
+    </script>
+    <script>
+      (function() {
+        const fn = function() {
+          Bokeh.safely(function() {
+            (function(root) {
+              function embed_document(root) {
+              const docs_json = document.getElementById('b156a197-f0d8-4e76-a80b-f85be67e580d').textContent;
+              const render_items = [{"docid":"109bbf95-a8b7-40de-94ba-6ff606cc4488","roots":{"p1006":"f9fae1a1-520c-476e-a2c3-dfa05a91f010"},"root_ids":["p1006"]}];
+              root.Bokeh.embed.embed_items(docs_json, render_items);
+              }
+              if (root.Bokeh !== undefined) {
+                embed_document(root);
+              } else {
+                let attempts = 0;
+                const timer = setInterval(function(root) {
+                  if (root.Bokeh !== undefined) {
+                    clearInterval(timer);
+                    embed_document(root);
+                  } else {
+                    attempts++;
+                    if (attempts > 100) {
+                      clearInterval(timer);
+                      console.log("Bokeh: ERROR: Unable to run BokehJS code because BokehJS library is missing");
+                    }
+                  }
+                }, 10, root)
+              }
+            })(window);
+          });
+        };
+        if (document.readyState != "loading") fn();
+        else document.addEventListener("DOMContentLoaded", fn);
+      })();
+    </script>
+  </body>
+</html>

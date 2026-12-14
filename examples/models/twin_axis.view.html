@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>models/twin_axis.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>models/twin_axis.py</h1>
+<p class="doc">This example demonstrates how to create a plot with two y-axes.</p>
+<p><a href="twin_axis.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/models/twin_axis.py">GitHub で見る</a></p>
+<iframe src="twin_axis.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; This example demonstrates how to create a plot with two y-axes.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.models.ColumnDataSource, bokeh.models.Scatter
+    :refs: :ref:`ug_basic_scatters`, :ref:`ug_basic_axes_twin`
+    :keywords: twin axis, scatter
+
+&#x27;&#x27;&#x27;
+
+from numpy import arange, linspace, pi, sin
+
+from bokeh.document import Document
+from bokeh.embed import file_html
+from bokeh.models import (ColumnDataSource, LinearAxis, PanTool,
+                          Plot, Range1d, Scatter, WheelZoomTool)
+from bokeh.util.browser import view
+
+x = arange(-2*pi, 2*pi, 0.1)
+y = sin(x)
+y2 = linspace(0, 100, len(y))
+
+source = ColumnDataSource(
+    data=dict(x=x, y=y, y2=y2),
+)
+
+plot = Plot(x_range=Range1d(start=-6.5, end=6.5), y_range=Range1d(start=-1.1, end=1.1), min_border=80)
+
+plot.extra_x_ranges = {&quot;qux&quot;: Range1d(start=100, end=0)}
+plot.extra_y_ranges = {&quot;foo&quot;: Range1d(start=0, end=100)}
+
+plot.add_layout(LinearAxis(axis_label=&quot;default range&quot;), &#x27;above&#x27;)
+plot.add_layout(LinearAxis(axis_label=&quot;qux range&quot;, x_range_name=&quot;qux&quot;), &#x27;above&#x27;)
+
+plot.add_layout(LinearAxis(axis_label=&quot;default range&quot;), &#x27;below&#x27;)
+plot.add_layout(LinearAxis(axis_label=&quot;qux range&quot;, x_range_name=&quot;qux&quot;), &#x27;below&#x27;)
+
+plot.add_layout(LinearAxis(axis_label=&quot;default range&quot;), &#x27;left&#x27;)
+plot.add_layout(LinearAxis(axis_label=&quot;foo range&quot;, y_range_name=&quot;foo&quot;), &#x27;left&#x27;)
+
+plot.add_layout(LinearAxis(axis_label=&quot;default range&quot;), &#x27;right&#x27;)
+plot.add_layout(LinearAxis(axis_label=&quot;foo range&quot;, y_range_name=&quot;foo&quot;), &#x27;right&#x27;)
+
+scatter1 = Scatter(x=&quot;x&quot;, y=&quot;y&quot;, fill_color=&quot;red&quot;, size=5, line_color=&quot;black&quot;)
+plot.add_glyph(source, scatter1)
+
+scatter2 = Scatter(x=&quot;x&quot;, y=&quot;y2&quot;, fill_color=&quot;blue&quot;, size=5, line_color=&quot;black&quot;)
+plot.add_glyph(source, scatter2, y_range_name=&quot;foo&quot;)
+
+plot.add_tools(PanTool(), WheelZoomTool())
+
+doc = Document()
+doc.add_root(plot)
+
+if __name__ == &quot;__main__&quot;:
+    doc.validate()
+    filename = &quot;twin_axis.html&quot;
+    with open(filename, &quot;w&quot;) as f:
+        f.write(file_html(doc, title=&quot;Twin Axis Plot&quot;))
+    print(f&quot;Wrote {filename}&quot;)
+    view(filename)
+</code></pre>
+</main>
+</body>
+</html>

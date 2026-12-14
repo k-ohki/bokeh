@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plotting/tap.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>plotting/tap.py</h1>
+<p class="doc">An interactive numerical tap plot based on a simple Python array of data.
+    You can select any datapoint by tapping on it.
+    This highlights that datapoint and displays all other datapoints in a faded color.</p>
+<p><a href="tap.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/plotting/tap.py">GitHub で見る</a></p>
+<iframe src="tap.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; An interactive numerical tap plot based on a simple Python array of data.
+    You can select any datapoint by tapping on it.
+    This highlights that datapoint and displays all other datapoints in a faded color.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure, bokeh.io.show, bokeh.models.TapTool
+    :refs: :ref:`ug_interaction_tools_clicktap`
+    :keywords: circle, tapplot, text, select_one, renderers
+&#x27;&#x27;&#x27;
+
+
+import numpy as np
+
+from bokeh.models import TapTool
+from bokeh.plotting import figure, show
+
+N = 26 * 26
+x, y = np.mgrid[0:101:4, 0:101:4].reshape((2, N))
+text = [str(i) for i in np.arange(N)]
+radii = np.random.random(N) * 0.4 + 1.7
+colors = np.array([(r, g, 150) for r, g in zip(50+2*x, 30+2*y)], dtype=&quot;uint8&quot;)
+
+TOOLS = &quot;crosshair,pan,wheel_zoom,box_zoom,reset,tap,save&quot;
+
+p = figure(title=&quot;Tappy Scatter&quot;, tools=TOOLS)
+
+cr = p.circle(x, y, radius=radii,
+              fill_color=colors, fill_alpha=0.6, line_color=None)
+
+tr = p.text(x, y, text=text, alpha=0.5, text_font_size=&quot;7px&quot;,
+            text_baseline=&quot;middle&quot;, text_align=&quot;center&quot;)
+
+tool = p.select_one(TapTool).renderers = [cr]
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

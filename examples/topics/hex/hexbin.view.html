@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>topics/hex/hexbin.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>topics/hex/hexbin.py</h1>
+<p class="doc">A automatic hexbin plot using randomly selected points. This chart shows
+500 points points from a normal distribution binned into hexagonal tiles. A
+hover tooltip displays information for each tile.</p>
+<p><a href="hexbin.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/topics/hex/hexbin.py">GitHub で見る</a></p>
+<iframe src="hexbin.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A automatic hexbin plot using randomly selected points. This chart shows
+500 points points from a normal distribution binned into hexagonal tiles. A
+hover tooltip displays information for each tile.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.hexbin
+    :refs: :ref:`ug_topics_hex`
+    :keywords: hex, hexbin, hover, tooltip
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.models import HoverTool
+from bokeh.plotting import figure, show
+
+n = 500
+x = 2 + 2*np.random.standard_normal(n)
+y = 2 + 2*np.random.standard_normal(n)
+
+p = figure(title=&quot;Hexbin for 500 points&quot;, match_aspect=True,
+           tools=&quot;wheel_zoom,reset&quot;, background_fill_color=&#x27;#440154&#x27;)
+p.grid.visible = False
+
+r, bins = p.hexbin(x, y, size=0.5, hover_color=&quot;pink&quot;, hover_alpha=0.8)
+
+p.scatter(x, y, color=&quot;white&quot;, size=1)
+
+p.add_tools(HoverTool(
+    tooltips=[(&quot;count&quot;, &quot;@c&quot;), (&quot;(q,r)&quot;, &quot;(@q, @r)&quot;)],
+    mode=&quot;mouse&quot;, point_policy=&quot;follow_mouse&quot;, renderers=[r],
+))
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/data/linked_brushing_subsets.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/data/linked_brushing_subsets.py</h1>
+<p class="doc"></p>
+<p><a href="linked_brushing_subsets.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/data/linked_brushing_subsets.py">GitHub で見る</a></p>
+<iframe src="linked_brushing_subsets.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.layouts import gridplot
+from bokeh.models import BooleanFilter, CDSView, ColumnDataSource
+from bokeh.plotting import figure, show
+
+x = list(range(-20, 21))
+y0 = [abs(xx) for xx in x]
+y1 = [xx**2 for xx in x]
+
+# create a column data source for the plots to share
+source = ColumnDataSource(data=dict(x=x, y0=y0, y1=y1))
+
+# create a view of the source for one plot to use
+view = CDSView(filter=BooleanFilter([True if y &gt; 250 or y &lt; 100 else False for y in y1]))
+
+TOOLS = &quot;box_select,lasso_select,hover,help&quot;
+
+# create a new plot and add a renderer
+left = figure(tools=TOOLS, width=300, height=300, title=None)
+left.scatter(&quot;x&quot;, &quot;y0&quot;, size=10, hover_color=&quot;firebrick&quot;, source=source)
+
+# create another new plot, add a renderer that uses the view of the data source
+right = figure(tools=TOOLS, width=300, height=300, title=None)
+right.scatter(&quot;x&quot;, &quot;y1&quot;, size=10, hover_color=&quot;firebrick&quot;, source=source, view=view)
+
+p = gridplot([[left, right]])
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

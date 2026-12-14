@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>models/basic_plot.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>models/basic_plot.py</h1>
+<p class="doc">A scatter plot of a smooth periodic oscillation. This example demonstrates red
+circle scatter markers with black outlines, using the low-level ``bokeh.models``
+API.</p>
+<p><a href="basic_plot.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/models/basic_plot.py">GitHub で見る</a></p>
+<iframe src="basic_plot.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A scatter plot of a smooth periodic oscillation. This example demonstrates red
+circle scatter markers with black outlines, using the low-level ``bokeh.models``
+API.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.models.Scatter, bokeh.models.Plot, bokeh.models.ColumnDataSource, bokeh.models.LinearAxis, bokeh.models.PanTool, bokeh.models.WheelZoomTool
+    :refs: :ref:`ug_basic_scatters_markers`
+    :keywords: figure, scatter
+
+&#x27;&#x27;&#x27;
+from numpy import arange, pi, sin
+
+from bokeh.document import Document
+from bokeh.embed import file_html
+from bokeh.models import (ColumnDataSource, LinearAxis, PanTool,
+                          Plot, Scatter, WheelZoomTool)
+from bokeh.util.browser import view
+
+x = arange(-2*pi, 2*pi, 0.1)
+y = sin(x)
+
+source = ColumnDataSource(
+    data=dict(x=x, y=y),
+)
+
+plot = Plot(min_border=80)
+
+scatter = Scatter(x=&quot;x&quot;, y=&quot;y&quot;, fill_color=&quot;red&quot;, size=5, line_color=&quot;black&quot;)
+plot.add_glyph(source, scatter)
+
+plot.add_layout(LinearAxis(), &#x27;below&#x27;)
+plot.add_layout(LinearAxis(), &#x27;left&#x27;)
+
+plot.add_tools(PanTool(), WheelZoomTool())
+
+doc = Document()
+doc.add_root(plot)
+
+if __name__ == &quot;__main__&quot;:
+    doc.validate()
+    filename = &quot;basic_plot.html&quot;
+    with open(filename, &quot;w&quot;) as f:
+        f.write(file_html(doc, title=&quot;Basic Glyph Plot&quot;))
+    print(f&quot;Wrote {filename}&quot;)
+    view(filename)
+</code></pre>
+</main>
+</body>
+</html>

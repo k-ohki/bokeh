@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/annotations/legend_two_dimensions.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/annotations/legend_two_dimensions.py</h1>
+<p class="doc">Demonstrates how to modify a ``Legend`` to have multiple columns or rows by setting an
+explicit value for ``ncols`` and ``nrows``.</p>
+<p><a href="legend_two_dimensions.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/annotations/legend_two_dimensions.py">GitHub で見る</a></p>
+<iframe src="legend_two_dimensions.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27;Demonstrates how to modify a ``Legend`` to have multiple columns or rows by setting an
+explicit value for ``ncols`` and ``nrows``.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.line
+    :refs: :ref:`ug_basic_annotations_legends_two_dimensions`
+    :keywords: legend
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.layouts import column
+from bokeh.plotting import figure, show
+
+x = np.linspace(0, 4*np.pi, 100)
+sinx = np.sin(x)
+
+p1 = figure(title=&#x27;Default legend layout&#x27;, width=500, height=300)
+[p1.line(x, (1 + i/20)*sinx, legend_label=f&quot;{1+i/20:.2f}*sin(x)&quot;) for i in range(7)]
+
+p2 = figure(title=&#x27;Legend layout with 2 columns&#x27;, width=500, height=300)
+[p2.line(x, (1 + i/20)*sinx, legend_label=f&quot;{1+i/20:.2f}*sin(x)&quot;) for i in range(7)]
+p2.legend.ncols=2
+
+p3 = figure(title=&#x27;Legend layout with 3 rows&#x27;, width=500, height=300)
+[p3.line(x, (1 + i/20)*sinx, legend_label=f&quot;{1+i/20:.2f}*sin(x)&quot;) for i in range(7)]
+p3.legend.nrows=3
+
+show(column(p1, p2, p3))
+</code></pre>
+</main>
+</body>
+</html>

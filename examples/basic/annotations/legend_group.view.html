@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/annotations/legend_group.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/annotations/legend_group.py</h1>
+<p class="doc"></p>
+<p><a href="legend_group.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/annotations/legend_group.py">GitHub で見る</a></p>
+<iframe src="legend_group.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.models import ColumnDataSource
+from bokeh.plotting import figure, show
+
+orange, blue = &#x27;#ef8a62&#x27;, &#x27;#67a9cf&#x27;
+
+source = ColumnDataSource(dict(
+    x=[1, 2, 3, 4, 5, 6],
+    y=[2, 1, 2, 1, 2, 1],
+    color=[orange, blue, orange, blue, orange, blue],
+    label=[&#x27;hi&#x27;, &#x27;lo&#x27;, &#x27;hi&#x27;, &#x27;lo&#x27;, &#x27;hi&#x27;, &#x27;lo&#x27;],
+))
+
+p = figure(x_range=(0, 7), y_range=(0, 3), height=300, tools=&#x27;save&#x27;)
+
+# legend field matches the column in the source
+p.circle(&#x27;x&#x27;, &#x27;y&#x27;, radius=0.5, color=&#x27;color&#x27;,
+         legend_group=&#x27;label&#x27;, source=source)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

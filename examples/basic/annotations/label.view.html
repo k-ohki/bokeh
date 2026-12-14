@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/annotations/label.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/annotations/label.py</h1>
+<p class="doc">A scatter plot that demonstrates different ways of adding labels.</p>
+<p><a href="label.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/annotations/label.py">GitHub で見る</a></p>
+<iframe src="label.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&quot;&quot;&quot; A scatter plot that demonstrates different ways of adding labels.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.models.ColumnDataSource, bokeh.models.Label, bokeh.plotting.figure.scatter, bokeh.plotting.figure.text
+    :refs: :ref:`ug_basic_annotations_labels`
+    :keywords: scatter, label
+
+&quot;&quot;&quot;
+
+from bokeh.models import ColumnDataSource, Label, Node
+from bokeh.plotting import figure, show
+
+source = ColumnDataSource(data=dict(
+    height=[66, 71, 72, 68, 58, 62],
+    weight=[165, 189, 220, 141, 260, 174],
+    names=[&quot;Mark&quot;, &quot;Amir&quot;, &quot;Matt&quot;, &quot;Greg&quot;, &quot;Owen&quot;, &quot;Juan&quot;],
+))
+
+p = figure(title=&quot;Dist. of 10th Grade Students&quot;, x_range=(140, 275))
+p.xaxis.axis_label = &quot;Weight (lbs)&quot;
+p.yaxis.axis_label = &quot;Height (in)&quot;
+
+p.scatter(x=&quot;weight&quot;, y=&quot;height&quot;, size=8, source=source)
+
+p.text(x=&quot;weight&quot;, y=&quot;height&quot;, text=&quot;names&quot;,
+       x_offset=5, y_offset=5, anchor=&quot;bottom_left&quot;, source=source)
+
+frame_left = Node(target=&quot;frame&quot;, symbol=&quot;left&quot;, offset=5)
+frame_bottom = Node(target=&quot;frame&quot;, symbol=&quot;bottom&quot;, offset=-5)
+
+citation = Label(
+    x=frame_left,
+    y=frame_bottom,
+    anchor=&quot;bottom_left&quot;,
+    text=&quot;Collected by Luke C. 2016-04-01&quot;,
+    padding=10,
+    border_radius=5,
+    border_line_color=&quot;black&quot;, background_fill_color=&quot;white&quot;,
+)
+
+p.add_layout(citation)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

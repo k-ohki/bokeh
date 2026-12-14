@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plotting/multi_scale.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>plotting/multi_scale.py</h1>
+<p class="doc">This example shows a graph with multiple scales on y-axis.
+This can be used to depict values in two different units.</p>
+<p><a href="multi_scale.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/plotting/multi_scale.py">GitHub で見る</a></p>
+<iframe src="multi_scale.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27;This example shows a graph with multiple scales on y-axis.
+This can be used to depict values in two different units.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.line, bokeh.plotting.figure.scatter, bokeh.plotting.figure.add_layout
+    :keywords: scale
+
+&#x27;&#x27;&#x27;
+from bokeh.io import show
+from bokeh.models import LinearAxis, LinearScale, Range1d
+from bokeh.plotting import figure
+
+source = {
+    &quot;t&quot;: [0,  1,   2,    3,     4],
+    &quot;v&quot;: [1, 10, 100, 1000, 10000],
+}
+
+f = figure(y_axis_type=&quot;log&quot;)
+
+f.yaxis.axis_label = &quot;Log&quot;
+f.yaxis.axis_label_text_color = &quot;blue&quot;
+
+f.extra_y_ranges = {&quot;linear&quot;: Range1d(-1000, 20000)}
+f.extra_y_scales = {&quot;linear&quot;: LinearScale()}
+
+ax = LinearAxis(y_range_name=&quot;linear&quot;, axis_label=&quot;Linear&quot;, axis_label_text_color=&quot;red&quot;)
+f.add_layout(ax, &quot;left&quot;)
+
+f.line(x=&quot;t&quot;, y=&quot;v&quot;, line_width=2, source=source, color=&quot;blue&quot;)
+f.scatter(x=&quot;t&quot;, y=&quot;v&quot;, size=5, line_width=2, source=source, color=&quot;blue&quot;)
+
+f.line(x=&quot;t&quot;, y=&quot;v&quot;, line_width=2, source=source, y_range_name=&quot;linear&quot;, color=&quot;red&quot;)
+f.scatter(x=&quot;t&quot;, y=&quot;v&quot;, size=5, line_width=2, source=source, y_range_name=&quot;linear&quot;, color=&quot;red&quot;)
+
+show(f)
+</code></pre>
+</main>
+</body>
+</html>

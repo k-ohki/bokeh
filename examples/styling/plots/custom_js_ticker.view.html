@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>styling/plots/custom_js_ticker.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>styling/plots/custom_js_ticker.py</h1>
+<p class="doc"></p>
+<p><a href="custom_js_ticker.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/styling/plots/custom_js_ticker.py">GitHub で見る</a></p>
+<iframe src="custom_js_ticker.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.models import CustomJSTicker
+from bokeh.plotting import figure, show
+
+xticker = CustomJSTicker(
+    # always three equally spaced ticks
+    major_code=&quot;&quot;&quot;
+        const {start, end} = cb_data.range
+        const interval = (end-start) / 4
+        return [start + interval, start + 2*interval, start + 3*interval]
+    &quot;&quot;&quot;,
+    # minor ticks in between the major ticks
+    minor_code=&quot;&quot;&quot;
+        const {start, end, major_ticks} = cb_data
+        return [
+            (start+major_ticks[0])/2,
+            (major_ticks[0]+major_ticks[1])/2,
+            (major_ticks[1]+major_ticks[2])/2,
+            (major_ticks[2]+end)/2,
+        ]
+    &quot;&quot;&quot;,
+)
+
+yticker = CustomJSTicker(major_code=&quot;return [&#x27;a&#x27;, &#x27;c&#x27;, &#x27;e&#x27;, &#x27;g&#x27;]&quot;)
+
+p = figure(y_range=list(&quot;abcdefg&quot;))
+p.scatter([1, 2, 3, 4, 5], [&quot;a&quot;, &quot;d&quot;, &quot;b&quot;, &quot;f&quot;, &quot;c&quot;], size=30)
+
+p.xaxis.ticker = xticker
+
+# keep the grid lines at all original tick locations
+p.ygrid.ticker = p.yaxis.ticker
+p.yaxis.ticker = yticker
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

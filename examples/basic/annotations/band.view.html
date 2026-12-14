@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/annotations/band.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/annotations/band.py</h1>
+<p class="doc">An interactive numerical band plot based on simple Python array of data.
+    It is a combination of scatter plots and line plots added with a band of covered area.
+    The line passes through the mean of the area covered by the band.</p>
+<p><a href="band.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/annotations/band.py">GitHub で見る</a></p>
+<iframe src="band.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; An interactive numerical band plot based on simple Python array of data.
+    It is a combination of scatter plots and line plots added with a band of covered area.
+    The line passes through the mean of the area covered by the band.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.models.Band, bokeh.models.ColumnDataSource, bokeh.plotting.figure, bokeh.io.show
+    :refs: :ref:`ug_basic_annotations_bands`
+    :keywords: figure, scatter, line, band, layout
+
+&#x27;&#x27;&#x27;
+import numpy as np
+import pandas as pd
+
+from bokeh.models import Band, ColumnDataSource
+from bokeh.plotting import figure, show
+
+# Create some random data
+x = np.random.random(2500) * 140 +20
+y = np.random.normal(size=2500) * 2 + 6 * np.log(x)
+
+df = pd.DataFrame(data=dict(x=x, y=y)).sort_values(by=&quot;x&quot;)
+
+df2 = df.y.rolling(window=300).agg({&quot;y_mean&quot;: &quot;mean&quot;, &quot;y_std&quot;: &quot;std&quot;})
+
+df = pd.concat([df, df2], axis=1)
+df[&quot;lower&quot;] = df.y_mean - df.y_std
+df[&quot;upper&quot;] = df.y_mean + df.y_std
+
+source = ColumnDataSource(df.reset_index())
+
+p = figure(tools=&quot;&quot;, toolbar_location=None, x_range=(40, 160))
+p.title.text = &quot;Rolling Standard Deviation&quot;
+p.xgrid.grid_line_color=None
+p.ygrid.grid_line_alpha=0.5
+
+p.scatter(x=&quot;x&quot;, y=&quot;y&quot;, color=&quot;blue&quot;, marker=&quot;dot&quot;, size=10, alpha=0.4, source=source)
+
+p.line(&quot;x&quot;, &quot;y_mean&quot;, line_dash=(10, 7), line_width=2, source=source)
+
+band = Band(base=&quot;x&quot;, lower=&quot;lower&quot;, upper=&quot;upper&quot;, source=source,
+            fill_alpha=0.3, fill_color=&quot;yellow&quot;, line_color=&quot;black&quot;)
+p.add_layout(band)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

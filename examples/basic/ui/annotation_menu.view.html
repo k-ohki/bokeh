@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/ui/annotation_menu.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/ui/annotation_menu.py</h1>
+<p class="doc"></p>
+<p><a href="annotation_menu.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/ui/annotation_menu.py">GitHub で見る</a></p>
+<iframe src="annotation_menu.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.io import show
+from bokeh.models import BoxSelectTool, CustomJS, Menu, MenuItem
+from bokeh.palettes import Spectral11
+from bokeh.plotting import figure
+
+N = 1000
+x = np.random.random(size=N) * 100
+y = np.random.random(size=N) * 100
+radii = np.random.random(size=N) * 1.5
+colors = np.random.choice(Spectral11, size=N)
+
+plot = figure(active_scroll=&quot;wheel_zoom&quot;)
+cr = plot.circle(x, y, radius=radii, fill_color=colors, fill_alpha=0.6, line_color=None)
+
+box_select = BoxSelectTool(persistent=True)
+plot.add_tools(box_select)
+
+delete_selected = CustomJS(
+    args=dict(renderer=cr),
+    code=&quot;&quot;&quot;
+export default ({renderer}) =&gt; {
+    const {entries} = Bokeh.require(&quot;core/util/object&quot;)
+
+    const {data, selected} = renderer.data_source
+    const indices = new Set(selected.indices)
+
+    const new_data = {}
+    for (const [name, column] of entries(data)) {
+        new_data[name] = column.filter((value, i) =&gt; !indices.has(i))
+    }
+
+    renderer.data_source.data = new_data
+    renderer.data_source.selected.indices = [] // TODO bug in ds update
+}
+    &quot;&quot;&quot;,
+)
+
+change_color = CustomJS(
+    args=dict(renderer=cr),
+    code=&quot;&quot;&quot;
+export default ({renderer}, _menu, {item}) =&gt; {
+    const {data, selected} = renderer.data_source
+    const indices = new Set(selected.indices)
+    const selected_color = item.label
+
+    const fill_color = [...data[&quot;fill_color&quot;]]
+    for (const i of indices) {
+        fill_color[i] = selected_color
+    }
+    renderer.data_source.data = {...data, fill_color}
+}
+    &quot;&quot;&quot;,
+)
+
+change_continuous = CustomJS(
+    args=dict(box_select=box_select),
+    code=&quot;&quot;&quot;
+export default ({box_select}, _obj, {item}) =&gt; {
+    const {continuous} = box_select
+    box_select.continuous = item.checked = !continuous
+}
+    &quot;&quot;&quot;,
+)
+
+invert_selection = CustomJS(
+    args=dict(renderer=cr),
+    code=&quot;&quot;&quot;
+export default ({renderer, overlay}) =&gt; {
+    renderer.selection_manager.invert()
+}
+    &quot;&quot;&quot;,
+)
+
+clear_selection = CustomJS(
+    args=dict(renderer=cr, overlay=box_select.overlay),
+    code=&quot;&quot;&quot;
+export default ({renderer, overlay}) =&gt; {
+    overlay.visible = false
+    renderer.data_source.selected.indices = []
+}
+    &quot;&quot;&quot;,
+)
+
+menu = Menu(
+    items=[
+        MenuItem(
+            label=&quot;Count&quot;,
+            shortcut=&quot;Alt+C&quot;,
+            disabled=True,
+            action=CustomJS(code=&quot;&quot;&quot;console.log(&quot;not implemented&quot;)&quot;&quot;&quot;),
+        ),
+        MenuItem(
+            label=&quot;Delete&quot;,
+            shortcut=&quot;Alt+Shift+D&quot;,
+            icon=&quot;delete&quot;,
+            action=delete_selected,
+        ),
+        None,
+        MenuItem(
+            label=&quot;Choose color&quot;,
+            menu=Menu(
+                stylesheets=[
+                    &quot;\n&quot;.join([f&quot;.color-{color.removeprefix(&#x27;#&#x27;)} {{ background-color: {color}; }}&quot; for color in Spectral11]),
+                    &quot;.bk-label { font-family: monospace; }&quot;,
+                ],
+                items=[
+                    MenuItem(
+                        label=color,
+                        icon=f&quot;.color-{color.removeprefix(&#x27;#&#x27;)}&quot;,
+                        action=change_color,
+                    ) for color in Spectral11
+                ],
+            ),
+        ),
+        None,
+        MenuItem(
+            label=&quot;Continuous selection&quot;,
+            checked=box_select.continuous,
+            action=change_continuous,
+        ),
+        None,
+        MenuItem(
+            icon=&quot;invert_selection&quot;,
+            label=&quot;Invert selection&quot;,
+            action=invert_selection,
+        ),
+        MenuItem(
+            icon=&quot;clear_selection&quot;,
+            label=&quot;Clear selection&quot;,
+            shortcut=&quot;Esc&quot;,
+            action=clear_selection,
+        ),
+    ],
+)
+box_select.overlay.context_menu = menu
+
+show(plot)
+</code></pre>
+</main>
+</body>
+</html>

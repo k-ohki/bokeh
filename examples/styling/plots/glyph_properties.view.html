@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>styling/plots/glyph_properties.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>styling/plots/glyph_properties.py</h1>
+<p class="doc"></p>
+<p><a href="glyph_properties.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/styling/plots/glyph_properties.py">GitHub で見る</a></p>
+<iframe src="glyph_properties.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.plotting import figure, show
+
+p = figure(width=400, height=400)
+r = p.scatter([1,2,3,4,5], [2,5,8,2,7])
+
+glyph = r.glyph
+glyph.size = 60
+glyph.fill_alpha = 0.2
+glyph.line_color = &quot;firebrick&quot;
+glyph.line_dash = [6, 3]
+glyph.line_width = 2
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

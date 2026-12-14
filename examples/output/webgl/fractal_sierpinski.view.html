@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>output/webgl/fractal_sierpinski.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>output/webgl/fractal_sierpinski.py</h1>
+<p class="doc">Sierpinski triangle rendered with WebGL patches.
+
+Recursively subdivides a triangle into smaller triangles, demonstrating
+WebGL-accelerated rendering of many filled polygons.</p>
+<p><a href="fractal_sierpinski.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/output/webgl/fractal_sierpinski.py">GitHub で見る</a></p>
+<iframe src="fractal_sierpinski.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&quot;&quot;&quot;Sierpinski triangle rendered with WebGL patches.
+
+Recursively subdivides a triangle into smaller triangles, demonstrating
+WebGL-accelerated rendering of many filled polygons.
+&quot;&quot;&quot;
+import numpy as np
+
+from bokeh.palettes import Viridis256
+from bokeh.plotting import figure, show
+
+
+def sierpinski(ax, ay, bx, by, cx, cy, depth, max_depth, xs, ys, colors):
+    &quot;&quot;&quot;Recursively generate Sierpinski triangle patches.&quot;&quot;&quot;
+    if depth &gt;= max_depth:
+        xs.append([ax, bx, cx])
+        ys.append([ay, by, cy])
+        # Color by depth and position
+        idx = int(((ax + bx + cx) / 3 + 1) / 2 * 200 + depth * 10) % 256
+        colors.append(Viridis256[idx])
+        return
+
+    # Midpoints
+    abx, aby = (ax + bx) / 2, (ay + by) / 2
+    bcx, bcy = (bx + cx) / 2, (by + cy) / 2
+    acx, acy = (ax + cx) / 2, (ay + cy) / 2
+
+    # Three sub-triangles (skip the middle one to create the hole)
+    sierpinski(ax, ay, abx, aby, acx, acy, depth + 1, max_depth, xs, ys, colors)
+    sierpinski(abx, aby, bx, by, bcx, bcy, depth + 1, max_depth, xs, ys, colors)
+    sierpinski(acx, acy, bcx, bcy, cx, cy, depth + 1, max_depth, xs, ys, colors)
+
+
+xs, ys, colors = [], [], []
+sierpinski(-1, 0, 1, 0, 0, np.sqrt(3), 0, 9, xs, ys, colors)
+
+p = figure(
+    title=f&quot;Sierpinski Triangle ({len(xs)} patches, WebGL)&quot;,
+    width=800, height=700,
+    output_backend=&quot;webgl&quot;,
+    match_aspect=True,
+    tools=&quot;pan,wheel_zoom,reset&quot;,
+)
+p.patches(xs=xs, ys=ys, fill_color=colors, line_color=None, fill_alpha=0.9)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

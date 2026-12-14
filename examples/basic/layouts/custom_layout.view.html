@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/layouts/custom_layout.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/layouts/custom_layout.py</h1>
+<p class="doc"></p>
+<p><a href="custom_layout.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/layouts/custom_layout.py">GitHub で見る</a></p>
+<iframe src="custom_layout.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.plotting import figure, show
+
+template = &quot;&quot;&quot;
+{% block preamble %}
+&lt;style&gt;
+* { box-sizing: border-box; }
+.plots { display: flex; flex-direction: row; width: 100%; }
+.p { width: 33.3%; padding: 50px; }
+.p:nth-child(1) { background-color: red; }
+.p:nth-child(2) { background-color: green; }
+.p:nth-child(3) { background-color: blue; }
+&lt;/style&gt;
+{% endblock %}
+{% block body %}
+&lt;body style=&quot;background-color: lightgray;&quot;&gt;
+    {{ self.inner_body() }}
+&lt;/body&gt;
+{% endblock %}
+{% block contents %}
+&lt;div&gt;
+&lt;p&gt;This example shows how different Bokeh Document roots may be embedded in custom
+templates. The individual plots were embedded in divs using the embed macro:
+
+&lt;pre&gt;
+    &amp;lt;div class=&quot;p&quot;&amp;gt;&amp;#123;&amp;#123; embed(roots.p0) &amp;#125;&amp;#125;&amp;lt;/div&amp;gt;
+    &amp;lt;div class=&quot;p&quot;&amp;gt;&amp;#123;&amp;#123; embed(roots.p1) &amp;#125;&amp;#125;&amp;lt;/div&amp;gt;
+    &amp;lt;div class=&quot;p&quot;&amp;gt;&amp;#123;&amp;#123; embed(roots.p2) &amp;#125;&amp;#125;&amp;lt;/div&amp;gt;
+&lt;/pre&gt;
+
+And the divs are styled using standard CSS in the template:
+
+&lt;pre&gt;
+    .p { width: 33.3%; padding: 50px; }
+    .p:nth-child(1) { background-color: red; }
+    .p:nth-child(2) { background-color: green; }
+    .p:nth-child(3) { background-color: blue; }
+&lt;/pre&gt;
+&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;plots&quot;&gt;
+    &lt;div class=&quot;p&quot;&gt;{{ embed(roots.p0) }}&lt;/div&gt;
+    &lt;div class=&quot;p&quot;&gt;{{ embed(roots.p1) }}&lt;/div&gt;
+    &lt;div class=&quot;p&quot;&gt;{{ embed(roots.p2) }}&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+{% endblock %}
+&quot;&quot;&quot;
+
+x = [1, 2, 3]
+y = [1, 2, 3]
+
+p0 = figure(name=&quot;p0&quot;, sizing_mode=&quot;scale_width&quot;)
+p0.scatter(x, y, size=20, fill_color=&quot;red&quot;)
+p1 = figure(name=&quot;p1&quot;, sizing_mode=&quot;scale_width&quot;)
+p1.scatter(x, y, size=20, fill_color=&quot;green&quot;)
+p2 = figure(name=&quot;p2&quot;, sizing_mode=&quot;scale_width&quot;)
+p2.scatter(x, y, size=20, fill_color=&quot;blue&quot;)
+
+show([p0, p1, p2], template=template)
+</code></pre>
+</main>
+</body>
+</html>

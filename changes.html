@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>変更点</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="index.html">Bokeh 軽量・高速版</a>
+<nav><a href="usage.html">使い方</a><a href="changes.html">変更点</a><a href="index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>上流（Bokeh 3.10.2）からの変更点</h1>
+<h2>追加・変更した機能</h2>
+<ul>
+<li><code>Line.decimation</code>（<code>"none"</code> / <code>"minmax"</code>）: 画面のピクセル列単位の min-max 間引き</li>
+<li><code>SpatialIndex</code> のツリーを、最初の空間クエリまで構築しない</li>
+<li><code>Line</code> の当たり判定（hover など）: x（<code>vline</code> では y）が単調なデータでは、二分探索で近くの線分だけを調べる。結果は全走査と同じ</li>
+<li><code>show()</code> の追加引数を <code>save()</code> に渡す</li>
+<li>静的 JS の置き場所を <code>bokeh/server/static</code> から <code>bokeh/static</code> に移動</li>
+</ul>
+<h2>削除した機能</h2>
+<table>
+<thead>
+<tr>
+<th>区分</th>
+<th>削除したもの</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>サーバー / ノートブック</td>
+<td><code>bokeh serve</code>・<code>bokeh</code> CLI、<code>bokeh.server</code>/<code>client</code>/<code>application</code>/<code>protocol</code>、Jupyter 連携（<code>output_notebook</code>、<code>push_notebook</code>）、<code>server_document</code> などのサーバー埋め込み、Document のセッションコールバック、BokehJS の WebSocket クライアント</td>
+</tr>
+<tr>
+<td>UI</td>
+<td>widgets 全般（Button、Slider、Select、TextInput など）と DataTable（<code>bokeh-widgets</code> / <code>bokeh-tables</code> バンドル）</td>
+</tr>
+<tr>
+<td>地図</td>
+<td>GMapPlot、タイル（<code>add_tile</code>、<code>TileRenderer</code>、xyzservices）、Cartopy 連携（<code>coastlines()</code> など）</td>
+</tr>
+<tr>
+<td>その他</td>
+<td>GraphRenderer（<code>from_networkx</code>）、Ajax/ServerSent/GeoJSON データソース、<code>bokeh.sampledata</code>、ツールバーのロゴ、非推奨 API（<code>p.x()</code> などのマーカー別メソッド、<code>circle(size=)</code> など）</td>
+</tr>
+</tbody>
+</table>
+<p>あわせて、Python が出力する HTML の既定の読み込み方法を <code>inline</code> に変えた（上流の CDN にはこのリポジトリの BokehJS がないため）。
+<code>Plot.hidpi</code> は非推奨扱いをやめて残している（<code>hidpi=False</code> で PNG 出力の縁が画素ぴったりになる）。</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>styling/plots/hatch_grid_band.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>styling/plots/hatch_grid_band.py</h1>
+<p class="doc">A simple line plot demonstrating hatched patterns for grid bands.</p>
+<p><a href="hatch_grid_band.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/styling/plots/hatch_grid_band.py">GitHub で見る</a></p>
+<iframe src="hatch_grid_band.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A simple line plot demonstrating hatched patterns for grid bands.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.line, bokeh.models.Grid
+    :refs: :ref:`ug_styling_plots_grid_bands`
+    :keywords: hatching, grid band
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.plotting import figure, show
+
+x = np.linspace(0, 6*np.pi, 100)
+y = np.sin(x)
+
+p = figure(height=250, sizing_mode=&quot;stretch_width&quot;,
+           x_range=(0, 6*np.pi), tools=&quot;&quot;, toolbar_location=None)
+
+p.line(x, y)
+
+ticks = np.linspace(0, 6*np.pi, 13)
+p.xaxis.ticker = ticks
+p.xgrid.ticker = ticks[1::2]
+
+labels = [&quot;π/2&quot;, &quot;π&quot;, &quot;3π/2&quot;, &quot;2π&quot;, &quot;5π/2&quot;, &quot;3π&quot;, &quot;7π/2&quot;, &quot;4π&quot;, &quot;9π/2&quot;, &quot;5π&quot;,  &quot;11π/2&quot;, &quot;6π&quot;]
+p.xaxis.major_label_overrides = dict(zip(ticks[1:], labels))
+
+p.ygrid.grid_line_color = None
+
+p.xgrid.band_hatch_pattern = &quot;/&quot;
+p.xgrid.band_hatch_alpha = 0.6
+p.xgrid.band_hatch_color = &quot;lightgrey&quot;
+p.xgrid.band_hatch_weight = 0.5
+p.xgrid.band_hatch_scale = 10
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

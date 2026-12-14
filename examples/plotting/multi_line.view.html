@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plotting/multi_line.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>plotting/multi_line.py</h1>
+<p class="doc">This example shows how to plot multiple lines with the `multi_line` call.</p>
+<p><a href="multi_line.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/plotting/multi_line.py">GitHub で見る</a></p>
+<iframe src="multi_line.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27;This example shows how to plot multiple lines with the `multi_line` call.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.multi_line, bokeh.models.HoverTool, bokeh.models.TapTool
+    :refs: :ref:`ug_basic_lines_multi`
+    :keywords: multi_line, HoverTool, TapTool
+
+&#x27;&#x27;&#x27;
+
+from collections import defaultdict
+
+import numpy as np
+from scipy.stats import norm
+
+from bokeh.layouts import gridplot
+from bokeh.models import HoverTool, TapTool
+from bokeh.palettes import Viridis6
+from bokeh.plotting import figure, show
+
+mass_spec = defaultdict(list)
+
+RT_x = np.linspace(118, 123, num=50)
+norm_dist = norm(loc=120.4).pdf(RT_x)
+
+# Generate several gaussian distributions and spectral lines
+for scale, mz in [(1.0, 83), (0.9, 55), (0.6, 98), (0.4, 43), (0.2, 39), (0.12, 29)]:
+    mass_spec[&quot;RT&quot;].append(RT_x)
+    mass_spec[&quot;RT_intensity&quot;].append(norm_dist * scale)
+    mass_spec[&quot;MZ&quot;].append([mz, mz])
+    mass_spec[&quot;MZ_intensity&quot;].append([0, scale])
+    mass_spec[&#x27;MZ_tip&#x27;].append(mz)
+    mass_spec[&#x27;Intensity_tip&#x27;].append(scale)
+
+mass_spec[&#x27;color&#x27;] = Viridis6
+
+figure_opts = dict(width=450, height=300)
+hover_opts = dict(
+    tooltips=[(&#x27;MZ&#x27;, &#x27;@MZ_tip&#x27;), (&#x27;Rel Intensity&#x27;, &#x27;@Intensity_tip&#x27;)],
+    show_arrow=False,
+    line_policy=&#x27;next&#x27;,
+)
+line_opts = dict(
+    line_width=5, line_color=&#x27;color&#x27;, line_alpha=0.6,
+    hover_line_color=&#x27;color&#x27;, hover_line_alpha=1.0,
+    source=mass_spec,
+)
+
+rt_plot = figure(tools=[HoverTool(**hover_opts), TapTool()], **figure_opts)
+rt_plot.multi_line(xs=&#x27;RT&#x27;, ys=&#x27;RT_intensity&#x27;, legend_field=&quot;Intensity_tip&quot;, **line_opts)
+rt_plot.xaxis.axis_label = &quot;Retention Time (sec)&quot;
+rt_plot.yaxis.axis_label = &quot;Intensity&quot;
+
+mz_plot = figure(tools=[HoverTool(**hover_opts), TapTool()], **figure_opts)
+mz_plot.multi_line(xs=&#x27;MZ&#x27;, ys=&#x27;MZ_intensity&#x27;, legend_field=&quot;Intensity_tip&quot;, **line_opts)
+mz_plot.legend.location = &quot;top_center&quot;
+mz_plot.xaxis.axis_label = &quot;MZ&quot;
+mz_plot.yaxis.axis_label = &quot;Intensity&quot;
+
+show(gridplot([[rt_plot, mz_plot]]))
+</code></pre>
+</main>
+</body>
+</html>

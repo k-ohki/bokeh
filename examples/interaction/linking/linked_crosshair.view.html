@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/linking/linked_crosshair.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/linking/linked_crosshair.py</h1>
+<p class="doc"></p>
+<p><a href="linked_crosshair.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/linking/linked_crosshair.py">GitHub で見る</a></p>
+<iframe src="linked_crosshair.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from random import random
+
+from bokeh.layouts import row
+from bokeh.models import CrosshairTool, Span
+from bokeh.plotting import figure, show
+
+x = [random() * 10 for _ in range(200)]
+y = [random() * 10 for _ in range(200)]
+
+width = Span(dimension=&quot;width&quot;, line_dash=&quot;dashed&quot;, line_width=2)
+height = Span(dimension=&quot;height&quot;, line_dash=&quot;dotted&quot;, line_width=2)
+
+p1 = figure(height=400, width=400, x_range=(0, 10), y_range=(0, 10),
+            tools=&quot;hover&quot;, toolbar_location=None)
+p1.add_tools(CrosshairTool(overlay=[width, height]))
+p1.circle(x, y, radius=0.2, alpha=0.3, hover_alpha=1.0)
+
+p2 = figure(height=400, width=250, x_range=(0, 10), y_range=(0, 10),
+            tools=&quot;hover&quot;, toolbar_location=None)
+p2.add_tools(CrosshairTool(overlay=[width, height]))
+p2.circle(x, y, radius=0.2, alpha=0.3, hover_alpha=1.0)
+
+show(row(p1, p2))
+</code></pre>
+</main>
+</body>
+</html>

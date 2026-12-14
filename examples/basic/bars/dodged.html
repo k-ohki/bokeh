@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>dodged</title>
+    <style>
+      html, body {
+        box-sizing: border-box;
+        display: flow-root;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+    </style>
+<script src="../../../static/js/bokeh.min.js"></script>
+<script>
+Bokeh.set_log_level("info");
+</script>
+  </head>
+  <body>
+    <div id="bc39e2b9-b0ae-4626-8cbf-e1de155f4021" data-root-id="p1009" style="display: contents;"></div>
+  
+    <script type="application/json" id="f2e36eac-9793-4192-b880-34343257d79c">
+      {"14794ad7-d384-4e05-85cd-57ec3fe87eb2":{"version":"3.10.2+kohki.1","title":"Bokeh Application","config":{"type":"object","name":"DocumentConfig","id":"p1060","attributes":{"notifications":{"type":"object","name":"Notifications","id":"p1061"}}},"roots":[{"type":"object","name":"Figure","id":"p1009","attributes":{"height":350,"x_range":{"type":"object","name":"FactorRange","id":"p1019","attributes":{"factors":["Apples","Pears","Nectarines","Plums","Grapes","Strawberries"],"range_padding":0.1}},"y_range":{"type":"object","name":"Range1d","id":"p1020","attributes":{"end":10}},"x_scale":{"type":"object","name":"CategoricalScale","id":"p1021"},"y_scale":{"type":"object","name":"LinearScale","id":"p1022"},"title":{"type":"object","name":"Title","id":"p1012","attributes":{"text":"Fruit Counts by Year"}},"renderers":[{"type":"object","name":"GlyphRenderer","id":"p1037","attributes":{"data_source":{"type":"object","name":"ColumnDataSource","id":"p1006","attributes":{"selected":{"type":"object","name":"Selection","id":"p1007","attributes":{"indices":[],"line_indices":[]}},"selection_policy":{"type":"object","name":"UnionRenderers","id":"p1008"},"data":{"type":"map","entries":[["fruits",["Apples","Pears","Nectarines","Plums","Grapes","Strawberries"]],["2015",[2,1,4,3,2,4]],["2016",[5,3,3,2,4,6]],["2017",[3,2,4,4,5,3]]]}}},"view":{"type":"object","name":"CDSView","id":"p1038","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1039"}}},"glyph":{"type":"object","name":"VBar","id":"p1034","attributes":{"x":{"type":"field","field":"fruits","transform":{"type":"object","name":"Dodge","id":"p1033","attributes":{"value":-0.25,"range":{"id":"p1019"}}}},"width":{"type":"value","value":0.2},"top":{"type":"field","field":"2015"},"line_color":{"type":"value","value":"#c9d9d3"},"fill_color":{"type":"value","value":"#c9d9d3"},"hatch_color":{"type":"value","value":"#c9d9d3"}}},"nonselection_glyph":{"type":"object","name":"VBar","id":"p1035","attributes":{"x":{"type":"field","field":"fruits","transform":{"id":"p1033"}},"width":{"type":"value","value":0.2},"top":{"type":"field","field":"2015"},"line_color":{"type":"value","value":"#c9d9d3"},"line_alpha":{"type":"value","value":0.1},"fill_color":{"type":"value","value":"#c9d9d3"},"fill_alpha":{"type":"value","value":0.1},"hatch_color":{"type":"value","value":"#c9d9d3"},"hatch_alpha":{"type":"value","value":0.1}}},"muted_glyph":{"type":"object","name":"VBar","id":"p1036","attributes":{"x":{"type":"field","field":"fruits","transform":{"id":"p1033"}},"width":{"type":"value","value":0.2},"top":{"type":"field","field":"2015"},"line_color":{"type":"value","value":"#c9d9d3"},"line_alpha":{"type":"value","value":0.2},"fill_color":{"type":"value","value":"#c9d9d3"},"fill_alpha":{"type":"value","value":0.2},"hatch_color":{"type":"value","value":"#c9d9d3"},"hatch_alpha":{"type":"value","value":0.2}}}}},{"type":"object","name":"GlyphRenderer","id":"p1046","attributes":{"data_source":{"id":"p1006"},"view":{"type":"object","name":"CDSView","id":"p1047","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1048"}}},"glyph":{"type":"object","name":"VBar","id":"p1043","attributes":{"x":{"type":"field","field":"fruits","transform":{"type":"object","name":"Dodge","id":"p1042","attributes":{"range":{"id":"p1019"}}}},"width":{"type":"value","value":0.2},"top":{"type":"field","field":"2016"},"line_color":{"type":"value","value":"#718dbf"},"fill_color":{"type":"value","value":"#718dbf"},"hatch_color":{"type":"value","value":"#718dbf"}}},"nonselection_glyph":{"type":"object","name":"VBar","id":"p1044","attributes":{"x":{"type":"field","field":"fruits","transform":{"id":"p1042"}},"width":{"type":"value","value":0.2},"top":{"type":"field","field":"2016"},"line_color":{"type":"value","value":"#718dbf"},"line_alpha":{"type":"value","value":0.1},"fill_color":{"type":"value","value":"#718dbf"},"fill_alpha":{"type":"value","value":0.1},"hatch_color":{"type":"value","value":"#718dbf"},"hatch_alpha":{"type":"value","value":0.1}}},"muted_glyph":{"type":"object","name":"VBar","id":"p1045","attributes":{"x":{"type":"field","field":"fruits","transform":{"id":"p1042"}},"width":{"type":"value","value":0.2},"top":{"type":"field","field":"2016"},"line_color":{"type":"value","value":"#718dbf"},"line_alpha":{"type":"value","value":0.2},"fill_color":{"type":"value","value":"#718dbf"},"fill_alpha":{"type":"value","value":0.2},"hatch_color":{"type":"value","value":"#718dbf"},"hatch_alpha":{"type":"value","value":0.2}}}}},{"type":"object","name":"GlyphRenderer","id":"p1054","attributes":{"data_source":{"id":"p1006"},"view":{"type":"object","name":"CDSView","id":"p1055","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1056"}}},"glyph":{"type":"object","name":"VBar","id":"p1051","attributes":{"x":{"type":"field","field":"fruits","transform":{"type":"object","name":"Dodge","id":"p1050","attributes":{"value":0.25,"range":{"id":"p1019"}}}},"width":{"type":"value","value":0.2},"top":{"type":"field","field":"2017"},"line_color":{"type":"value","value":"#e84d60"},"fill_color":{"type":"value","value":"#e84d60"},"hatch_color":{"type":"value","value":"#e84d60"}}},"nonselection_glyph":{"type":"object","name":"VBar","id":"p1052","attributes":{"x":{"type":"field","field":"fruits","transform":{"id":"p1050"}},"width":{"type":"value","value":0.2},"top":{"type":"field","field":"2017"},"line_color":{"type":"value","value":"#e84d60"},"line_alpha":{"type":"value","value":0.1},"fill_color":{"type":"value","value":"#e84d60"},"fill_alpha":{"type":"value","value":0.1},"hatch_color":{"type":"value","value":"#e84d60"},"hatch_alpha":{"type":"value","value":0.1}}},"muted_glyph":{"type":"object","name":"VBar","id":"p1053","attributes":{"x":{"type":"field","field":"fruits","transform":{"id":"p1050"}},"width":{"type":"value","value":0.2},"top":{"type":"field","field":"2017"},"line_color":{"type":"value","value":"#e84d60"},"line_alpha":{"type":"value","value":0.2},"fill_color":{"type":"value","value":"#e84d60"},"fill_alpha":{"type":"value","value":0.2},"hatch_color":{"type":"value","value":"#e84d60"},"hatch_alpha":{"type":"value","value":0.2}}}}}],"toolbar":{"type":"object","name":"Toolbar","id":"p1018"},"toolbar_location":null,"left":[{"type":"object","name":"LinearAxis","id":"p1028","attributes":{"ticker":{"type":"object","name":"BasicTicker","id":"p1029","attributes":{"mantissas":[1,2,5]}},"formatter":{"type":"object","name":"BasicTickFormatter","id":"p1030"},"major_label_policy":{"type":"object","name":"AllLabels","id":"p1031"}}}],"below":[{"type":"object","name":"CategoricalAxis","id":"p1023","attributes":{"ticker":{"type":"object","name":"CategoricalTicker","id":"p1024"},"formatter":{"type":"object","name":"CategoricalTickFormatter","id":"p1025"},"major_label_policy":{"type":"object","name":"AllLabels","id":"p1026"}}}],"center":[{"type":"object","name":"Grid","id":"p1027","attributes":{"axis":{"id":"p1023"},"grid_line_color":null}},{"type":"object","name":"Grid","id":"p1032","attributes":{"dimension":1,"axis":{"id":"p1028"}}},{"type":"object","name":"Legend","id":"p1040","attributes":{"location":"top_left","orientation":"horizontal","items":[{"type":"object","name":"LegendItem","id":"p1041","attributes":{"label":{"type":"value","value":"2015"},"renderers":[{"id":"p1037"}]}},{"type":"object","name":"LegendItem","id":"p1049","attributes":{"label":{"type":"value","value":"2016"},"renderers":[{"id":"p1046"}]}},{"type":"object","name":"LegendItem","id":"p1057","attributes":{"label":{"type":"value","value":"2017"},"renderers":[{"id":"p1054"}]}}]}}]}}]}}
+    </script>
+    <script>
+      (function() {
+        const fn = function() {
+          Bokeh.safely(function() {
+            (function(root) {
+              function embed_document(root) {
+              const docs_json = document.getElementById('f2e36eac-9793-4192-b880-34343257d79c').textContent;
+              const render_items = [{"docid":"14794ad7-d384-4e05-85cd-57ec3fe87eb2","roots":{"p1009":"bc39e2b9-b0ae-4626-8cbf-e1de155f4021"},"root_ids":["p1009"]}];
+              root.Bokeh.embed.embed_items(docs_json, render_items);
+              }
+              if (root.Bokeh !== undefined) {
+                embed_document(root);
+              } else {
+                let attempts = 0;
+                const timer = setInterval(function(root) {
+                  if (root.Bokeh !== undefined) {
+                    clearInterval(timer);
+                    embed_document(root);
+                  } else {
+                    attempts++;
+                    if (attempts > 100) {
+                      clearInterval(timer);
+                      console.log("Bokeh: ERROR: Unable to run BokehJS code because BokehJS library is missing");
+                    }
+                  }
+                }, 10, root)
+              }
+            })(window);
+          });
+        };
+        if (document.readyState != "loading") fn();
+        else document.addEventListener("DOMContentLoaded", fn);
+      })();
+    </script>
+  </body>
+</html>

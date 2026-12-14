@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/layouts/tabs_scrollable.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/layouts/tabs_scrollable.py</h1>
+<p class="doc">Example demonstrating scrollable tabs when there are many tabs.</p>
+<p><a href="tabs_scrollable.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/layouts/tabs_scrollable.py">GitHub で見る</a></p>
+<iframe src="tabs_scrollable.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&quot;&quot;&quot; Example demonstrating scrollable tabs when there are many tabs.
+&quot;&quot;&quot;
+from math import ceil
+
+from bokeh.models import TabPanel
+from bokeh.models.layouts import Tabs
+from bokeh.palettes import Inferno256
+from bokeh.plotting import figure, show
+
+N = 20
+step = ceil(len(Inferno256)/N)
+
+tab_panels = []
+
+for i in range(N):
+    p = figure(width=400, height=400, title=f&quot;Plot {i+1}&quot;)
+    p.scatter(
+        [1, 2, 3, 4, 5], [i+1, i+2, i+3, i+4, i+5],
+        size=20, color=Inferno256[(N-1-i)*step], alpha=0.5, marker=&quot;circle&quot;,
+    )
+
+    tab = TabPanel(child=p, title=f&quot;Tab {i+1}&quot;)
+    tab_panels.append(tab)
+
+tabs = Tabs(tabs=tab_panels, width=600, resizable=True)
+
+show(tabs)
+</code></pre>
+</main>
+</body>
+</html>

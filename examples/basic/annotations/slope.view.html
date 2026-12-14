@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/annotations/slope.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/annotations/slope.py</h1>
+<p class="doc">A marker plot that demonstrates a slope.</p>
+<p><a href="slope.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/annotations/slope.py">GitHub で見る</a></p>
+<iframe src="slope.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A marker plot that demonstrates a slope.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.models.Slope, bokeh.plotting.figure.scatter
+    :refs: :ref:`ug_basic_annotations_slope`
+    :keywords: slope
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.models import Slope
+from bokeh.palettes import Sunset10
+from bokeh.plotting import figure, show
+
+# linear equation parameters
+slope, intercept = 2, 10
+
+x = np.arange(0, 20, 0.2)
+y = slope * x + intercept + np.random.normal(0, 4, 100)
+
+blue, yellow = Sunset10[0], Sunset10[5]
+
+p = figure(width=600, height=600, x_axis_label=&#x27;x&#x27;, y_axis_label=&#x27;y&#x27;,
+           background_fill_color=&quot;#fafafa&quot;)
+p.y_range.start = 0
+
+p.scatter(x, y, size=8, alpha=0.8, fill_color=yellow, line_color=&quot;black&quot;)
+
+slope = Slope(gradient=slope, y_intercept=intercept,
+              line_color=blue, line_dash=&#x27;dashed&#x27;, line_width=4)
+
+p.add_layout(slope)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

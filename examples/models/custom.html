@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Demonstration of user-defined models</title>
+    <style>
+      html, body {
+        box-sizing: border-box;
+        display: flow-root;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+    </style>
+<script src="../../static/js/bokeh.min.js"></script>
+<script>
+Bokeh.set_log_level("info");
+</script>
+<script>
+(function(root, factory) {
+    factory(root["Bokeh"]);
+})(this, function(Bokeh) {
+  let define;
+  return (function outer(modules, entry) {
+  if (Bokeh != null) {
+    return Bokeh.register_plugin(modules, entry);
+  } else {
+    throw new Error("Cannot find Bokeh. You have to load it prior to loading plugins.");
+  }
+})
+({
+  "custom/main": function(require, module, exports) {
+    const models = {
+      "MyPlot": require("custom/my_plot").MyPlot,
+"Popup": require("custom/popup").Popup
+    };
+    require("base").register_models(models);
+    module.exports = models;
+  },
+  "43fb69c6abfaaf2cc217a39eed45dde6e611fe2c4337a2bf91214c3d42c442a2": function(require, module, exports) {
+(function() {
+  const head = document.getElementsByTagName('head')[0];
+  const style = document.createElement('style');
+  style.type = 'text/css';
+  const css = "";
+  if (style.styleSheet) {
+    style.styleSheet.cssText = css;
+  } else {
+    style.appendChild(document.createTextNode(css));
+  }
+  head.appendChild(style);
+}());
+
+},
+"941b27026053c95986c9b9f9e53ee9fff0ec86b8cf3aa566fcc139ca260d9f36": function(require, module, exports) {
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.popup = popup;
+function popup(message) {
+    window.alert(message);
+}
+//# sourceMappingURL=popup_helper.js.map
+},
+"custom/my_plot": function(require, module, exports) {
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.MyPlot = exports.MyPlotView = void 0;
+const plot_1 = require("models/plots/plot");
+require("43fb69c6abfaaf2cc217a39eed45dde6e611fe2c4337a2bf91214c3d42c442a2");
+class MyPlotView extends plot_1.PlotView {
+    render() {
+        super.render();
+        this.el.classList.add("bk-my-plot");
+        const angle = `${this.model.gradient_angle}deg`;
+        let offset = 0;
+        const colors = [];
+        const step = this.model.gradient_step;
+        for (const color of this.model.gradient_colors) {
+            colors.push(`${color} ${offset}px`);
+            offset += step;
+            colors.push(`${color} ${offset}px`);
+        }
+        this.el.style.backgroundImage = `repeating-linear-gradient(${angle}, ${colors.join(', ')})`;
+    }
+}
+exports.MyPlotView = MyPlotView;
+class MyPlot extends plot_1.Plot {
+    static {
+        this.prototype.default_view = MyPlotView;
+        this.define(({ Float, Str, List }) => ({
+            gradient_angle: [Float, 0],
+            gradient_step: [Float, 20],
+            gradient_colors: [List(Str), ["white", "lightgray"]],
+        }));
+        this.override({
+            background_fill_alpha: 0.0,
+            border_fill_alpha: 0.0,
+        });
+    }
+}
+exports.MyPlot = MyPlot;
+//# sourceMappingURL=custom.py:MyPlot.js.map
+},
+"custom/popup": function(require, module, exports) {
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.Popup = void 0;
+const model_1 = require("model");
+const templating_1 = require("core/util/templating");
+const popup_helper_1 = require("941b27026053c95986c9b9f9e53ee9fff0ec86b8cf3aa566fcc139ca260d9f36");
+class Popup extends model_1.Model {
+    constructor(attrs) {
+        super(attrs);
+    }
+    static {
+        this.define(({ Str }) => ({
+            message: [Str, ""]
+        }));
+    }
+    execute(_, { source }) {
+        for (const i of source.selected.indices) {
+            const message = (0, templating_1.replace_placeholders)(this.message, source, i);
+            (0, popup_helper_1.popup)(message.toString());
+        }
+    }
+}
+exports.Popup = Popup;
+//# sourceMappingURL=popup.js.map
+}
+}, "custom/main");
+;
+});
+
+</script>
+  </head>
+  <body>
+    <div id="eda00e33-1dd8-4bf2-bdc4-d179b5084e47" data-root-id="p1009" style="display: contents;"></div>
+  
+    <script type="application/json" id="e2a3f4c1-905b-4a71-8e32-bca46e31fc4c">
+      {"7b70dec4-6223-46ea-aa2e-af7c0c63a4a8":{"version":"3.10.2+kohki.1","title":"Bokeh Application","config":{"type":"object","name":"DocumentConfig","id":"p1032","attributes":{"notifications":{"type":"object","name":"Notifications","id":"p1033"}}},"roots":[{"type":"object","name":"MyPlot","id":"p1009","attributes":{"x_range":{"type":"object","name":"DataRange1d","id":"p1010"},"y_range":{"type":"object","name":"DataRange1d","id":"p1011"},"x_scale":{"type":"object","name":"LinearScale","id":"p1012"},"y_scale":{"type":"object","name":"LinearScale","id":"p1013"},"title":{"type":"object","name":"Title","id":"p1014"},"renderers":[{"type":"object","name":"GlyphRenderer","id":"p1017","attributes":{"data_source":{"type":"object","name":"ColumnDataSource","id":"p1006","attributes":{"selected":{"type":"object","name":"Selection","id":"p1007","attributes":{"indices":[],"line_indices":[]}},"selection_policy":{"type":"object","name":"UnionRenderers","id":"p1008"},"data":{"type":"map","entries":[["x",[1,2,3,4,4,5,5]],["y",[5,4,3,2,2.1,1,1.1]],["color",["rgb(0, 100, 120)","green","blue","#2c7fb8","#2c7fb8","rgba(120, 230, 150, 0.5)","rgba(120, 230, 150, 0.5)"]]]}}},"view":{"type":"object","name":"CDSView","id":"p1018","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1019"}}},"glyph":{"type":"object","name":"Circle","id":"p1016","attributes":{"x":{"type":"field","field":"x"},"y":{"type":"field","field":"y"},"radius":{"type":"value","value":0.2},"fill_color":{"type":"field","field":"color"}}}}}],"toolbar":{"type":"object","name":"Toolbar","id":"p1015","attributes":{"tools":[{"type":"object","name":"PanTool","id":"p1030"},{"type":"object","name":"WheelZoomTool","id":"p1031","attributes":{"renderers":"auto"}},{"type":"object","name":"TapTool","id":"p1029","attributes":{"renderers":[{"id":"p1017"}],"callback":{"type":"object","name":"Popup","id":"p1028","attributes":{"message":"Selected color: @color"}}}}]}},"left":[{"type":"object","name":"LinearAxis","id":"p1024","attributes":{"ticker":{"type":"object","name":"BasicTicker","id":"p1025","attributes":{"mantissas":[1,2,5]}},"formatter":{"type":"object","name":"BasicTickFormatter","id":"p1026"},"major_label_policy":{"type":"object","name":"AllLabels","id":"p1027"}}}],"below":[{"type":"object","name":"LinearAxis","id":"p1020","attributes":{"ticker":{"type":"object","name":"BasicTicker","id":"p1021","attributes":{"mantissas":[1,2,5]}},"formatter":{"type":"object","name":"BasicTickFormatter","id":"p1022"},"major_label_policy":{"type":"object","name":"AllLabels","id":"p1023"}}}],"gradient_angle":45}}]}}
+    </script>
+    <script>
+      (function() {
+        const fn = function() {
+          Bokeh.safely(function() {
+            (function(root) {
+              function embed_document(root) {
+              const docs_json = document.getElementById('e2a3f4c1-905b-4a71-8e32-bca46e31fc4c').textContent;
+              const render_items = [{"docid":"7b70dec4-6223-46ea-aa2e-af7c0c63a4a8","roots":{"p1009":"eda00e33-1dd8-4bf2-bdc4-d179b5084e47"},"root_ids":["p1009"]}];
+              root.Bokeh.embed.embed_items(docs_json, render_items);
+              }
+              if (root.Bokeh !== undefined) {
+                embed_document(root);
+              } else {
+                let attempts = 0;
+                const timer = setInterval(function(root) {
+                  if (root.Bokeh !== undefined) {
+                    clearInterval(timer);
+                    embed_document(root);
+                  } else {
+                    attempts++;
+                    if (attempts > 100) {
+                      clearInterval(timer);
+                      console.log("Bokeh: ERROR: Unable to run BokehJS code because BokehJS library is missing");
+                    }
+                  }
+                }, 10, root)
+              }
+            })(window);
+          });
+        };
+        if (document.readyState != "loading") fn();
+        else document.addEventListener("DOMContentLoaded", fn);
+      })();
+    </script>
+  </body>
+</html>

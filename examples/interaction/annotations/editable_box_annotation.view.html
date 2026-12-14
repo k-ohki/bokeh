@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/annotations/editable_box_annotation.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/annotations/editable_box_annotation.py</h1>
+<p class="doc"></p>
+<p><a href="editable_box_annotation.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/annotations/editable_box_annotation.py">GitHub で見る</a></p>
+<iframe src="editable_box_annotation.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.io import show
+from bokeh.layouts import row
+from bokeh.models import BoxAnnotation, Node
+from bokeh.plotting import figure
+
+frame_left = Node(target=&quot;frame&quot;, symbol=&quot;left&quot;, offset=20)
+frame_right = Node(target=&quot;frame&quot;, symbol=&quot;right&quot;, offset=-20)
+frame_top = Node(target=&quot;frame&quot;, symbol=&quot;top&quot;, offset=20)
+frame_bottom = Node(target=&quot;frame&quot;, symbol=&quot;bottom&quot;, offset=-20)
+
+box0 = BoxAnnotation(
+    editable=True,
+    symmetric=False,
+    left=4,
+    right=6,
+    top=4,
+    bottom=6,
+    left_limit=2,
+    right_limit=8,
+    top_limit=8,
+    bottom_limit=2,
+)
+
+limits_box0 = BoxAnnotation(
+    left=2,
+    right=8,
+    top=8,
+    bottom=2,
+    line_color=&quot;black&quot;,
+    line_dash=&quot;dashed&quot;,
+    fill_color=None,
+)
+
+box1 = BoxAnnotation(
+    editable=True,
+    symmetric=False,
+    left=4,
+    right=6,
+    top=4,
+    bottom=6,
+    left_limit=frame_left,
+    right_limit=frame_right,
+    top_limit=frame_top,
+    bottom_limit=frame_bottom,
+)
+
+limits_box1 = BoxAnnotation(
+    left=frame_left,
+    right=frame_right,
+    top=frame_top,
+    bottom=frame_bottom,
+    line_color=&quot;black&quot;,
+    line_dash=&quot;dashed&quot;,
+    fill_color=None,
+)
+
+plot0 = figure(
+    width=400, height=400,
+    title=&quot;Editable BoxAnnotation with data limits&quot;,
+    toolbar_location=None,
+    renderers=[box0, limits_box0],
+    x_range=(0, 10), y_range=(0, 10),
+)
+
+plot1 = figure(
+    width=400, height=400,
+    title=&quot;Editable BoxAnnotation with frame limits (20px offset)&quot;,
+    toolbar_location=None,
+    renderers=[box1, limits_box1],
+    x_range=(0, 10), y_range=(0, 10),
+)
+
+show(row(plot0, plot1))
+</code></pre>
+</main>
+</body>
+</html>

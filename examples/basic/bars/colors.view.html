@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/bars/colors.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/bars/colors.py</h1>
+<p class="doc">A simple bar chart using plain Python lists. This example demonstrates
+setting bar colors from a ``ColumnDataSource``.</p>
+<p><a href="colors.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/bars/colors.py">GitHub で見る</a></p>
+<iframe src="colors.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A simple bar chart using plain Python lists. This example demonstrates
+setting bar colors from a ``ColumnDataSource``.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.vbar, bokeh.models.sources.ColumnDataSource
+    :refs: :ref:`ug_basic_bars_filled_colors`
+    :keywords: bars, categorical
+
+&#x27;&#x27;&#x27;
+from bokeh.models import ColumnDataSource
+from bokeh.palettes import Bright6
+from bokeh.plotting import figure, show
+
+fruits = [&#x27;Apples&#x27;, &#x27;Pears&#x27;, &#x27;Nectarines&#x27;, &#x27;Plums&#x27;, &#x27;Grapes&#x27;, &#x27;Strawberries&#x27;]
+counts = [5, 3, 4, 2, 4, 6]
+
+source = ColumnDataSource(data=dict(fruits=fruits, counts=counts, color=Bright6))
+
+p = figure(x_range=fruits, y_range=(0,9), height=350, title=&quot;Fruit Counts&quot;,
+           toolbar_location=None, tools=&quot;&quot;)
+
+p.vbar(x=&#x27;fruits&#x27;, top=&#x27;counts&#x27;, width=0.9, color=&#x27;color&#x27;, legend_field=&quot;fruits&quot;, source=source)
+
+p.xgrid.grid_line_color = None
+p.legend.orientation = &quot;horizontal&quot;
+p.legend.location = &quot;top_center&quot;
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

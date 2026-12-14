@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>topics/images/image.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>topics/images/image.py</h1>
+<p class="doc">A plot that demonstrates rendering images by colormapping scalar arrays.</p>
+<p><a href="image.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/topics/images/image.py">GitHub で見る</a></p>
+<iframe src="image.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A plot that demonstrates rendering images by colormapping scalar arrays.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.image
+    :refs: :ref:`ug_topics_images`
+    :keywords: image
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.plotting import figure, show
+
+x = np.linspace(0, 10, 300)
+y = np.linspace(0, 10, 300)
+xx, yy = np.meshgrid(x, y)
+d = np.sin(xx) * np.cos(yy)
+
+p = figure(width=400, height=400)
+p.x_range.range_padding = p.y_range.range_padding = 0
+
+# must give a vector of image data for image parameter
+p.image(image=[d], x=0, y=0, dw=10, dh=10, palette=&quot;Sunset11&quot;, level=&quot;image&quot;)
+p.grid.grid_line_width = 0.5
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

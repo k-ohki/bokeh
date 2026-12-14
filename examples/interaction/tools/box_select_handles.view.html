@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/tools/box_select_handles.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/tools/box_select_handles.py</h1>
+<p class="doc"></p>
+<p><a href="box_select_handles.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/tools/box_select_handles.py">GitHub で見る</a></p>
+<iframe src="box_select_handles.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.layouts import row
+from bokeh.models import BoxSelectTool
+from bokeh.palettes import Spectral11
+from bokeh.plotting import figure, show
+
+N = 4000
+x = np.random.random(size=N)*100
+y = np.random.random(size=N)*100
+radii = np.random.random(size=N)*1.5
+colors = np.random.choice(Spectral11, size=N)
+
+TOOLS=&quot;pan,box_select,wheel_zoom,zoom_in,zoom_out,undo,redo,reset,save&quot;
+
+p0 = figure(tools=TOOLS, active_drag=&quot;box_select&quot;, width=400, height=400, title=&quot;Box selection overlay with handles&quot;)
+p0.circle(x, y, radius=radii, fill_color=colors, fill_alpha=0.6, line_color=None)
+
+box_select = p0.select(BoxSelectTool)
+box_select.persistent = True
+box_select.overlay.hover_fill_color = &quot;yellow&quot;
+box_select.overlay.use_handles = True
+box_select.overlay.handles.all.hover_fill_color = &quot;red&quot;
+box_select.overlay.handles.all.hover_fill_alpha = 0.7
+
+p1 = figure(tools=TOOLS, active_drag=&quot;box_select&quot;, width=400, height=400, title=&quot;Box selection overlay without handles&quot;)
+p1.circle(x, y, radius=radii, fill_color=colors, fill_alpha=0.6, line_color=None)
+
+box_select = p1.select(BoxSelectTool)
+box_select.persistent = True
+box_select.overlay.hover_fill_color = &quot;green&quot;
+
+show(row([p0, p1]))
+</code></pre>
+</main>
+</body>
+</html>

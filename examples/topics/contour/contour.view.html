@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>topics/contour/contour.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>topics/contour/contour.py</h1>
+<p class="doc">A contour plot containing lines at each contour level and filled polygons
+between each pair of contour levels.</p>
+<p><a href="contour.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/topics/contour/contour.py">GitHub で見る</a></p>
+<iframe src="contour.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A contour plot containing lines at each contour level and filled polygons
+between each pair of contour levels.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.contour, bokeh.models.ContourRenderer
+    :refs: :ref:`ug_topics_contour`
+    :keywords: contour
+
+&#x27;&#x27;&#x27;
+
+import numpy as np
+
+from bokeh.palettes import OrRd
+from bokeh.plotting import curdoc, figure, show
+
+x, y = np.meshgrid(np.linspace(0, 4, 33), np.linspace(0, 3, 25))
+z = np.sin(np.pi*x) + np.cos(np.pi*y)
+levels = np.linspace(-2.0, 2.0, 9)
+
+fig = figure(width=600, height=500, toolbar_location=None, x_range=(0, 4), y_range=(0, 3),
+             title=r&#x27;$$\text{Contour plot of } z = \sin(\pi x) + \cos(\pi y)$$&#x27;)
+
+contour_renderer = fig.contour(
+    x, y, z, levels, fill_color=OrRd,
+    line_color=[&#x27;white&#x27;]*4 + [&#x27;black&#x27;]*5, line_dash=[&#x27;solid&#x27;]*5 + [&#x27;dashed&#x27;]*4, line_width=2,
+)
+
+colorbar = contour_renderer.construct_color_bar()
+fig.add_layout(colorbar, &#x27;right&#x27;)
+
+curdoc().theme = &#x27;dark_minimal&#x27;
+
+show(fig)
+</code></pre>
+</main>
+</body>
+</html>

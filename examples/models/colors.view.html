@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>models/colors.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>models/colors.py</h1>
+<p class="doc">This example demonstrates the usage of grouping different shades
+of the same color together using Bokeh groups.
+
+A hover tooltip displays the URL of the color to go to.
+
+Navigate to the specific color by tapping.</p>
+<p><a href="colors.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/models/colors.py">GitHub で見る</a></p>
+<iframe src="colors.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27;This example demonstrates the usage of grouping different shades
+of the same color together using Bokeh groups.
+
+A hover tooltip displays the URL of the color to go to.
+
+Navigate to the specific color by tapping.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.models.axes.CategoricalAxis, bokeh.models.tools.HoverTool, bokeh.models.plots.Plot
+    :refs: :ref:`ug_interaction_tools_hover_tool`
+    :keywords: groups, hover, color, tap, tooltip
+
+&#x27;&#x27;&#x27;
+from math import pi
+
+import pandas as pd
+
+from bokeh.colors import groups
+from bokeh.document import Document
+from bokeh.embed import file_html
+from bokeh.models import (CategoricalAxis, CategoricalScale, ColumnDataSource,
+                          FactorRange, HoverTool, OpenURL, Plot, Rect, TapTool)
+from bokeh.util.browser import view
+
+data = []
+for name in groups.__all__:
+    group = getattr(groups, name)
+    data.extend([(str(x), x.to_hex(), group.__name__) for x in group])
+
+css3_colors = pd.DataFrame(data, columns=[&quot;Name&quot;, &quot;Color&quot;, &quot;Group&quot;])
+
+source = ColumnDataSource(dict(
+    names  = list(css3_colors.Name),
+    groups = list(css3_colors.Group),
+    colors = list(css3_colors.Color),
+))
+
+xdr = FactorRange(factors=list(css3_colors.Group.unique()))
+ydr = FactorRange(factors=list(reversed(css3_colors.Name)))
+x_scale, y_scale = CategoricalScale(), CategoricalScale()
+
+plot = Plot(x_range=xdr, y_range=ydr, x_scale=x_scale, y_scale=y_scale, width=600, height=2000)
+plot.title.text = &quot;CSS3 Color Names&quot;
+
+rect = Rect(x=&quot;groups&quot;, y=&quot;names&quot;, width=1, height=1, fill_color=&quot;colors&quot;, line_color=None)
+rect_renderer = plot.add_glyph(source, rect)
+
+xaxis_above = CategoricalAxis(major_label_orientation=pi/4)
+plot.add_layout(xaxis_above, &#x27;above&#x27;)
+
+xaxis_below = CategoricalAxis(major_label_orientation=pi/4)
+plot.add_layout(xaxis_below, &#x27;below&#x27;)
+
+plot.add_layout(CategoricalAxis(), &#x27;left&#x27;)
+
+url = &quot;http://www.colors.commutercreative.com/@names/&quot;
+tooltips = f&quot;Click the color to go to:&lt;br /&gt;&lt;a href=&#x27;{url}&#x27;&gt;{url}&lt;/a&gt;&quot;
+
+tap = TapTool(renderers=[rect_renderer], callback=OpenURL(url=url))
+hover = HoverTool(renderers=[rect_renderer], tooltips=tooltips)
+plot.tools.extend([tap, hover])
+
+doc = Document()
+doc.add_root(plot)
+
+if __name__ == &quot;__main__&quot;:
+    doc.validate()
+    filename = &quot;colors.html&quot;
+    with open(filename, &quot;w&quot;) as f:
+        f.write(file_html(doc, title=&quot;CSS3 Color Names&quot;))
+    print(f&quot;Wrote {filename}&quot;)
+    view(filename)
+</code></pre>
+</main>
+</body>
+</html>

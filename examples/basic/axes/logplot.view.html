@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/axes/logplot.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/axes/logplot.py</h1>
+<p class="doc">A log plot using functions with different growth rates. This example
+demonstrates using a log axis on a Bokeh plot. Various line styles and glyph
+combinations are automatically added to a legend.</p>
+<p><a href="logplot.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/axes/logplot.py">GitHub で見る</a></p>
+<iframe src="logplot.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A log plot using functions with different growth rates. This example
+demonstrates using a log axis on a Bokeh plot. Various line styles and glyph
+combinations are automatically added to a legend.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.scatter, bokeh.plotting.figure.line
+    :refs: :ref:`ug_basic_lines_with_markers`
+    :keywords: lines, legend, log scale, scatter
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.plotting import figure, show
+
+x = np.linspace(0.1, 5, 80)
+
+p = figure(title=&quot;log axis example&quot;, y_axis_type=&quot;log&quot;,
+           x_range=(0, 5), y_range=(0.001, 10.0**22),
+           background_fill_color=&quot;#fafafa&quot;)
+
+p.line(x, np.sqrt(x), legend_label=&quot;y=sqrt(x)&quot;,
+       line_color=&quot;tomato&quot;, line_dash=&quot;dashed&quot;)
+
+p.line(x, x, legend_label=&quot;y=x&quot;)
+p.scatter(x, x, legend_label=&quot;y=x&quot;)
+
+p.line(x, x**2, legend_label=&quot;y=x**2&quot;)
+p.scatter(x, x**2, legend_label=&quot;y=x**2&quot;,
+          fill_color=None, line_color=&quot;olivedrab&quot;)
+
+p.line(x, 10**x, legend_label=&quot;y=10^x&quot;,
+       line_color=&quot;gold&quot;, line_width=2)
+
+p.line(x, x**x, legend_label=&quot;y=x^x&quot;,
+       line_dash=&quot;dotted&quot;, line_color=&quot;indigo&quot;, line_width=2)
+
+p.line(x, 10**(x**2), legend_label=&quot;y=10^(x^2)&quot;,
+       line_color=&quot;coral&quot;, line_dash=&quot;dotdash&quot;, line_width=2)
+
+p.legend.location = &quot;top_left&quot;
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

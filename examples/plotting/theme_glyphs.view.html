@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plotting/theme_glyphs.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>plotting/theme_glyphs.py</h1>
+<p class="doc">This example shows how to create and use your custom theme in a Bokeh plot with JSON.</p>
+<p><a href="theme_glyphs.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/plotting/theme_glyphs.py">GitHub で見る</a></p>
+<iframe src="theme_glyphs.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27;This example shows how to create and use your custom theme in a Bokeh plot with JSON.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.themes.Theme
+    :refs: :ref:`ug_styling_using_themes_custom`
+    :keywords: theme
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.core.properties import value
+from bokeh.io import curdoc, show
+from bokeh.models import (BasicTicker, BasicTickFormatter, ColumnDataSource, Ellipse,
+                          HBar, Line, LinearAxis, Plot, Scatter, Text, Title)
+from bokeh.themes import Theme
+from bokeh.transform import dodge
+
+theme_json = {
+    &quot;attrs&quot;: {
+        &quot;Plot&quot;: {&quot;width&quot;: 400, &quot;height&quot;: 400, &quot;background_fill_color&quot;: &quot;#eeeeee&quot;},
+        &quot;Grid&quot;: {&quot;visible&quot;: False},
+        &quot;Title&quot;: {&quot;text&quot;: &quot;Demo of Themes&quot;},
+        &quot;LinearAxis&quot;: {
+            &quot;axis_line_color&quot;: &quot;#ffffff&quot;,
+            &quot;major_tick_line_color&quot;: &quot;#ffffff&quot;,
+            &quot;axis_label_text_font_size&quot;: &quot;10pt&quot;,
+            &quot;axis_label_text_font_style&quot;: &quot;bold&quot;,
+        },
+        &quot;LineGlyph&quot;: {&quot;line_color&quot;: &quot;#ee33ee&quot;, &quot;line_width&quot;: 2},
+        &quot;FillGlyph&quot;: {&quot;fill_color&quot;: &quot;orange&quot;},
+        &quot;HatchGlyph&quot;: {&quot;hatch_pattern&quot;: &quot;@&quot;, &quot;hatch_alpha&quot;: 0.8},
+        &quot;TextGlyph&quot;: {
+            &quot;text_color&quot;: &quot;red&quot;,
+            &quot;text_font_style&quot;: &quot;bold&quot;,
+            &quot;text_font&quot;: value(&quot;Helvetica&quot;), # specify this is a Value and not a Field
+        },
+        &quot;Ellipse&quot;: {&quot;fill_color&quot;: &quot;green&quot;, &quot;line_color&quot;: &quot;yellow&quot;, &quot;fill_alpha&quot;: 0.2},
+    },
+}
+
+curdoc().theme = Theme(json=theme_json)
+
+x = np.linspace(1, 5, 100)
+y = x + np.sin((x - 1) * np.pi)
+x2 = np.linspace(1.5, 5.5, 5)
+z = x2 + 2 * np.cos((x2 - 1) * np.pi)
+
+source1 = ColumnDataSource({&quot;x&quot;: [1, 2, 3, 4, 5], &quot;y&quot;: [1, 2, 3, 4, 5], &quot;who&quot;: [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&quot;, &quot;e&quot;]})
+source2 = ColumnDataSource({&quot;x&quot;: x, &quot;y&quot;: y})
+source3 = ColumnDataSource({&quot;x&quot;: x2, &quot;y&quot;: z})
+source4 = ColumnDataSource({&quot;y&quot;: [2.5], &quot;x&quot;: [0.5]})
+
+plot = Plot(width=300, height=300)
+plot.title = Title(text=&quot;Themed glyphs&quot;)
+
+xaxis = LinearAxis(ticker=BasicTicker(), formatter=BasicTickFormatter())
+yaxis = LinearAxis(ticker=BasicTicker(), formatter=BasicTickFormatter())
+plot.add_layout(xaxis, &quot;below&quot;)
+plot.add_layout(yaxis, &quot;left&quot;)
+
+plot.add_glyph(source1, Scatter(x=&quot;x&quot;, y=&quot;y&quot;, marker=&quot;diamond&quot;, size=20))
+plot.add_glyph(source1, Text(x=dodge(&quot;x&quot;, -0.2), y=dodge(&quot;y&quot;, 0.1), text=&quot;who&quot;))
+plot.add_glyph(source2, Line(x=&quot;x&quot;, y=&quot;y&quot;))
+plot.add_glyph(source3, Ellipse(x=&quot;x&quot;, y=&quot;y&quot;, width=0.2, height=0.3, angle=-0.7))
+plot.add_glyph(source4, glyph=HBar(y=&quot;y&quot;, right=&quot;x&quot;, height=1.5))
+
+show(plot)
+</code></pre>
+</main>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>styling/mathtext/latex_outline_shapes.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>styling/mathtext/latex_outline_shapes.py</h1>
+<p class="doc"></p>
+<p><a href="latex_outline_shapes.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/styling/mathtext/latex_outline_shapes.py">GitHub で見る</a></p>
+<iframe src="latex_outline_shapes.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from typing import Literal
+
+from bokeh.io import show
+from bokeh.plotting import figure
+
+p = figure(
+    x_range=(5, 85), y_range=(0, 50),
+    width=1000, height=400,
+    x_axis_type=None, y_axis_type=None,
+    toolbar_location=None,
+    background_fill_color=&quot;ivory&quot;,
+)
+
+x = [10, 20, 30, 40, 50, 60, 70, 80, 90]
+padding = 5
+
+p.text(
+    anchor=&quot;center&quot;,
+    x=x,
+    y=5,
+    text=[&quot;none&quot;, &quot;circle&quot;, &quot;square&quot;, &quot;ellipse&quot;, &quot;box\nrectangle&quot;, &quot;trapezoid&quot;, &quot;parallelogram&quot;, &quot;diamond&quot;, &quot;triangle&quot;],
+    outline_shape=[&quot;none&quot;, &quot;circle&quot;, &quot;square&quot;, &quot;ellipse&quot;, &quot;box&quot;, &quot;trapezoid&quot;, &quot;parallelogram&quot;, &quot;diamond&quot;, &quot;triangle&quot;],
+    background_fill_color=&quot;white&quot;,
+    background_fill_alpha=1.0,
+    padding=padding,
+    border_line_color=&quot;black&quot;,
+    text_font_size=&quot;1.2em&quot;,
+)
+
+def tex(display: Literal[&quot;inline&quot;, &quot;block&quot;], y: float, color: str):
+    p.tex(
+        anchor=&quot;center&quot;,
+        x=x,
+        y=y,
+        text=[
+            r&quot;\emptyset&quot;,
+            r&quot;x^{y^z}&quot;,
+            r&quot;\frac{1}{x^2\cdot y}&quot;,
+            r&quot;\int_{-\infty}^{\infty} \frac{1}{x} dx&quot;,
+            r&quot;F = G \left( \frac{m_1 m_2}{r^2} \right)&quot;,
+            r&quot;\delta&quot;,
+            r&quot;\sqrt[3]{\gamma}&quot;,
+            r&quot;x^2&quot;,
+            r&quot;y_{\rho \theta}&quot;,
+        ],
+        outline_shape=[&quot;none&quot;, &quot;circle&quot;, &quot;square&quot;, &quot;ellipse&quot;, &quot;box&quot;, &quot;trapezoid&quot;, &quot;parallelogram&quot;, &quot;diamond&quot;, &quot;triangle&quot;],
+        background_fill_color=color,
+        background_fill_alpha=0.8,
+        padding=padding,
+        border_line_color=&quot;black&quot;,
+        display=display,
+    )
+
+tex(&quot;inline&quot;, 20, &quot;yellow&quot;)
+tex(&quot;block&quot;, 40, &quot;pink&quot;)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

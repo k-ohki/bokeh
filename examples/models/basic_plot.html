@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Basic Glyph Plot</title>
+    <style>
+      html, body {
+        box-sizing: border-box;
+        display: flow-root;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+    </style>
+<script src="../../static/js/bokeh.min.js"></script>
+<script>
+Bokeh.set_log_level("info");
+</script>
+  </head>
+  <body>
+    <div id="ebd2ad44-8649-4404-8237-13d22e104ec9" data-root-id="p1009" style="display: contents;"></div>
+  
+    <script type="application/json" id="afd9f757-e96c-4c39-913b-71da5691c397">
+      {"f27c87a3-2fa1-41ae-b93d-1407a367cab2":{"version":"3.10.2+kohki.1","title":"Bokeh Application","config":{"type":"object","name":"DocumentConfig","id":"p1030","attributes":{"notifications":{"type":"object","name":"Notifications","id":"p1031"}}},"roots":[{"type":"object","name":"Plot","id":"p1009","attributes":{"x_range":{"type":"object","name":"DataRange1d","id":"p1010"},"y_range":{"type":"object","name":"DataRange1d","id":"p1011"},"x_scale":{"type":"object","name":"LinearScale","id":"p1012"},"y_scale":{"type":"object","name":"LinearScale","id":"p1013"},"title":{"type":"object","name":"Title","id":"p1014"},"renderers":[{"type":"object","name":"GlyphRenderer","id":"p1017","attributes":{"data_source":{"type":"object","name":"ColumnDataSource","id":"p1006","attributes":{"selected":{"type":"object","name":"Selection","id":"p1007","attributes":{"indices":[],"line_indices":[]}},"selection_policy":{"type":"object","name":"UnionRenderers","id":"p1008"},"data":{"type":"map","entries":[["x",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/x3QaUiTcRwH8HlrHnuenU9lti2jA4peFVHw/5UrhCSWbWZFYPQqioqotg7CYujTBUrHq26IalpoWA03+/+g6KAX3WGmSzpN5pxWmmkX3/efVx9tlts76hzPN+539Z2IaFxW5a+d7dP484jifJiwc/XxUOt63c4T4OzcAmfj5XA27oGz8kE4KxfCWfkWnIU9cBbuhTNzEM7MRXBmDsOZuBzOxHE4lWvgVHbAqdwKp7AXTuHOb87FdV1GVqb5dt5VjOxeo18ZKingwLHI2xn+fG7kRMG6UB53w+WyBS6XS+HG8T64HG6Cy+aPcFmswWVxGVwmV8NlcAtcOvfApXEhXBp74FI5CJfCYTgDt38pCToifyUtD/XWOP/IKy3Kir7aMalM9N9emfglAwe6JrV6R2Q33LAshRuSTXDfpQY3KKvhBuTTJ7XZi3b1y/Onva/yS+Jy20bnxQ7jV0lzE1sud36SSlpkwY6r7yWfM6oH4zFZNf9qaGJNuzS8WOy+Ofm5pDfhyJntD6RhfHvXhWU3pSE1sz82r14YJqz11X9pE7x6j/8kPxZ0fIqreelLcX7kkG6/1iEMcwLDdw51izkbGmYORj+IqlOxdVOTn0XdI7W+ckqv4DH3vSMVfeKnPbr3nTsp6pp91t2xATF9Wf91U+Cb4I96aaP6Q1Tud71f0jAkknA/hQ43IhxwoyIM91t44P6I77mxtq0uA3F76PDCfgMdveRflRNNocrt7uLXeioVC3Xgoi+NknDpFIVLJx0ug7xwmeSAy6I4XDaF4bIpCJdDHrhxVAiXSz1wedQCl0fVcPlUBldAGpyRBjP+96kKVW72LTnrV+jO80hDekyh4vku0ya3SofP6YFnIZWScCaqgDNRFM5ELjgz6XBmSsBZyAtnoVY4CzngrFQDZ6U4nI3K4WwUhrNREZydgnB26oXTyAOn0S04jf4BQzTo4/ADAAA="},"shape":[126],"dtype":"float64","order":"little"}],["y",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/wHwAw/8B1wUMyamsTwky4vLro65P6zSPSP/bck/Jbq6lc3p0j9XZyvpOuzYP9gFS3Tort4/S0GlF40R4j+pGUZpbp3kP7z+v8KU9OY/MKhdmAMR6T/eDAmPVO3qPyhjLUzFhOw/t1UaokPT7T9BHsX5d9XuP/vgRN/NiO8/iG0sm3rr7z/HQuDHgfzvP72YL9e3u+8//RW9gcIp7z9qOBofF0juP2C00er2GO0/HHPrP2mf6z8x16rZM9/pP1MvWC3R3Oc/0tHD9WSd5T/vys8NrybjPwGGoLv8fuA/p6ckJDFa2z9p5l0jcnDVPz8ySNa4n84/z9a2bTgQwj9JFpiCD0qlP9gm6Dk3462/9Qq3ygIxxL+gS/8QyVrQv1Jhun47c9a/JdHwQ0FS3L/dGi7savTgv0DA7P9WlOO/crMfLS4C5r9cHtzduTfov3DI4npTL+q/lhLQ3/Lj67/viQE6O1Htv8QoRTGGc+6/Y0DHPe1H77+p7F0TUczvv1HsNw9f/++/DT4MmpTg77/B6yJ2QHDvv2CZ4PWBr+6/9yLYHEag7b8lJbqyQkXsv5cSvFTvoeq/3gUyl3y66L/SsApOyZPmv0H2lhdWM+S/OMh6STef4b8a4Y7HCrzdv3u+C2SY7de/LaSwivHh0b9m/jPXGVHHv0bTvttYRbW/xSXLwqk3kT/JIzUvK9a9PxjIxkANics//AfpL0vw0z91hzWkD+nZP4cP6pqNn98/CxrYG5SC4j9hCW3CCAblP+5iZOG2U+c/hMjjJbpl6T/Mcx3cxjbrP44pBXs3wuw/3a38hhgE7j/R9xCtMvnuPzNU7vwSn+8/IbeALBH07z+1XzrVU/fvP6DPKKDSqO8/pbRJW1YJ7z+JM+n3dhruP8RhK3eX3uw/Jvgtz99Y6z+f2l/YNI3pP+WxtFcugOc/zaIuPws35T/F08pCpLfiP3g4I+RcCOA/mTEMNiZg2j8025+JG2zUPwSg1R2oh8w/qzXOvj7cvz+ZZ0Soul6ZPxMepJQaPbO/RLIVCFdQxr8Pn7GuhmTRv7Nrs+BkdNe/O7QgoURI3b9ITvP1nmjhv9zlVSmUAOS/XGXQmV9l5r9ZNdHU4ZDov+OMb++Nfeq/d0LwuHcm7L9QJSxSYIftv8TXognBnO6/SRtzYNRj779HhCYhndrvv+yTLnbr/++/NaAP81/T77/KpXWIbFXvv+6vwmBTh+6/2k8AqCNr7b+D929HtAPsv7RWM6KcVOq/8K2gZSti6L8bWsKEWzHmvw8RMHvHx+O/52bX95or4b9I9bkoBsfcv2FS64I67da/RcPLJ8rY0L9F3NCChDLFvyPcIcx4+rC/xjwjlfADAAA="},"shape":[126],"dtype":"float64","order":"little"}]]}}},"view":{"type":"object","name":"CDSView","id":"p1018","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1019"}}},"glyph":{"type":"object","name":"Scatter","id":"p1016","attributes":{"x":{"type":"field","field":"x"},"y":{"type":"field","field":"y"},"size":{"type":"value","value":5},"fill_color":{"type":"value","value":"red"}}}}}],"toolbar":{"type":"object","name":"Toolbar","id":"p1015","attributes":{"tools":[{"type":"object","name":"PanTool","id":"p1028"},{"type":"object","name":"WheelZoomTool","id":"p1029","attributes":{"renderers":"auto"}}]}},"left":[{"type":"object","name":"LinearAxis","id":"p1024","attributes":{"ticker":{"type":"object","name":"BasicTicker","id":"p1025","attributes":{"mantissas":[1,2,5]}},"formatter":{"type":"object","name":"BasicTickFormatter","id":"p1026"},"major_label_policy":{"type":"object","name":"AllLabels","id":"p1027"}}}],"below":[{"type":"object","name":"LinearAxis","id":"p1020","attributes":{"ticker":{"type":"object","name":"BasicTicker","id":"p1021","attributes":{"mantissas":[1,2,5]}},"formatter":{"type":"object","name":"BasicTickFormatter","id":"p1022"},"major_label_policy":{"type":"object","name":"AllLabels","id":"p1023"}}}],"min_border":80}}]}}
+    </script>
+    <script>
+      (function() {
+        const fn = function() {
+          Bokeh.safely(function() {
+            (function(root) {
+              function embed_document(root) {
+              const docs_json = document.getElementById('afd9f757-e96c-4c39-913b-71da5691c397').textContent;
+              const render_items = [{"docid":"f27c87a3-2fa1-41ae-b93d-1407a367cab2","roots":{"p1009":"ebd2ad44-8649-4404-8237-13d22e104ec9"},"root_ids":["p1009"]}];
+              root.Bokeh.embed.embed_items(docs_json, render_items);
+              }
+              if (root.Bokeh !== undefined) {
+                embed_document(root);
+              } else {
+                let attempts = 0;
+                const timer = setInterval(function(root) {
+                  if (root.Bokeh !== undefined) {
+                    clearInterval(timer);
+                    embed_document(root);
+                  } else {
+                    attempts++;
+                    if (attempts > 100) {
+                      clearInterval(timer);
+                      console.log("Bokeh: ERROR: Unable to run BokehJS code because BokehJS library is missing");
+                    }
+                  }
+                }, 10, root)
+              }
+            })(window);
+          });
+        };
+        if (document.readyState != "loading") fn();
+        else document.addEventListener("DOMContentLoaded", fn);
+      })();
+    </script>
+  </body>
+</html>

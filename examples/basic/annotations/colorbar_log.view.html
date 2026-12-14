@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/annotations/colorbar_log.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/annotations/colorbar_log.py</h1>
+<p class="doc">A demonstration of a ColorBar with a log color scale.</p>
+<p><a href="colorbar_log.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/annotations/colorbar_log.py">GitHub で見る</a></p>
+<iframe src="colorbar_log.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A demonstration of a ColorBar with a log color scale.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.models.ColorBar, bokeh.models.LogColorMapper
+    :refs: :ref:`ug_basic_annotations_color_bars`
+    :keywords: colorbar
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.models import LogColorMapper
+from bokeh.plotting import figure, show
+
+
+def normal2d(X, Y, sigx=1.0, sigy=1.0, mux=0.0, muy=0.0):
+    z = (X-mux)**2 / sigx**2 + (Y-muy)**2 / sigy**2
+    return np.exp(-z/2) / (2 * np.pi * sigx * sigy)
+
+X, Y = np.mgrid[-3:3:200j, -2:2:200j]
+Z = normal2d(X, Y, 0.1, 0.2, 1.0, 1.0) + 0.1*normal2d(X, Y, 1.0, 1.0)
+image = Z * 1e6
+
+color_mapper = LogColorMapper(palette=&quot;Viridis256&quot;, low=1, high=1e7)
+
+plot = figure(x_range=(0,1), y_range=(0,1), toolbar_location=None)
+r = plot.image(image=[image], color_mapper=color_mapper,
+               dh=1.0, dw=1.0, x=0, y=0)
+
+color_bar = r.construct_color_bar(padding=1)
+
+plot.add_layout(color_bar, &quot;right&quot;)
+
+show(plot)
+</code></pre>
+</main>
+</body>
+</html>

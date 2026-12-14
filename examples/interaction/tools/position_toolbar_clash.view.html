@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/tools/position_toolbar_clash.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/tools/position_toolbar_clash.py</h1>
+<p class="doc">A basic scatter plot with the toolbar positioned below the plot.
+This example demonstrates a way to set the toolbar&#x27;s location relative
+to the edge of the plot.</p>
+<p><a href="position_toolbar_clash.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/tools/position_toolbar_clash.py">GitHub で見る</a></p>
+<iframe src="position_toolbar_clash.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A basic scatter plot with the toolbar positioned below the plot.
+This example demonstrates a way to set the toolbar&#x27;s location relative
+to the edge of the plot.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.toolbar_location, bokeh.plotting.figure.scatter, bokeh.plotting.show
+    :refs: :ref:`ug_interaction_tools_toolbar`
+    :keywords: position, location, toolbar
+&#x27;&#x27;&#x27;
+
+from bokeh.plotting import figure, show
+
+p = figure(width=400, height=400,
+           title=None, toolbar_location=&quot;below&quot;)
+
+p.scatter([1, 2, 3, 4, 5], [2, 5, 8, 2, 7], size=10)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

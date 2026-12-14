@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/data/filter_boolean.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/data/filter_boolean.py</h1>
+<p class="doc"></p>
+<p><a href="filter_boolean.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/data/filter_boolean.py">GitHub で見る</a></p>
+<iframe src="filter_boolean.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.layouts import gridplot
+from bokeh.models import BooleanFilter, CDSView, ColumnDataSource
+from bokeh.plotting import figure, show
+
+source = ColumnDataSource(data=dict(x=[1, 2, 3, 4, 5], y=[1, 2, 3, 4, 5]))
+
+bools = [True if y_val &gt; 2 else False for y_val in source.data[&#x27;y&#x27;]]
+view = CDSView(filter=BooleanFilter(bools))
+
+TOOLS = &quot;box_select,hover,reset&quot;
+
+p1 = figure(height=300, width=300, tools=TOOLS)
+p1.scatter(x=&quot;x&quot;, y=&quot;y&quot;, size=10, hover_color=&quot;red&quot;, source=source)
+
+p2 = figure(height=300, width=300, tools=TOOLS,
+            x_range=p1.x_range, y_range=p1.y_range)
+p2.scatter(x=&quot;x&quot;, y=&quot;y&quot;, size=10, hover_color=&quot;red&quot;, source=source, view=view)
+
+show(gridplot([[p1, p2]]))
+</code></pre>
+</main>
+</body>
+</html>

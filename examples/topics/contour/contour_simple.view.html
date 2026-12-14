@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>topics/contour/contour_simple.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>topics/contour/contour_simple.py</h1>
+<p class="doc">Simple contour plot showing both contour lines and filled polygons.</p>
+<p><a href="contour_simple.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/topics/contour/contour_simple.py">GitHub で見る</a></p>
+<iframe src="contour_simple.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; Simple contour plot showing both contour lines and filled polygons.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.contour, bokeh.models.ContourRenderer.contruct_color_bar
+    :refs: :ref:`ug_topics_contour_simple`
+    :keywords: contour
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.palettes import Sunset8
+from bokeh.plotting import figure, show
+
+# Data to contour is the sum of two Gaussian functions.
+x, y = np.meshgrid(np.linspace(0, 3, 40), np.linspace(0, 2, 30))
+z = 1.3*np.exp(-2.5*((x-1.3)**2 + (y-0.8)**2)) - 1.2*np.exp(-2*((x-1.8)**2 + (y-1.3)**2))
+
+p = figure(width=550, height=300, x_range=(0, 3), y_range=(0, 2))
+
+levels = np.linspace(-1, 1, 9)
+contour_renderer = p.contour(x, y, z, levels, fill_color=Sunset8, line_color=&quot;black&quot;)
+
+colorbar = contour_renderer.construct_color_bar()
+p.add_layout(colorbar, &quot;right&quot;)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

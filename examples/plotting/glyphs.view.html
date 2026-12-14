@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plotting/glyphs.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>plotting/glyphs.py</h1>
+<p class="doc">This example shows a various types of Glyphs that are offered by bokeh library.
+Such as annular wedge, annulus, arc, bezier, circle, ellipse, Hbar, line etc.</p>
+<p><a href="glyphs.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/plotting/glyphs.py">GitHub で見る</a></p>
+<iframe src="glyphs.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27;This example shows a various types of Glyphs that are offered by bokeh library.
+Such as annular wedge, annulus, arc, bezier, circle, ellipse, Hbar, line etc.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.annular_wedge, bokeh.plotting.figure.annulus, bokeh.plotting.figure.arc, bokeh.plotting.figure.bezier, bokeh.plotting.figure.circle, bokeh.plotting.figure.ellipse, bokeh.plotting.figure.scatter
+    :keywords: glyphs, scatter, annular, wedge, line
+
+&#x27;&#x27;&#x27; # noqa
+import numpy as np
+
+from bokeh.layouts import gridplot
+from bokeh.plotting import curdoc, figure, show
+from bokeh.themes import Theme
+
+N = 9
+
+x = np.linspace(-2, 2, N)
+y = x**2
+sizes = np.linspace(10, 20, N)
+
+xpts = np.array([-.09, -.12, .0, .12, .09])
+ypts = np.array([-.1, .02, .1, .02, -.1])
+
+children = []
+
+p = figure(title=&quot;annular_wedge&quot;)
+p.annular_wedge(x, y, 10, 20, 0.6, 4.1, color=&quot;#8888ee&quot;,
+                inner_radius_units=&quot;screen&quot;, outer_radius_units=&quot;screen&quot;)
+children.append(p)
+
+p = figure(title=&quot;annulus&quot;)
+p.annulus(x, y, 10, 20, color=&quot;#7FC97F&quot;,
+          inner_radius_units=&quot;screen&quot;, outer_radius_units = &quot;screen&quot;)
+children.append(p)
+
+p = figure(title=&quot;arc&quot;)
+p.arc(x, y, 20, 0.6, 4.1, radius_units=&quot;screen&quot;, color=&quot;#BEAED4&quot;, line_width=3)
+children.append(p)
+
+p = figure(title=&quot;bezier&quot;)
+p.bezier(x, y, x+0.2, y, x+0.1, y+0.1, x-0.1, y-0.1, color=&quot;#D95F02&quot;, line_width=2)
+children.append(p)
+
+p = figure(title=&quot;circle&quot;)
+p.circle(x, y, radius=0.1, color=&quot;#3288BD&quot;)
+children.append(p)
+
+p = figure(title=&quot;ellipse&quot;)
+p.ellipse(x, y, 15, 25, angle=-0.7, color=&quot;#1D91C0&quot;,
+       width_units=&quot;screen&quot;, height_units=&quot;screen&quot;)
+children.append(p)
+
+p = figure(title=&quot;Hbar&quot;)
+p.hbar(y=x, height=0.5, left=0, right=y, color=&quot;#AA9348&quot;)
+children.append(p)
+
+p = figure(title=&quot;line&quot;)
+p.line(x, y, color=&quot;#F46D43&quot;)
+children.append(p)
+
+p = figure(title=&quot;multi_line&quot;)
+p.multi_line([xpts+xx for xx in x], [ypts+yy for yy in y],
+    color=&quot;#8073AC&quot;, line_width=2)
+children.append(p)
+
+p = figure(title=&quot;multi_polygons&quot;)
+p.multi_polygons(
+    [[[xpts*2+xx, xpts+xx]] for xx in x],
+    [[[ypts*3+yy, ypts+yy]] for yy in y],
+    color=&quot;#FB9A99&quot;)
+children.append(p)
+
+p = figure(title=&quot;patch&quot;)
+p.patch(x, y, color=&quot;#A6CEE3&quot;)
+children.append(p)
+
+p = figure(title=&quot;patches&quot;)
+p.patches([xpts+xx for xx in x], [ypts+yy for yy in y], color=&quot;#FB9A99&quot;)
+children.append(p)
+
+p = figure(title=&quot;quad&quot;)
+p.quad(x, x-0.1, y, y-0.1, color=&quot;#B3DE69&quot;)
+children.append(p)
+
+p = figure(title=&quot;quadratic&quot;)
+p.quadratic(x, y, x+0.2, y, x+0.3, y+1.4, color=&quot;#4DAF4A&quot;, line_width=3)
+children.append(p)
+
+p = figure(title=&quot;ray&quot;)
+p.ray(x, y, 45, -0.7, color=&quot;#FB8072&quot;, line_width=2)
+children.append(p)
+
+p = figure(title=&quot;rect&quot;)
+p.rect(x, y, 10, 20, color=&quot;#CAB2D6&quot;, width_units=&quot;screen&quot;, height_units=&quot;screen&quot;)
+children.append(p)
+
+p = figure(title=&quot;segment&quot;)
+p.segment(x, y, x-0.1, y-0.1, color=&quot;#F4A582&quot;, line_width=3)
+children.append(p)
+
+p = figure(title=&quot;Marker: square&quot;)
+p.scatter(x, y, size=sizes, marker=&quot;square&quot;, color=&quot;#74ADD1&quot;)
+children.append(p)
+
+p = figure(title=&quot;Vbar&quot;)
+p.vbar(x=x, width=0.5, bottom=0, top=y, color=&quot;#CAB2D6&quot;)
+children.append(p)
+
+p = figure(title=&quot;wedge&quot;)
+p.wedge(x, y, 15, 0.6, 4.1, radius_units=&quot;screen&quot;, color=&quot;#B3DE69&quot;)
+children.append(p)
+
+p = figure(title=&quot;Marker: circle_x&quot;)
+p.scatter(x, y, marker=&quot;circle_x&quot;, size=sizes, color=&quot;#DD1C77&quot;, fill_color=None)
+children.append(p)
+
+p = figure(title=&quot;Marker: triangle&quot;)
+p.scatter(x, y, marker=&quot;triangle&quot;, size=sizes, color=&quot;#99D594&quot;, line_width=2)
+children.append(p)
+
+p = figure(title=&quot;Marker: circle&quot;)
+p.scatter(x, y, marker=&quot;o&quot;, size=sizes, color=&quot;#80B1D3&quot;, line_width=3)
+children.append(p)
+
+p = figure(title=&quot;Marker: x&quot;)
+p.scatter(x, y, marker=&quot;x&quot;, size=sizes, color=&quot;#B3DE69&quot;, line_width=3)
+children.append(p)
+
+p = figure(title=&quot;Marker: cross&quot;)
+p.scatter(x, y, marker=&quot;cross&quot;, size=sizes, color=&quot;#E6550D&quot;, line_width=2)
+children.append(p)
+
+p = figure(title=&quot;Marker: dash&quot;)
+p.scatter(x, y, marker=&quot;dash&quot;, angle=-0.7, size=sizes, color=&quot;#E6550D&quot;)
+children.append(p)
+
+p = figure(title=&quot;Marker: diamond&quot;)
+p.scatter(x, y, marker=&quot;diamond&quot;, size=sizes, color=&quot;#1C9099&quot;, line_width=2)
+children.append(p)
+
+p = figure(title=&quot;hex&quot;)
+p.scatter(x, y, marker=&quot;hex&quot;, size=sizes, color=&quot;#99D594&quot;)
+children.append(p)
+
+p = figure(title=&quot;Marker: inverted_triangle&quot;)
+p.scatter(x, y, marker=&quot;inverted_triangle&quot;, size=sizes, color=&quot;#DE2D26&quot;)
+children.append(p)
+
+p = figure(title=&quot;Marker: square_x&quot;)
+p.scatter(x, y, marker=&quot;square_x&quot;, size=sizes, color=&quot;#FDAE6B&quot;,
+    fill_color=None, line_width=2)
+children.append(p)
+
+p = figure(title=&quot;Marker: asterisk&quot;)
+p.scatter(x, y, marker=&quot;asterisk&quot;, size=sizes, color=&quot;#F0027F&quot;, line_width=2)
+children.append(p)
+
+p = figure(title=&quot;Marker: square_cross&quot;)
+p.scatter(x, y, marker=&quot;square_cross&quot;, size=sizes, color=&quot;#7FC97F&quot;,
+    fill_color=None, line_width=2)
+children.append(p)
+
+p = figure(title=&quot;Marker: diamond_cross&quot;)
+p.scatter(x, y, marker=&quot;diamond_cross&quot;, size=sizes, color=&quot;#386CB0&quot;,
+    fill_color=None, line_width=2)
+children.append(p)
+
+p = figure(title=&quot;Marker: circle_cross&quot;)
+p.scatter(x, y, marker=&quot;circle_cross&quot;, size=sizes, color=&quot;#FB8072&quot;,
+    fill_color=None, line_width=2)
+children.append(p)
+
+# simplify theme by turning off axes and gridlines
+curdoc().theme = Theme(json={
+    &quot;attrs&quot;: {
+        &quot;Axis&quot;: {
+            &quot;visible&quot;: False,
+            },
+        &quot;Grid&quot;: {
+            &quot;visible&quot;: False,
+            },
+        },
+    })
+
+show(gridplot(children, ncols=4, width=200, height=200))  # open a browser
+</code></pre>
+</main>
+</body>
+</html>

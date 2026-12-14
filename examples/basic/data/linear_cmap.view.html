@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/data/linear_cmap.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/data/linear_cmap.py</h1>
+<p class="doc"></p>
+<p><a href="linear_cmap.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/data/linear_cmap.py">GitHub で見る</a></p>
+<iframe src="linear_cmap.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from numpy.random import standard_normal
+
+from bokeh.plotting import figure, show
+from bokeh.transform import linear_cmap
+from bokeh.util.hex import hexbin
+
+x = standard_normal(50000)
+y = standard_normal(50000)
+
+bins = hexbin(x, y, 0.1)
+
+p = figure(tools=&quot;&quot;, match_aspect=True, background_fill_color=&#x27;#440154&#x27;)
+p.grid.visible = False
+
+p.hex_tile(q=&quot;q&quot;, r=&quot;r&quot;, size=0.1, line_color=None, source=bins,
+           fill_color=linear_cmap(&#x27;counts&#x27;, &#x27;Viridis256&#x27;, 0, max(bins.counts)))
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

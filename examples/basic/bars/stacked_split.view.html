@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/bars/stacked_split.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/bars/stacked_split.py</h1>
+<p class="doc">A split, horizontal stacked bar chart using plain Python lists.</p>
+<p><a href="stacked_split.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/bars/stacked_split.py">GitHub で見る</a></p>
+<iframe src="stacked_split.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A split, horizontal stacked bar chart using plain Python lists.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.hbar_stack
+    :refs: :ref:`ug_basic_bars_stacked`
+    :keywords: bars, categorical, stacked
+
+&#x27;&#x27;&#x27;
+from bokeh.models import ColumnDataSource
+from bokeh.palettes import GnBu3, OrRd3
+from bokeh.plotting import figure, show
+
+fruits = [&#x27;Apples&#x27;, &#x27;Pears&#x27;, &#x27;Nectarines&#x27;, &#x27;Plums&#x27;, &#x27;Grapes&#x27;, &#x27;Strawberries&#x27;]
+years = [&quot;2015&quot;, &quot;2016&quot;, &quot;2017&quot;]
+
+exports = {&#x27;fruits&#x27; : fruits,
+           &#x27;2015&#x27;   : [2, 1, 4, 3, 2, 4],
+           &#x27;2016&#x27;   : [5, 3, 4, 2, 4, 6],
+           &#x27;2017&#x27;   : [3, 2, 4, 4, 5, 3]}
+imports = {&#x27;fruits&#x27; : fruits,
+           &#x27;2015&#x27;   : [-1, 0, -1, -3, -2, -1],
+           &#x27;2016&#x27;   : [-2, -1, -3, -1, -2, -2],
+           &#x27;2017&#x27;   : [-1, -2, -1, 0, -2, -2]}
+
+p = figure(y_range=fruits, height=350, x_range=(-16, 16), title=&quot;Fruit import/export, by year&quot;,
+           toolbar_location=None)
+
+p.hbar_stack(years, y=&#x27;fruits&#x27;, height=0.9, color=GnBu3, source=ColumnDataSource(exports),
+             legend_label=[f&quot;{year} exports&quot; for year in years])
+
+p.hbar_stack(years, y=&#x27;fruits&#x27;, height=0.9, color=OrRd3, source=ColumnDataSource(imports),
+             legend_label=[f&quot;{year} imports&quot; for year in years])
+
+p.y_range.range_padding = 0.1
+p.ygrid.grid_line_color = None
+p.legend.location = &quot;top_left&quot;
+p.axis.minor_tick_line_color = None
+p.outline_line_color = None
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

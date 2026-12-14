@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>models/customjs.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>models/customjs.py</h1>
+<p class="doc"></p>
+<p><a href="customjs.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/models/customjs.py">GitHub で見る</a></p>
+<iframe src="customjs.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.document import Document
+from bokeh.embed import file_html
+from bokeh.models import (Circle, ColumnDataSource, CustomJS, LinearAxis,
+                          PanTool, Plot, TapTool, WheelZoomTool)
+from bokeh.util.browser import view
+
+source = ColumnDataSource(
+    data = dict(
+        x = [1, 2, 3, 4, 4,   5, 5],
+        y = [5, 4, 3, 2, 2.1, 1, 1.1],
+        color = [&quot;red&quot;, &quot;green&quot;, &quot;blue&quot;, &quot;#2c7fb8&quot;, &quot;grey&quot;, &quot;#2c7fb8&quot;, &quot;lightgrey&quot;],
+    ),
+)
+
+plot = Plot()
+plot.title.text = &quot;Click a circle execute a JavaScript callback&quot;
+
+circle = Circle(x=&quot;x&quot;, y=&quot;y&quot;, radius=0.2, fill_color=&quot;color&quot;, line_color=&quot;black&quot;)
+circle_renderer = plot.add_glyph(source, circle)
+
+plot.add_layout(LinearAxis(), &#x27;below&#x27;)
+plot.add_layout(LinearAxis(), &#x27;left&#x27;)
+
+customjs = CustomJS(args=dict(source=source), code=&quot;&quot;&quot;
+  const colors = source.selected.indices.map((i) =&gt; source.data[&quot;color&quot;][i])
+  window.alert(&quot;Selected colors: &quot; + colors)
+&quot;&quot;&quot;)
+
+tap = TapTool(renderers=[circle_renderer], callback=customjs)
+plot.add_tools(PanTool(), WheelZoomTool(), tap)
+
+doc = Document()
+doc.add_root(plot)
+
+if __name__ == &quot;__main__&quot;:
+    doc.validate()
+    filename = &quot;customjs.html&quot;
+    with open(filename, &quot;w&quot;) as f:
+        f.write(file_html(doc, title=&quot;Demonstration of custom callback written in TypeScript&quot;))
+    print(f&quot;Wrote {filename}&quot;)
+    view(filename)
+</code></pre>
+</main>
+</body>
+</html>

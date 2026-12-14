@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reference/models/MathText.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>reference/models/MathText.py</h1>
+<p class="doc"></p>
+<p><a href="MathText.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/reference/models/MathText.py">GitHub で見る</a></p>
+<iframe src="MathText.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from numpy import arange, pi, sin
+
+from bokeh.models import ColumnDataSource, LinearAxis, Plot, Scatter, TeX
+from bokeh.plotting import show
+
+x = arange(-2*pi, 2*pi, 0.1)
+y = sin(x)
+
+source = ColumnDataSource(
+    data=dict(x=x, y=y),
+)
+
+plot = Plot(min_border=80)
+circle = Scatter(x=&quot;x&quot;, y=&quot;y&quot;, fill_color=&quot;red&quot;, size=5, line_color=&quot;black&quot;)
+
+plot.add_glyph(source, circle)
+plot.add_layout(LinearAxis(axis_label=TeX(text=r&quot;-2\pi \arr 2\pi&quot;, macros={&quot;arr&quot;: r&quot;\rightarrow&quot;})), &#x27;below&#x27;)
+plot.add_layout(LinearAxis(axis_label=TeX(text=r&quot;\sin(x)&quot;)), &#x27;left&#x27;)
+
+show(plot)
+</code></pre>
+</main>
+</body>
+</html>

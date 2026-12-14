@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plotting/dynamic_color_mapping.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>plotting/dynamic_color_mapping.py</h1>
+<p class="doc"></p>
+<p><a href="dynamic_color_mapping.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/plotting/dynamic_color_mapping.py">GitHub で見る</a></p>
+<iframe src="dynamic_color_mapping.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.layouts import gridplot
+from bokeh.models import LinearColorMapper
+from bokeh.plotting import figure, show
+from bokeh.transform import transform
+
+tooltips = [(&quot;x&quot;, &quot;$x&quot;), (&quot;y&quot;, &quot;$y&quot;), (&quot;r&quot;, &quot;@radius&quot;)]
+tools = &quot;pan,box_select,box_zoom,reset&quot;
+
+def data_flat(c=1.0):
+    N = 500
+    x = np.random.random(size=N)
+    y = np.random.random(size=N)
+    r = c*np.linspace(0, 1, N)
+    return x*100, y*100, r
+
+def data_sloped():
+    N = 500
+    x = np.random.random(size=N)
+    y = np.random.random(size=N)
+    r = 2*(x + y)*np.linspace(0, 1, N)
+    return x*100, y*100, r
+
+mapper = LinearColorMapper(palette=&quot;Plasma256&quot;, low_color=&quot;white&quot;, high_color=&quot;black&quot;)
+
+p0 = figure(width=500, height=500, tooltips=tooltips, tools=tools)
+x0, y0, r0 = data_flat(0.8)
+g0 = p0.circle(x0, y0, radius=r0,
+               fill_color=transform(&quot;radius&quot;, mapper),
+               fill_alpha=0.6, line_color=None)
+mapper.domain.append((g0, &quot;radius&quot;))
+
+p1 = figure(width=500, height=500, tooltips=tooltips, tools=tools)
+x1, y1, r1 = data_flat(1.0)
+g1 = p1.circle(x1, y1, radius=r1,
+               fill_color=transform(&quot;radius&quot;, mapper),
+               fill_alpha=0.6, line_color=None)
+mapper.domain.append((g1, &quot;radius&quot;))
+
+p2 = figure(width=500, height=500, tooltips=tooltips, tools=tools)
+x2, y2, r2 = data_flat(1.2)
+g2 = p2.circle(x2, y2, radius=r2,
+               fill_color=transform(&quot;radius&quot;, mapper),
+               fill_alpha=0.6, line_color=None)
+mapper.domain.append((g2, &quot;radius&quot;))
+
+p3 = figure(width=500, height=500, tooltips=tooltips, tools=tools)
+x3, y3, r3 = data_sloped()
+g3 = p3.circle(x3, y3, radius=r3,
+               fill_color=transform(&quot;radius&quot;, mapper),
+               fill_alpha=0.6, line_color=None)
+mapper.domain.append((g3, &quot;radius&quot;))
+
+color_bar = g3.construct_color_bar(padding=0)
+p3.add_layout(color_bar, &quot;below&quot;)
+
+show(gridplot([[p0, p1], [p2, p3]]))
+</code></pre>
+</main>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bokeh 軽量・高速版</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<header><a href="index.html">Bokeh 軽量・高速版</a>
+<nav><a href="usage.html">使い方</a><a href="changes.html">変更点</a><a href="index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>Bokeh 軽量・高速版</h1>
+<p>Bokeh 3.10.2 を、大量データを論文品質の見た目のまま高速に描画する用途に向けて軽量化・高速化したもの。</p>
+<ul class="cards">
+<li><a href="usage.html"><b>使い方</b><span>使える機能、高速化機能、インストール</span></a></li>
+<li><a href="demos/decimation.html"><b>BokehJS 直接利用デモ</b><span>ブラウザで最大 1,000 万点を生成して間引き描画</span></a></li>
+<li><a href="examples/performance/decimation.view.html"><b>Python からの間引き描画</b><span>decimation="minmax" と "none" の比較</span></a></li>
+<li><a href="changes.html"><b>変更点</b><span>上流 Bokeh からの追加・削除</span></a></li>
+</ul>
+<h2 id="examples">サンプル（222 件）</h2>
+<p>各ページで描画結果とコードを確認できる。</p>
+<h3>高速化</h3>
+<ul class="examples">
+<li><a href="examples/performance/decimation.view.html">decimation</a><span class="doc">大量の点を持つ線を ``decimation=&quot;minmax&quot;`` で描く例。</span></li>
+</ul><h3>基本</h3>
+<ul class="examples">
+<li><a href="examples/basic/annotations/arrow.view.html">annotations/arrow</a><span class="doc">A demonstration of configuring different arrow types.</span></li>
+<li><a href="examples/basic/annotations/arrowheads.view.html">annotations/arrowheads</a><span class="doc">A display of available arrow head styles.</span></li>
+<li><a href="examples/basic/annotations/band.view.html">annotations/band</a><span class="doc">An interactive numerical band plot based on simple Python array of data.</span></li>
+<li><a href="examples/basic/annotations/colorbar_log.view.html">annotations/colorbar_log</a><span class="doc">A demonstration of a ColorBar with a log color scale.</span></li>
+<li><a href="examples/basic/annotations/label.view.html">annotations/label</a><span class="doc">A scatter plot that demonstrates different ways of adding labels.</span></li>
+<li><a href="examples/basic/annotations/legend.view.html">annotations/legend</a><span class="doc">Line and marker plots that demonstrate automatic legends.</span></li>
+<li><a href="examples/basic/annotations/legend_field.view.html">annotations/legend_field</a></li>
+<li><a href="examples/basic/annotations/legend_group.view.html">annotations/legend_group</a></li>
+<li><a href="examples/basic/annotations/legend_label.view.html">annotations/legend_label</a></li>
+<li><a href="examples/basic/annotations/legend_name.view.html">annotations/legend_name</a></li>
+<li><a href="examples/basic/annotations/legend_two_dimensions.view.html">annotations/legend_two_dimensions</a><span class="doc">Demonstrates how to modify a ``Legend`` to have multiple columns or rows by setting an</span></li>
+<li><a href="examples/basic/annotations/legends_item_visibility.view.html">annotations/legends_item_visibility</a><span class="doc">Marker and line plots that demonstrate manual control of legend visibility of individual items</span></li>
+<li><a href="examples/basic/annotations/legends_multi_index.view.html">annotations/legends_multi_index</a></li>
+<li><a href="examples/basic/annotations/scale_bar_custom_units.view.html">annotations/scale_bar_custom_units</a></li>
+<li><a href="examples/basic/annotations/scale_bar_image.view.html">annotations/scale_bar_image</a></li>
+<li><a href="examples/basic/annotations/scale_bar_positioning.view.html">annotations/scale_bar_positioning</a></li>
+<li><a href="examples/basic/annotations/size_bar.view.html">annotations/size_bar</a><span class="doc">Example demonstrating the SizeBar annotation for radial glyphs.</span></li>
+<li><a href="examples/basic/annotations/slope.view.html">annotations/slope</a><span class="doc">A marker plot that demonstrates a slope.</span></li>
+<li><a href="examples/basic/annotations/title_additional.view.html">annotations/title_additional</a></li>
+<li><a href="examples/basic/annotations/title_basic.view.html">annotations/title_basic</a></li>
+<li><a href="examples/basic/annotations/title_location.view.html">annotations/title_location</a></li>
+<li><a href="examples/basic/annotations/title_toolbar.view.html">annotations/title_toolbar</a></li>
+<li><a href="examples/basic/annotations/title_visuals.view.html">annotations/title_visuals</a></li>
+<li><a href="examples/basic/areas/block.view.html">areas/block</a><span class="doc">Creates a block plot using Bokeh and displays it using the show() function.</span></li>
+<li><a href="examples/basic/areas/ellipses.view.html">areas/ellipses</a></li>
+<li><a href="examples/basic/areas/harea_step.view.html">areas/harea_step</a></li>
+<li><a href="examples/basic/areas/multipolygon_simple.view.html">areas/multipolygon_simple</a></li>
+<li><a href="examples/basic/areas/multipolygon_with_holes.view.html">areas/multipolygon_with_holes</a></li>
+<li><a href="examples/basic/areas/multipolygon_with_separate_parts.view.html">areas/multipolygon_with_separate_parts</a></li>
+<li><a href="examples/basic/areas/multipolygons.view.html">areas/multipolygons</a></li>
+<li><a href="examples/basic/areas/patch_missing_points.view.html">areas/patch_missing_points</a></li>
+<li><a href="examples/basic/areas/patch_multiple.view.html">areas/patch_multiple</a></li>
+<li><a href="examples/basic/areas/patch_single.view.html">areas/patch_single</a></li>
+<li><a href="examples/basic/areas/patch_with_holes.view.html">areas/patch_with_holes</a></li>
+<li><a href="examples/basic/areas/quad.view.html">areas/quad</a></li>
+<li><a href="examples/basic/areas/rect.view.html">areas/rect</a></li>
+<li><a href="examples/basic/areas/stacked_area.view.html">areas/stacked_area</a><span class="doc">A stacked area plot using data from a pandas DataFrame.</span></li>
+<li><a href="examples/basic/areas/strips.view.html">areas/strips</a></li>
+<li><a href="examples/basic/areas/varea.view.html">areas/varea</a></li>
+<li><a href="examples/basic/areas/varea_stack.view.html">areas/varea_stack</a></li>
+<li><a href="examples/basic/areas/varea_step.view.html">areas/varea_step</a></li>
+<li><a href="examples/basic/axes/categorical_axis.view.html">axes/categorical_axis</a></li>
+<li><a href="examples/basic/axes/figure_range.view.html">axes/figure_range</a></li>
+<li><a href="examples/basic/axes/fixed_axis.view.html">axes/fixed_axis</a></li>
+<li><a href="examples/basic/axes/log_scale_axis.view.html">axes/log_scale_axis</a></li>
+<li><a href="examples/basic/axes/logplot.view.html">axes/logplot</a><span class="doc">A log plot using functions with different growth rates. This example</span></li>
+<li><a href="examples/basic/bars/bar.view.html">bars/bar</a></li>
+<li><a href="examples/basic/bars/basic.view.html">bars/basic</a><span class="doc">A simple bar chart using plain Python lists.</span></li>
+<li><a href="examples/basic/bars/colormapped.view.html">bars/colormapped</a><span class="doc">A bar chart based on simple Python lists of data. This example demonstrates</span></li>
+<li><a href="examples/basic/bars/colors.view.html">bars/colors</a><span class="doc">A simple bar chart using plain Python lists. This example demonstrates</span></li>
+<li><a href="examples/basic/bars/dodged.view.html">bars/dodged</a><span class="doc">A bar chart based on plain Python lists. This example demonstrates creating</span></li>
+<li><a href="examples/basic/bars/hbar_stack.view.html">bars/hbar_stack</a></li>
+<li><a href="examples/basic/bars/mixed.view.html">bars/mixed</a><span class="doc">A combined bar and line chart using simple Python lists. This example</span></li>
+<li><a href="examples/basic/bars/nested.view.html">bars/nested</a><span class="doc">A grouped bar chart using plain Python lists. This example demonstrates</span></li>
+<li><a href="examples/basic/bars/nested_colormapped.view.html">bars/nested_colormapped</a><span class="doc">A bar chart based on simple Python lists of data. This example demonstrates</span></li>
+<li><a href="examples/basic/bars/sorted.view.html">bars/sorted</a><span class="doc">A bar chart based on simple Python lists of data. The example below</span></li>
+<li><a href="examples/basic/bars/stacked.view.html">bars/stacked</a><span class="doc">A stacked bar chart using plain Python lists.</span></li>
+<li><a href="examples/basic/bars/stacked_grouped.view.html">bars/stacked_grouped</a><span class="doc">A stacked bar chart grouped into four groups using data in plain Python lists.</span></li>
+<li><a href="examples/basic/bars/stacked_hover.view.html">bars/stacked_hover</a></li>
+<li><a href="examples/basic/bars/stacked_split.view.html">bars/stacked_split</a><span class="doc">A split, horizontal stacked bar chart using plain Python lists.</span></li>
+<li><a href="examples/basic/bars/vbar.view.html">bars/vbar</a></li>
+<li><a href="examples/basic/data/color_mappers.view.html">data/color_mappers</a><span class="doc">A color mapping plot with color spectrum scale. The example plots demonstrates</span></li>
+<li><a href="examples/basic/data/filter_boolean.view.html">data/filter_boolean</a></li>
+<li><a href="examples/basic/data/filter_index.view.html">data/filter_index</a></li>
+<li><a href="examples/basic/data/linear_cmap.view.html">data/linear_cmap</a></li>
+<li><a href="examples/basic/data/linear_cmap_colorbar.view.html">data/linear_cmap_colorbar</a></li>
+<li><a href="examples/basic/data/linked_brushing_subsets.view.html">data/linked_brushing_subsets</a></li>
+<li><a href="examples/basic/layouts/custom_layout.view.html">layouts/custom_layout</a></li>
+<li><a href="examples/basic/layouts/grid.view.html">layouts/grid</a><span class="doc">A grid plot that shows four figures that use different glyphs.</span></li>
+<li><a href="examples/basic/layouts/grid_convenient.view.html">layouts/grid_convenient</a></li>
+<li><a href="examples/basic/layouts/horizontal.view.html">layouts/horizontal</a></li>
+<li><a href="examples/basic/layouts/tabs_scrollable.view.html">layouts/tabs_scrollable</a><span class="doc">Example demonstrating scrollable tabs when there are many tabs.</span></li>
+<li><a href="examples/basic/layouts/vertical.view.html">layouts/vertical</a></li>
+<li><a href="examples/basic/lines/arcs.view.html">lines/arcs</a><span class="doc">An arc graph using pre-defined data points. This example</span></li>
+<li><a href="examples/basic/lines/line_missing_points.view.html">lines/line_missing_points</a></li>
+<li><a href="examples/basic/lines/line_multiple.view.html">lines/line_multiple</a></li>
+<li><a href="examples/basic/lines/line_single.view.html">lines/line_single</a><span class="doc">A line graph using user-defined data points. This example</span></li>
+<li><a href="examples/basic/lines/line_steps.view.html">lines/line_steps</a></li>
+<li><a href="examples/basic/lines/lorenz.view.html">lines/lorenz</a><span class="doc">A plot of the `Lorenz attractor`_. This example demonstrates using</span></li>
+<li><a href="examples/basic/lines/multiple_glyphs.view.html">lines/multiple_glyphs</a></li>
+<li><a href="examples/basic/lines/ray.view.html">lines/ray</a></li>
+<li><a href="examples/basic/lines/segment.view.html">lines/segment</a></li>
+<li><a href="examples/basic/lines/spans.view.html">lines/spans</a></li>
+<li><a href="examples/basic/lines/vline_stack.view.html">lines/vline_stack</a></li>
+<li><a href="examples/basic/scatters/color_scatter.view.html">scatters/color_scatter</a><span class="doc">A basic scatter. This example plot demonstrates manual colormapping and</span></li>
+<li><a href="examples/basic/scatters/custom_markers.view.html">scatters/custom_markers</a><span class="doc">A scatter plot showing every marker type.</span></li>
+<li><a href="examples/basic/scatters/image_url.view.html">scatters/image_url</a><span class="doc">A scatter plot showing `Bokeh image logo`_ as marker.</span></li>
+<li><a href="examples/basic/scatters/markers.view.html">scatters/markers</a><span class="doc">A scatter plot showing every marker type.</span></li>
+<li><a href="examples/basic/scatters/markertypes.view.html">scatters/markertypes</a></li>
+<li><a href="examples/basic/scatters/scatter_circle.view.html">scatters/scatter_circle</a></li>
+<li><a href="examples/basic/scatters/scatter_square.view.html">scatters/scatter_square</a></li>
+<li><a href="examples/basic/ui/annotation_menu.view.html">ui/annotation_menu</a></li>
+<li><a href="examples/basic/ui/component_drawer.view.html">ui/component_drawer</a></li>
+<li><a href="examples/basic/ui/custom_attribution.view.html">ui/custom_attribution</a></li>
+<li><a href="examples/basic/ui/viewport_drawer.view.html">ui/viewport_drawer</a></li>
+</ul><h3>plotting API</h3>
+<ul class="examples">
+<li><a href="examples/plotting/aspect.view.html">aspect</a><span class="doc">This example demonstrates how a circle with a data-space radius appears</span></li>
+<li><a href="examples/plotting/brewer.view.html">brewer</a><span class="doc">A plot of randomly stacked area styled using the Brewer palette</span></li>
+<li><a href="examples/plotting/customjs_expr.view.html">customjs_expr</a><span class="doc">This example demonstrates using CustomJS Expression to create a sinusoidal line chart.</span></li>
+<li><a href="examples/plotting/data_models.view.html">data_models</a><span class="doc">This example shows creating sinusoidal wave using bokeh DataModel.</span></li>
+<li><a href="examples/plotting/dotplot.view.html">dotplot</a><span class="doc">A categorical dot plot based on simple Python lists of data.</span></li>
+<li><a href="examples/plotting/dynamic_color_mapping.view.html">dynamic_color_mapping</a></li>
+<li><a href="examples/plotting/glyphs.view.html">glyphs</a><span class="doc">This example shows a various types of Glyphs that are offered by bokeh library.</span></li>
+<li><a href="examples/plotting/histogram.view.html">histogram</a><span class="doc">A grid plot shows histograms for four different probability distributions.</span></li>
+<li><a href="examples/plotting/hover.view.html">hover</a><span class="doc">This example displays a hoverful scatter plot of random data points</span></li>
+<li><a href="examples/plotting/image_alpha.view.html">image_alpha</a><span class="doc">An example demonstrating how to add alpha value (transparency) to images in different ways.</span></li>
+<li><a href="examples/plotting/line_select.view.html">line_select</a><span class="doc">Example demonstrating line selection together with customJS.</span></li>
+<li><a href="examples/plotting/multi_line.view.html">multi_line</a><span class="doc">This example shows how to plot multiple lines with the `multi_line` call.</span></li>
+<li><a href="examples/plotting/multi_scale.view.html">multi_scale</a><span class="doc">This example shows a graph with multiple scales on y-axis.</span></li>
+<li><a href="examples/plotting/polar.view.html">polar</a><span class="doc">This example shows how to use polar coordinates to generate a</span></li>
+<li><a href="examples/plotting/polar_subcoordinates.view.html">polar_subcoordinates</a></li>
+<li><a href="examples/plotting/rect.view.html">rect</a><span class="doc">This example shows how to plot rectangles. The first figure uses a static</span></li>
+<li><a href="examples/plotting/spans_and_strips.view.html">spans_and_strips</a><span class="doc">This example demonstrates the use of ``hspan``, ``vspan``, ``hstrip`` and</span></li>
+<li><a href="examples/plotting/tap.view.html">tap</a><span class="doc">An interactive numerical tap plot based on a simple Python array of data.</span></li>
+<li><a href="examples/plotting/theme_glyphs.view.html">theme_glyphs</a><span class="doc">This example shows how to create and use your custom theme in a Bokeh plot with JSON.</span></li>
+<li><a href="examples/plotting/toolbar_autohide.view.html">toolbar_autohide</a><span class="doc">This example shows how to activate a toolbar that disappears if the cursor</span></li>
+<li><a href="examples/plotting/trefoil.view.html">trefoil</a><span class="doc">This example shows a Radiation Warning Symbol (Trefoil). It demonstrates</span></li>
+</ul><h3>models API（低レベル）</h3>
+<ul class="examples">
+<li><a href="examples/models/basic_plot.view.html">basic_plot</a><span class="doc">A scatter plot of a smooth periodic oscillation. This example demonstrates red</span></li>
+<li><a href="examples/models/colors.view.html">colors</a><span class="doc">This example demonstrates the usage of grouping different shades</span></li>
+<li><a href="examples/models/custom.view.html">custom</a></li>
+<li><a href="examples/models/customjs.view.html">customjs</a></li>
+<li><a href="examples/models/dateaxis.view.html">dateaxis</a></li>
+<li><a href="examples/models/gauges.view.html">gauges</a></li>
+<li><a href="examples/models/latex_labels.view.html">latex_labels</a><span class="doc">A plot showing LaTeX ``Label`` objects in many different locations,</span></li>
+<li><a href="examples/models/legends.view.html">legends</a><span class="doc">This example shows different ways to place legends on a graph using the different location values included in the enumeration ``LegendLocation``.</span></li>
+<li><a href="examples/models/panels.view.html">panels</a></li>
+<li><a href="examples/models/toolbars.view.html">toolbars</a><span class="doc">This example shows multiple ways to place the toolbar and the x and y axes</span></li>
+<li><a href="examples/models/toolbars2.view.html">toolbars2</a><span class="doc">This example shows multiple ways to place the toolbar with respect to a grid of plots.</span></li>
+<li><a href="examples/models/twin_axis.view.html">twin_axis</a><span class="doc">This example demonstrates how to create a plot with two y-axes.</span></li>
+</ul><h3>インタラクション</h3>
+<ul class="examples">
+<li><a href="examples/interaction/annotations/editable_box_annotation.view.html">annotations/editable_box_annotation</a></li>
+<li><a href="examples/interaction/js_callbacks/customjs_for_hover.view.html">js_callbacks/customjs_for_hover</a><span class="doc">An interactive plot showcasing Bokeh&#x27;s ability to add interactions</span></li>
+<li><a href="examples/interaction/js_callbacks/customjs_for_range_update.view.html">js_callbacks/customjs_for_range_update</a></li>
+<li><a href="examples/interaction/js_callbacks/open_url.view.html">js_callbacks/open_url</a></li>
+<li><a href="examples/interaction/legends/legend_click.view.html">legends/legend_click</a></li>
+<li><a href="examples/interaction/linking/linked_crosshair.view.html">linking/linked_crosshair</a></li>
+<li><a href="examples/interaction/linking/linked_panning.view.html">linking/linked_panning</a><span class="doc">An example of linked panning with three scatter plots.</span></li>
+<li><a href="examples/interaction/tools/box_edit.view.html">tools/box_edit</a></li>
+<li><a href="examples/interaction/tools/box_edit_various.view.html">tools/box_edit_various</a></li>
+<li><a href="examples/interaction/tools/box_select_handles.view.html">tools/box_select_handles</a></li>
+<li><a href="examples/interaction/tools/freehand_draw.view.html">tools/freehand_draw</a></li>
+<li><a href="examples/interaction/tools/hover_custom_tooltip.view.html">tools/hover_custom_tooltip</a></li>
+<li><a href="examples/interaction/tools/hover_tooltip_advanced.view.html">tools/hover_tooltip_advanced</a></li>
+<li><a href="examples/interaction/tools/hover_tooltips.view.html">tools/hover_tooltips</a></li>
+<li><a href="examples/interaction/tools/hover_tooltips_image.view.html">tools/hover_tooltips_image</a></li>
+<li><a href="examples/interaction/tools/persistent_selections.view.html">tools/persistent_selections</a></li>
+<li><a href="examples/interaction/tools/poly_draw.view.html">tools/poly_draw</a></li>
+<li><a href="examples/interaction/tools/poly_edit.view.html">tools/poly_edit</a></li>
+<li><a href="examples/interaction/tools/position_toolbar.view.html">tools/position_toolbar</a><span class="doc">This example demonstrates a basic scatter plot with the toolbar</span></li>
+<li><a href="examples/interaction/tools/position_toolbar_clash.view.html">tools/position_toolbar_clash</a><span class="doc">A basic scatter plot with the toolbar positioned below the plot.</span></li>
+<li><a href="examples/interaction/tools/toolbar_autohide.view.html">tools/toolbar_autohide</a><span class="doc">A basic line plot with the toolbar set to autohide.</span></li>
+<li><a href="examples/interaction/widgets/tab_panes.view.html">widgets/tab_panes</a></li>
+</ul><h3>スタイル</h3>
+<ul class="examples">
+<li><a href="examples/styling/mathtext/latex_axis_labels_titles_labels.view.html">mathtext/latex_axis_labels_titles_labels</a><span class="doc">This example demonstrates the use of inline mathtext on titles and ``Label`` annotations.</span></li>
+<li><a href="examples/styling/mathtext/latex_bessel.view.html">mathtext/latex_bessel</a><span class="doc">Bessel functions of the first kind. This example demonstrates the use of</span></li>
+<li><a href="examples/styling/mathtext/latex_outline_shapes.view.html">mathtext/latex_outline_shapes</a></li>
+<li><a href="examples/styling/mathtext/latex_schrodinger.view.html">mathtext/latex_schrodinger</a><span class="doc">Solution of Schrödinger&#x27;s equation for the motion of a particle in one</span></li>
+<li><a href="examples/styling/mathtext/latex_tick_labels.view.html">mathtext/latex_tick_labels</a><span class="doc">This example demonstrates the use of mathtext on tick labels through overwriting the labels</span></li>
+<li><a href="examples/styling/mathtext/mathml_axis_labels.view.html">mathtext/mathml_axis_labels</a><span class="doc">This example demonstrates the use of mathtext as an axis label using a MathML object.</span></li>
+<li><a href="examples/styling/plots/axis_properties.view.html">plots/axis_properties</a></li>
+<li><a href="examples/styling/plots/background_fill.view.html">plots/background_fill</a></li>
+<li><a href="examples/styling/plots/bounds.view.html">plots/bounds</a></li>
+<li><a href="examples/styling/plots/custom_js_tick_formatter.view.html">plots/custom_js_tick_formatter</a></li>
+<li><a href="examples/styling/plots/custom_js_ticker.view.html">plots/custom_js_ticker</a></li>
+<li><a href="examples/styling/plots/dimensions.view.html">plots/dimensions</a></li>
+<li><a href="examples/styling/plots/fixed_ticker.view.html">plots/fixed_ticker</a></li>
+<li><a href="examples/styling/plots/glyph_properties.view.html">plots/glyph_properties</a></li>
+<li><a href="examples/styling/plots/grid_band_fill.view.html">plots/grid_band_fill</a></li>
+<li><a href="examples/styling/plots/grid_band_hatch.view.html">plots/grid_band_hatch</a></li>
+<li><a href="examples/styling/plots/grid_bounds.view.html">plots/grid_bounds</a></li>
+<li><a href="examples/styling/plots/grid_lines.view.html">plots/grid_lines</a></li>
+<li><a href="examples/styling/plots/hatch_custom_image.view.html">plots/hatch_custom_image</a></li>
+<li><a href="examples/styling/plots/hatch_grid_band.view.html">plots/hatch_grid_band</a><span class="doc">A simple line plot demonstrating hatched patterns for grid bands.</span></li>
+<li><a href="examples/styling/plots/hatch_patterns.view.html">plots/hatch_patterns</a></li>
+<li><a href="examples/styling/plots/labels.view.html">plots/labels</a></li>
+<li><a href="examples/styling/plots/legend_background.view.html">plots/legend_background</a></li>
+<li><a href="examples/styling/plots/legend_border.view.html">plots/legend_border</a></li>
+<li><a href="examples/styling/plots/legend_dimensions.view.html">plots/legend_dimensions</a></li>
+<li><a href="examples/styling/plots/legend_label_text.view.html">plots/legend_label_text</a></li>
+<li><a href="examples/styling/plots/legend_location.view.html">plots/legend_location</a></li>
+<li><a href="examples/styling/plots/legend_location_outside.view.html">plots/legend_location_outside</a></li>
+<li><a href="examples/styling/plots/legend_orientation.view.html">plots/legend_orientation</a></li>
+<li><a href="examples/styling/plots/min_border.view.html">plots/min_border</a></li>
+<li><a href="examples/styling/plots/minor_grid_lines.view.html">plots/minor_grid_lines</a></li>
+<li><a href="examples/styling/plots/numerical_tick_formatter.view.html">plots/numerical_tick_formatter</a></li>
+<li><a href="examples/styling/plots/plot_outline_line_color.view.html">plots/plot_outline_line_color</a></li>
+<li><a href="examples/styling/plots/printf_tick_formatter.view.html">plots/printf_tick_formatter</a></li>
+<li><a href="examples/styling/plots/properties_alpha.view.html">plots/properties_alpha</a></li>
+<li><a href="examples/styling/plots/tick_label_orientation.view.html">plots/tick_label_orientation</a></li>
+<li><a href="examples/styling/plots/tick_lines.view.html">plots/tick_lines</a></li>
+<li><a href="examples/styling/plots/title.view.html">plots/title</a></li>
+<li><a href="examples/styling/themes/caliber.view.html">themes/caliber</a></li>
+<li><a href="examples/styling/themes/carbon.view.html">themes/carbon</a></li>
+<li><a href="examples/styling/themes/contrast.view.html">themes/contrast</a></li>
+<li><a href="examples/styling/themes/dark_minimal.view.html">themes/dark_minimal</a></li>
+<li><a href="examples/styling/themes/light_minimal.view.html">themes/light_minimal</a></li>
+<li><a href="examples/styling/themes/night_sky.view.html">themes/night_sky</a></li>
+<li><a href="examples/styling/visuals/css_variables.view.html">visuals/css_variables</a></li>
+<li><a href="examples/styling/visuals/specifying_colors.view.html">visuals/specifying_colors</a></li>
+<li><a href="examples/styling/visuals/specifying_colors_properties.view.html">visuals/specifying_colors_properties</a></li>
+<li><a href="examples/styling/visuals/visible_property.view.html">visuals/visible_property</a></li>
+</ul><h3>分野別</h3>
+<ul class="examples">
+<li><a href="examples/topics/categorical/categorical_offset.view.html">categorical/categorical_offset</a></li>
+<li><a href="examples/topics/contour/contour.view.html">contour/contour</a><span class="doc">A contour plot containing lines at each contour level and filled polygons</span></li>
+<li><a href="examples/topics/contour/contour_polar.view.html">contour/contour_polar</a><span class="doc">Contour plot with polar grid and many visual properties.</span></li>
+<li><a href="examples/topics/contour/contour_simple.view.html">contour/contour_simple</a><span class="doc">Simple contour plot showing both contour lines and filled polygons.</span></li>
+<li><a href="examples/topics/hex/hex_coords.view.html">hex/hex_coords</a></li>
+<li><a href="examples/topics/hex/hex_tile.view.html">hex/hex_tile</a><span class="doc">A manual hexbin plot using randomly selected points. This chart shows</span></li>
+<li><a href="examples/topics/hex/hexbin.view.html">hex/hexbin</a><span class="doc">A automatic hexbin plot using randomly selected points. This chart shows</span></li>
+<li><a href="examples/topics/images/image.view.html">images/image</a><span class="doc">A plot that demonstrates rendering images by colormapping scalar arrays.</span></li>
+<li><a href="examples/topics/images/image_rgba.view.html">images/image_rgba</a><span class="doc">A plot demonstrates rendering images from bare RGBA array data.</span></li>
+<li><a href="examples/topics/pie/annular_wedge.view.html">pie/annular_wedge</a></li>
+<li><a href="examples/topics/pie/annulus.view.html">pie/annulus</a></li>
+<li><a href="examples/topics/pie/pie.view.html">pie/pie</a><span class="doc">A pie chart populated by a simple dict of values. This example demonstrates</span></li>
+<li><a href="examples/topics/pie/wedge.view.html">pie/wedge</a></li>
+<li><a href="examples/topics/stats/histogram.view.html">stats/histogram</a><span class="doc">A histogram plot of the Normal (Gaussian) distribution.</span></li>
+</ul><h3>出力</h3>
+<ul class="examples">
+<li><a href="examples/output/webgl/clustering.view.html">webgl/clustering</a><span class="doc">Example inspired by an example from the scikit-learn project:</span></li>
+<li><a href="examples/output/webgl/fractal_koch.view.html">webgl/fractal_koch</a><span class="doc">Koch snowflake rendered with WebGL patch.</span></li>
+<li><a href="examples/output/webgl/fractal_sierpinski.view.html">webgl/fractal_sierpinski</a><span class="doc">Sierpinski triangle rendered with WebGL patches.</span></li>
+<li><a href="examples/output/webgl/line10k.view.html">webgl/line10k</a></li>
+<li><a href="examples/output/webgl/localized_multiline.view.html">webgl/localized_multiline</a><span class="doc">Show tight framebuffer accumulation for thousands of localized lines.</span></li>
+<li><a href="examples/output/webgl/marker_compare.view.html">webgl/marker_compare</a><span class="doc">Compare WebGL and SVG markers with canvas markers.</span></li>
+<li><a href="examples/output/webgl/nested_evenodd_polygons.view.html">webgl/nested_evenodd_polygons</a><span class="doc">Compare Canvas and WebGL even-odd polygons with deep nesting.</span></li>
+<li><a href="examples/output/webgl/scatter10k.view.html">webgl/scatter10k</a></li>
+</ul><h3>モデル別の最小例</h3>
+<ul class="examples">
+<li><a href="examples/reference/models/MathText.view.html">models/MathText</a></li>
+</ul>
+</main>
+</body>
+</html>

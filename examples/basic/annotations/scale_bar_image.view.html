@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/annotations/scale_bar_image.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/annotations/scale_bar_image.py</h1>
+<p class="doc"></p>
+<p><a href="scale_bar_image.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/annotations/scale_bar_image.py">GitHub で見る</a></p>
+<iframe src="scale_bar_image.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from pathlib import Path
+
+from bokeh.io import show
+from bokeh.models import MetricLength, ScaleBar
+from bokeh.plotting import figure
+
+TOOLS = &quot;pan,wheel_zoom,box_zoom,reset,save,box_select&quot;
+
+p = figure(
+    title=&quot;Scale bar on an image&quot;,
+    tools=TOOLS,
+    active_scroll=&quot;wheel_zoom&quot;,
+)
+
+p.x_range.range_padding = 0
+p.y_range.range_padding = 0
+
+p.x_range.bounds = (0, 1)
+p.y_range.bounds = (0, 1)
+
+pollen_png = Path(__file__).parent / &quot;assets&quot; / &quot;pollen.png&quot;
+img = pollen_png.read_bytes()
+
+p.image_url(x=0, y=0, w=1, h=1, url=[img], anchor=&quot;bottom_left&quot;)
+
+scale_bar = ScaleBar(
+    range=p.x_range,
+    unit=&quot;mm&quot;,
+    dimensional=MetricLength(),
+    orientation=&quot;horizontal&quot;,
+    location=&quot;top_right&quot;,
+    label=&quot;@{value} @{unit}&quot;,
+    label_location=&quot;above&quot;,
+    label_align=&quot;center&quot;,
+    bar_length=0.2,
+    bar_line_width=2,
+    background_fill_alpha=0.8,
+)
+p.add_layout(scale_bar)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

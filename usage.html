@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使い方</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="index.html">Bokeh 軽量・高速版</a>
+<nav><a href="usage.html">使い方</a><a href="changes.html">変更点</a><a href="index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>Bokeh — 軽量・高速版</h1>
+<p>Bokeh 3.10.2 を、大量データを論文品質の見た目のまま高速に描画する用途に向けて、軽量化・高速化したもの。
+対象は静的な HTML 出力と、BokehJS の直接利用（Tauri などへの組み込み）。
+以下の差分を除き、API は Bokeh 3.10 と同じ。サンプルとデモ: https://k-ohki.github.io/bokeh/</p>
+<h2>使えるもの・使えないもの</h2>
+<ul>
+<li>使える: <code>bokeh.plotting</code> / <code>bokeh.models</code>（グリフ、注釈、軸、ツール、レイアウト、<code>CustomJS</code>）、<code>save</code> / <code>show</code>（HTML ファイル）、<code>export_png</code> / <code>export_svg</code>、<code>bokeh.embed</code>（<code>components</code> / <code>file_html</code> / <code>json_item</code> / <code>autoload_static</code>）、BokehJS の直接利用</li>
+<li>使えない: Bokeh サーバーとそれに依存する Python コールバック、Jupyter 連携、widgets / DataTable、地図（GMap・タイル）、GraphRenderer、Ajax / ServerSent / GeoJSON データソース、<code>bokeh.sampledata</code>、非推奨 API（例: <code>p.x()</code> → <code>p.scatter(marker="x")</code>）。一覧は <a href="changes.html">CHANGES.md</a></li>
+<li>HTML の既定の resources は <code>inline</code>（<code>cdn</code> は上流の BokehJS を読み込むので使わない）</li>
+<li><code>show(obj, **kw)</code> の追加引数（<code>title</code>、<code>template</code> など）は <code>save()</code> に渡される</li>
+</ul>
+<h2>高速化</h2>
+<table>
+<thead>
+<tr>
+<th>機能</th>
+<th>使い方</th>
+<th>実装</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>線の min-max 間引き</td>
+<td><code>p.line(x, y, decimation="minmax")</code>（既定は <code>"none"</code>）</td>
+<td><code>bokehjs/src/lib/core/util/decimation.ts</code>、<code>bokehjs/src/lib/models/glyphs/line.ts</code></td>
+</tr>
+<tr>
+<td>空間インデックスの遅延構築</td>
+<td>自動（hover・選択ツールがなければ構築しない）</td>
+<td><code>bokehjs/src/lib/core/util/spatial.ts</code></td>
+</tr>
+<tr>
+<td>線の当たり判定の二分探索</td>
+<td>自動（x が単調な線。時系列など）</td>
+<td><code>bokehjs/src/lib/models/glyphs/line.ts</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>間引きの効果: 1,000 万点を約 50 ms で約 6,000 点に減らす（800 px、DPR 2）。各ピクセル列の最小・最大（線の形）は保たれる。線の重なりが減るため、点が密集する部分は <code>"none"</code> より細く淡く見える</li>
+<li><code>decimation="minmax"</code> の線は、<code>output_backend="webgl"</code> でも Canvas / SVG で描かれる</li>
+<li>線の hover は、x が単調なら点数によらず速い（200 万点で 1 回あたり約 30 ms → 約 0.3 ms）。x が単調でない線は従来どおり全線分を調べる</li>
+<li>論文用に全点を描くときは <code>decimation="none"</code>。PNG の縁を画素ぴったりにするときは <code>Plot(hidpi=False)</code></li>
+</ul>
+<p>大量データでの推奨:</p>
+<ul>
+<li>hover・選択系ツールは付けない</li>
+<li>データは <code>Float32Array</code> / <code>Float64Array</code> で渡し、更新には <code>source.stream()</code> を使う</li>
+<li>系列が多いときは <code>multi_line</code> などで renderer をまとめる</li>
+</ul>
+<h2>インストール</h2>
+<pre><code class="language-sh">cd bokehjs &amp;&amp; pnpm install --frozen-lockfile &amp;&amp; node make build &amp;&amp; cd ..
+BOKEHJS_ACTION=install pip install -e .
+</code></pre>
+<p>BokehJS は <code>bokehjs/build/js/</code>（<code>bokeh.min.js</code>、<code>bokeh-gl.min.js</code>、<code>bokeh-mathjax.min.js</code>、<code>bokeh-api.min.js</code>）を使う。</p>
+<p>開発・テスト・CI については <a href="https://github.com/k-ohki/bokeh/blob/main/DEVELOPMENT.md">DEVELOPMENT.md</a> を参照。ライセンスは BSD-3-Clause（<a href="https://github.com/k-ohki/bokeh/blob/main/LICENSE.txt">LICENSE.txt</a>）。</p>
+</main>
+</body>
+</html>

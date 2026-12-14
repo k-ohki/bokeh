@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/layouts/grid.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/layouts/grid.py</h1>
+<p class="doc">A grid plot that shows four figures that use different glyphs.</p>
+<p><a href="grid.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/layouts/grid.py">GitHub で見る</a></p>
+<iframe src="grid.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27;  A grid plot that shows four figures that use different glyphs.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.layouts.gridplot
+    :refs: :ref:`ug_basic_layouts_gridplot`
+    :keywords: grid, gridplot
+
+&#x27;&#x27;&#x27;
+from bokeh.layouts import gridplot
+from bokeh.plotting import figure, show
+
+x = list(range(11))
+y0 = x
+y1 = [10 - i for i in x]
+y2 = [abs(i - 5) for i in x]
+
+# create three plots
+s1 = figure(background_fill_color=&quot;#fafafa&quot;)
+s1.scatter(x, y0, size=12, alpha=0.8, color=&quot;#53777a&quot;)
+
+s2 = figure(background_fill_color=&quot;#fafafa&quot;)
+s2.scatter(x, y1, size=12, marker=&quot;triangle&quot;, alpha=0.8, color=&quot;#c02942&quot;)
+
+s3 = figure(background_fill_color=&quot;#fafafa&quot;)
+s3.scatter(x, y2, size=12, marker=&quot;square&quot;, alpha=0.8, color=&quot;#d95b43&quot;)
+
+# make a grid
+grid = gridplot([[s1, s2], [None, s3]], width=250, height=250)
+
+show(grid)
+</code></pre>
+</main>
+</body>
+</html>

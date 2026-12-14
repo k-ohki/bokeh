@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>topics/hex/hex_tile.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>topics/hex/hex_tile.py</h1>
+<p class="doc">A manual hexbin plot using randomly selected points. This chart shows
+50,000 points points from a normal distribution binned into hexagonal tiles
+using the ``hexbin`` utility function. The tiles are colormapped linearly
+according to their bin counts.</p>
+<p><a href="hex_tile.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/topics/hex/hex_tile.py">GitHub で見る</a></p>
+<iframe src="hex_tile.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A manual hexbin plot using randomly selected points. This chart shows
+50,000 points points from a normal distribution binned into hexagonal tiles
+using the ``hexbin`` utility function. The tiles are colormapped linearly
+according to their bin counts.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.hex_tile, bokeh.transform.linear_cmap, bokeh.util.hex.hexbin
+    :refs: :ref:`ug_topics_hex`
+    :keywords: hex, hex_tile, colormap
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.plotting import figure, show
+from bokeh.transform import linear_cmap
+from bokeh.util.hex import hexbin
+
+n = 50000
+x = np.random.standard_normal(n)
+y = np.random.standard_normal(n)
+
+bins = hexbin(x, y, 0.1)
+
+p = figure(title=&quot;Manual hex bin for 50000 points&quot;, tools=&quot;wheel_zoom,pan,reset&quot;,
+           match_aspect=True, background_fill_color=&#x27;#440154&#x27;)
+p.grid.visible = False
+
+p.hex_tile(q=&quot;q&quot;, r=&quot;r&quot;, size=0.1, line_color=None, source=bins,
+           fill_color=linear_cmap(&#x27;counts&#x27;, &#x27;Viridis256&#x27;, 0, max(bins.counts)))
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

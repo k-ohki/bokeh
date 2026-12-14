@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>models/latex_labels.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>models/latex_labels.py</h1>
+<p class="doc">A plot showing LaTeX ``Label`` objects in many different locations,
+inside and outside the figure.</p>
+<p><a href="latex_labels.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/models/latex_labels.py">GitHub で見る</a></p>
+<iframe src="latex_labels.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A plot showing LaTeX ``Label`` objects in many different locations,
+inside and outside the figure.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.models.annotation.Label
+    :refs: :ref:`ug_styling_mathtext`
+    :keywords: mathtext, latex
+
+&#x27;&#x27;&#x27;
+from bokeh.models import Label
+from bokeh.plotting import figure, show
+
+p = figure(width=600, height=600, x_range=(0, 10), y_range=(0, 10))
+
+def get_text(prefix=&#x27;&#x27;):
+    if prefix:
+        prefix = r&quot;\text{&quot; + prefix + r&quot;}: &quot;
+    return r&quot;$$&quot; + prefix + r&quot;\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$&quot;
+
+# Default text.
+text = get_text()
+
+# Different x and y offsets.
+for x_offset, y_offset in zip([0, 25], [0, -50]):
+    p.add_layout(Label(
+        x=1, y=8, x_offset=x_offset, y_offset=y_offset, angle=15, angle_units=&quot;deg&quot;,
+        text=text, text_font_size=&quot;12px&quot;, text_color=&quot;red&quot;, text_alpha=0.9, text_baseline=&quot;bottom&quot;, text_align=&quot;left&quot;,
+        background_fill_color=&quot;green&quot;, background_fill_alpha=0.2, border_line_color=&quot;blue&quot;, border_line_width=2, border_line_dash=[8, 4],
+    ))
+
+# Different alignment and rotation in turn units.
+for x, y, text_align, angle in zip([4, 4, 8, 9], [2, 1, 4, 4], [&quot;right&quot;, &quot;left&quot;]*2, [0, 0, 0.25, 0.25]):
+    p.add_layout(Label(
+        x=x, y=y, angle=angle, angle_units=&quot;turn&quot;,
+        text=text, text_font_size=&quot;12px&quot;, text_color=&quot;white&quot;, text_baseline=&quot;top&quot;, text_align=text_align,
+        background_fill_color=&quot;black&quot;, border_line_color=&quot;red&quot;, border_line_width=2,
+    ))
+
+# Different angle and background alpha.
+for angle, alpha in zip([-20, 70, 160, 250], [0.8, 0.6, 0.4, 0.2]):
+    p.add_layout(Label(
+        x=5, y=5, angle=angle, angle_units=&quot;deg&quot;,
+        text=text, text_font_size=&quot;12px&quot;, text_baseline=&quot;top&quot;, text_align=&quot;left&quot;,
+        background_fill_color=&quot;orange&quot;, background_fill_alpha=alpha, border_line_color=&quot;blue&quot;, border_line_width=1, border_line_dash=[10, 2, 8, 2, 4, 2],
+    ))
+
+# Outside figure.
+for place, angle, text_baseline in zip([&quot;above&quot;, &quot;left&quot;, &quot;below&quot;, &quot;right&quot;], [0, 90]*2, [&quot;bottom&quot;, &quot;top&quot;]*2):
+    for i, background_fill_color in enumerate([&quot;aquamarine&quot;, &quot;lightgreen&quot;]):
+        text = get_text(f&quot;{place.capitalize()} {i}&quot;)
+        p.add_layout(Label(
+            x=0, y=0, x_units=&quot;screen&quot;, y_units=&quot;screen&quot;, angle=angle, angle_units=&quot;deg&quot;,
+            text=text, text_baseline=text_baseline, text_font_size=&quot;14px&quot;, text_color=&quot;firebrick&quot;, text_alpha=0.9,
+            background_fill_color=background_fill_color, border_line_color=&quot;green&quot;, border_line_width=1, border_line_dash=[8, 4],
+        ), place)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>styling/plots/legend_orientation.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>styling/plots/legend_orientation.py</h1>
+<p class="doc"></p>
+<p><a href="legend_orientation.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/styling/plots/legend_orientation.py">GitHub で見る</a></p>
+<iframe src="legend_orientation.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.plotting import figure, show
+
+x = np.linspace(0, 4*np.pi, 100)
+y = np.sin(x)
+
+p = figure()
+
+p.scatter(x, y, legend_label=&quot;sin(x)&quot;)
+p.line(x, y, legend_label=&quot;sin(x)&quot;)
+
+p.line(x, 2*y, legend_label=&quot;2*sin(x)&quot;,
+       line_dash=[4, 4], line_color=&quot;orange&quot;, line_width=2)
+
+p.scatter(x, 3*y, marker=&quot;square&quot;, legend_label=&quot;3*sin(x)&quot;, fill_color=None, line_color=&quot;green&quot;)
+p.line(x, 3*y, legend_label=&quot;3*sin(x)&quot;, line_color=&quot;green&quot;)
+
+p.legend.orientation = &quot;horizontal&quot;
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

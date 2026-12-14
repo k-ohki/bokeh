@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>output/webgl/scatter10k.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>output/webgl/scatter10k.py</h1>
+<p class="doc"></p>
+<p><a href="scatter10k.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/output/webgl/scatter10k.py">GitHub で見る</a></p>
+<iframe src="scatter10k.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.plotting import figure, show
+
+N = 10000
+
+x = np.random.normal(0, np.pi, N)
+y = np.sin(x) + np.random.normal(0, 0.2, N)
+
+TOOLS = &quot;pan,wheel_zoom,box_zoom,reset,save,box_select&quot;
+
+p = figure(tools=TOOLS, output_backend=&quot;webgl&quot;)
+p.scatter(x, y, alpha=0.1, nonselection_alpha=0.001)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

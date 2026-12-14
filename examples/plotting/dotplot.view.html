@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plotting/dotplot.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>plotting/dotplot.py</h1>
+<p class="doc">A categorical dot plot based on simple Python lists of data.</p>
+<p><a href="dotplot.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/plotting/dotplot.py">GitHub で見る</a></p>
+<iframe src="dotplot.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A categorical dot plot based on simple Python lists of data.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.scatter, bokeh.plotting.figure.segment
+    :keywords: scatter, dotplot, segments
+
+&#x27;&#x27;&#x27;
+from bokeh.plotting import figure, show
+
+factors = [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&quot;, &quot;e&quot;, &quot;f&quot;, &quot;g&quot;, &quot;h&quot;]
+x =  [50, 40, 65, 10, 25, 37, 80, 60]
+
+p = figure(title=&quot;Categorical Dot Plot&quot;, tools=&quot;&quot;, toolbar_location=None,
+           y_range=factors, x_range=[0,100])
+
+p.segment(0, factors, x, factors, line_width=2, line_color=&quot;green&quot; )
+p.scatter(x, factors, size=15, fill_color=&quot;orange&quot;, line_color=&quot;green&quot;, line_width=3 )
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

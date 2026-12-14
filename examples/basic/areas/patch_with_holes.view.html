@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/areas/patch_with_holes.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/areas/patch_with_holes.py</h1>
+<p class="doc"></p>
+<p><a href="patch_with_holes.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/areas/patch_with_holes.py">GitHub で見る</a></p>
+<iframe src="patch_with_holes.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from math import nan
+
+from bokeh.plotting import figure, show
+
+p = figure(width=400, height=400, tools=&quot;pan,wheel_zoom,reset,hover&quot;)
+
+# add a patch renderer with multiple holes using NaN separators
+# outer boundary (square), NaN, first hole (triangle), NaN, second hole (small square), NaN, third hole (pentagon)
+p.patch([1, 1, 4, 4, nan, 1.5, 2.5, 2, nan, 3, 3, 3.5, 3.5, nan, 2, 2.2, 2.5, 2.8, 2.6],
+        [1, 4, 4, 1, nan, 1.5, 1.5, 2.5, nan, 2, 3, 3, 2, nan, 3.2, 3.8, 3.9, 3.6, 3.1],
+        alpha=0.5, line_width=2, color=&quot;navy&quot;)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

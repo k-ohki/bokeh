@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/linking/linked_panning.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/linking/linked_panning.py</h1>
+<p class="doc">An example of linked panning with three scatter plots.</p>
+<p><a href="linked_panning.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/linking/linked_panning.py">GitHub で見る</a></p>
+<iframe src="linked_panning.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27;An example of linked panning with three scatter plots.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.scatter
+    :refs: :ref:`ug_basic_scatters_markers`
+    :keywords: scatter, linked panning
+
+&#x27;&#x27;&#x27;
+from bokeh.layouts import gridplot
+from bokeh.plotting import figure, show
+
+x = list(range(21))
+y0 = x
+y1 = [20-xx for xx in x]
+y2 = [abs(xx-10) for xx in x]
+
+# create a new plot
+s1 = figure(width=250, height=250, title=None)
+s1.scatter(x, y0, size=10, color=&quot;navy&quot;, alpha=0.5)
+
+# create a new plot and share both ranges
+s2 = figure(width=250, height=250, x_range=s1.x_range, y_range=s1.y_range, title=None)
+s2.scatter(x, y1, size=10, marker=&quot;triangle&quot;, color=&quot;firebrick&quot;, alpha=0.5)
+
+# create a new plot and share only one range
+s3 = figure(width=250, height=250, x_range=s1.x_range, title=None)
+s3.scatter(x, y2, size=10, marker=&quot;square&quot;, color=&quot;olive&quot;, alpha=0.5)
+
+p = gridplot([[s1, s2, s3]], toolbar_location=None)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

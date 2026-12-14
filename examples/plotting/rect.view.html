@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plotting/rect.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>plotting/rect.py</h1>
+<p class="doc">This example shows how to plot rectangles. The first figure uses a static
+width and height. The second applies a variable configuration for each rect
+and the third plot adds an angle to each rect.</p>
+<p><a href="rect.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/plotting/rect.py">GitHub で見る</a></p>
+<iframe src="rect.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27;This example shows how to plot rectangles. The first figure uses a static
+width and height. The second applies a variable configuration for each rect
+and the third plot adds an angle to each rect.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.rect
+    :refs: :ref:`ug_basic_areas_rects`
+    :keywords: rect
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.layouts import gridplot
+from bokeh.plotting import figure, show
+
+x = np.linspace(0, 4*np.pi, 80)
+y = np.sin(x)
+
+# fixed width and height
+p1 = figure(title=&quot;width/height screen units&quot;)
+p1.rect(x, y, 6, 4, color=&quot;tomato&quot;,
+        width_units=&quot;screen&quot;, height_units=&quot;screen&quot;)
+
+# variable width and height
+w = 0.02*np.exp(1+0.1*x)
+h = 0.2*abs(np.cos(x))
+p2 = figure(title=&quot;variable width/height&quot;)
+p2.rect(x, y, w, h, color=&quot;olivedrab&quot;, alpha=0.6)
+
+# angle
+p3 = figure(title=&quot;angle&quot;)
+p3.rect(x, y, 0.1, 0.1, alpha=0.5, color=&quot;navy&quot;, angle=-np.pi/6)
+
+show(gridplot([p1, p2, p3], ncols=2, width=400, height=400))
+</code></pre>
+</main>
+</body>
+</html>

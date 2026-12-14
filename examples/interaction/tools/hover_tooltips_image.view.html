@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/tools/hover_tooltips_image.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/tools/hover_tooltips_image.py</h1>
+<p class="doc"></p>
+<p><a href="hover_tooltips_image.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/tools/hover_tooltips_image.py">GitHub で見る</a></p>
+<iframe src="hover_tooltips_image.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.plotting import figure, show
+
+ramp = np.array([np.linspace(0, 10, 200)]*20)
+steps = np.array([np.linspace(0, 10, 10)]*20)
+bitmask = np.random.rand(25, 10) &gt; 0.5
+
+data = dict(image=[ramp, steps, bitmask],
+            squared=[ramp**2, steps**2, bitmask**2],
+            pattern=[&#x27;smooth ramp&#x27;, &#x27;steps&#x27;, &#x27;bitmask&#x27;],
+            x=[0, 0, 25],
+            y=[5, 20, 5],
+            dw=[20,  20, 10],
+            dh=[10,  10, 25])
+
+TOOLTIPS = [
+    (&#x27;name&#x27;, &quot;$name&quot;),
+    (&#x27;index&#x27;, &quot;$index&quot;),
+    (&#x27;pattern&#x27;, &#x27;@pattern&#x27;),
+    (&quot;x&quot;, &quot;$x&quot;),
+    (&quot;y&quot;, &quot;$y&quot;),
+    (&quot;value&quot;, &quot;@image&quot;),
+    (&#x27;squared&#x27;, &#x27;@squared&#x27;),
+]
+
+p = figure(x_range=(0, 35), y_range=(0, 35), tools=&#x27;hover,wheel_zoom&#x27;, tooltips=TOOLTIPS)
+
+p.image(source=data, image=&#x27;image&#x27;, x=&#x27;x&#x27;, y=&#x27;y&#x27;, dw=&#x27;dw&#x27;, dh=&#x27;dh&#x27;,
+        palette=&quot;Inferno256&quot;, name=&quot;Image Glyph&quot;)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

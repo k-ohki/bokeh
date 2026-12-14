@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/tools/hover_custom_tooltip.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/tools/hover_custom_tooltip.py</h1>
+<p class="doc"></p>
+<p><a href="hover_custom_tooltip.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/tools/hover_custom_tooltip.py">GitHub で見る</a></p>
+<iframe src="hover_custom_tooltip.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.models import ColumnDataSource
+from bokeh.plotting import figure, show
+
+source = ColumnDataSource(data=dict(
+    x=[1, 2, 3, 4, 5],
+    y=[2, 5, 8, 2, 7],
+    desc=[&#x27;A&#x27;, &#x27;b&#x27;, &#x27;C&#x27;, &#x27;d&#x27;, &#x27;E&#x27;],
+    imgs=[
+        &#x27;https://docs.bokeh.org/static/snake.jpg&#x27;,
+        &#x27;https://docs.bokeh.org/static/snake2.png&#x27;,
+        &#x27;https://docs.bokeh.org/static/snake3D.png&#x27;,
+        &#x27;https://docs.bokeh.org/static/snake4_TheRevenge.png&#x27;,
+        &#x27;https://docs.bokeh.org/static/snakebite.jpg&#x27;,
+    ],
+    fonts=[
+        &#x27;&lt;i&gt;italics&lt;/i&gt;&#x27;,
+        &#x27;&lt;pre&gt;pre&lt;/pre&gt;&#x27;,
+        &#x27;&lt;b&gt;bold&lt;/b&gt;&#x27;,
+        &#x27;&lt;small&gt;small&lt;/small&gt;&#x27;,
+        &#x27;&lt;del&gt;del&lt;/del&gt;&#x27;,
+    ],
+))
+
+TOOLTIPS = &quot;&quot;&quot;
+    &lt;div&gt;
+        &lt;div&gt;
+            &lt;img
+                src=&quot;@imgs&quot; height=&quot;42&quot; alt=&quot;@imgs&quot; width=&quot;42&quot;
+                style=&quot;float: left; margin: 0px 15px 15px 0px;&quot;
+                border=&quot;2&quot;
+            &gt;&lt;/img&gt;
+        &lt;/div&gt;
+        &lt;div&gt;
+            &lt;span style=&quot;font-size: 17px; font-weight: bold;&quot;&gt;@desc&lt;/span&gt;
+            &lt;span style=&quot;font-size: 15px; color: #966;&quot;&gt;[$index]&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div&gt;
+            &lt;span&gt;@fonts{safe}&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div&gt;
+            &lt;span style=&quot;font-size: 15px;&quot;&gt;Location&lt;/span&gt;
+            &lt;span style=&quot;font-size: 10px; color: #696;&quot;&gt;($x, $y)&lt;/span&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&quot;&quot;&quot;
+
+p = figure(width=400, height=400, tooltips=TOOLTIPS,
+           title=&quot;Mouse over the dots&quot;)
+
+p.scatter(&#x27;x&#x27;, &#x27;y&#x27;, size=20, source=source)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

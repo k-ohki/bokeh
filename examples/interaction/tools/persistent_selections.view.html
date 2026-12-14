@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/tools/persistent_selections.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/tools/persistent_selections.py</h1>
+<p class="doc"></p>
+<p><a href="persistent_selections.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/tools/persistent_selections.py">GitHub で見る</a></p>
+<iframe src="persistent_selections.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.models import BoxSelectTool, LassoSelectTool, PolySelectTool
+from bokeh.plotting import figure, show
+
+N = 2000
+x = np.random.random(size=N) * 100
+y = np.random.random(size=N) * 100
+radii = np.random.random(size=N) * 1.5
+colors = np.array([[r, g, 150] for r, g in zip(50 + 2*x, 30 + 2*y)], dtype=&quot;uint8&quot;)
+
+p = figure()
+
+box_select = BoxSelectTool(persistent=True)
+poly_select = PolySelectTool(persistent=True)
+lasso_select = LassoSelectTool(persistent=True)
+
+p.add_tools(box_select, poly_select, lasso_select)
+p.add_tools(&quot;crosshair&quot;, &quot;hover&quot;, &quot;zoom_in&quot;, &quot;zoom_out&quot;, &quot;undo&quot;, &quot;redo&quot;)
+
+p.circle(x, y, radius=radii,
+         fill_color=colors, fill_alpha=0.6, line_color=None)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

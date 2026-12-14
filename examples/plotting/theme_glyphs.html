@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>theme_glyphs</title>
+    <style>
+      html, body {
+        box-sizing: border-box;
+        display: flow-root;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+    </style>
+<script src="../../static/js/bokeh.min.js"></script>
+<script>
+Bokeh.set_log_level("info");
+</script>
+  </head>
+  <body>
+    <div id="e59854cc-5455-4e8f-8fbf-0cb17bb32e1a" data-root-id="p1020" style="display: contents;"></div>
+  
+    <script type="application/json" id="e7a309bf-a55e-4b6a-a5a7-ed119f020c1c">
+      {"321c1286-f85c-4b1e-97d3-c7508685e394":{"version":"3.10.2+kohki.1","title":"Bokeh Application","config":{"type":"object","name":"DocumentConfig","id":"p1062","attributes":{"notifications":{"type":"object","name":"Notifications","id":"p1063"}}},"roots":[{"type":"object","name":"Plot","id":"p1020","attributes":{"width":300,"height":300,"x_range":{"type":"object","name":"DataRange1d","id":"p1021"},"y_range":{"type":"object","name":"DataRange1d","id":"p1022"},"x_scale":{"type":"object","name":"LinearScale","id":"p1023"},"y_scale":{"type":"object","name":"LinearScale","id":"p1024"},"title":{"type":"object","name":"Title","id":"p1027","attributes":{"text":"Themed glyphs"}},"renderers":[{"type":"object","name":"GlyphRenderer","id":"p1041","attributes":{"data_source":{"type":"object","name":"ColumnDataSource","id":"p1008","attributes":{"selected":{"type":"object","name":"Selection","id":"p1009","attributes":{"indices":[],"line_indices":[]}},"selection_policy":{"type":"object","name":"UnionRenderers","id":"p1010"},"data":{"type":"map","entries":[["x",[1,2,3,4,5]],["y",[1,2,3,4,5]],["who",["a","b","c","d","e"]]]}}},"view":{"type":"object","name":"CDSView","id":"p1042","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1043"}}},"glyph":{"type":"object","name":"Scatter","id":"p1040","attributes":{"x":{"type":"field","field":"x"},"y":{"type":"field","field":"y"},"size":{"type":"value","value":20},"line_color":{"type":"value","value":"#ee33ee"},"line_width":{"type":"value","value":2},"fill_color":{"type":"value","value":"orange"},"hatch_alpha":{"type":"value","value":0.8},"hatch_pattern":{"type":"value","value":"@"},"marker":{"type":"value","value":"diamond"}}}}},{"type":"object","name":"GlyphRenderer","id":"p1047","attributes":{"data_source":{"id":"p1008"},"view":{"type":"object","name":"CDSView","id":"p1048","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1049"}}},"glyph":{"type":"object","name":"Text","id":"p1046","attributes":{"x":{"type":"field","field":"x","transform":{"type":"object","name":"Dodge","id":"p1044","attributes":{"value":-0.2}}},"y":{"type":"field","field":"y","transform":{"type":"object","name":"Dodge","id":"p1045","attributes":{"value":0.1}}},"text":{"type":"field","field":"who"},"text_color":{"type":"value","value":"red"},"text_font":{"type":"value","value":"Helvetica"},"text_font_style":{"type":"value","value":"bold"}}}}},{"type":"object","name":"GlyphRenderer","id":"p1051","attributes":{"data_source":{"type":"object","name":"ColumnDataSource","id":"p1011","attributes":{"selected":{"type":"object","name":"Selection","id":"p1012","attributes":{"indices":[],"line_indices":[]}},"selection_policy":{"type":"object","name":"UnionRenderers","id":"p1013"},"data":{"type":"map","entries":[["x",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/y2TfWhNYRzHzz335dz3e16uhtQoqdtKSUmt/L6aaWSaiWmLaWjSxDQ0eYlpYtI005WXFtEirlZr0jTTaimtJpFokZK6qTvX3cvdC8/vPOfp+es8z/P9fX+f7+8oCq8MzXSqvWcfZmiiyHtobvM4ZQa1wtOZcUpXBT/kO//Qz9/hy83FWfreEls39S1LXxeZ2ROtf+lTKt6dK8rR+9KC3U2jOXr3hQ8maLhxidiT9IZlBifp1d1lq47UT9GL1cuF1DT1vF1xu6Fnmp7VJirSVXkSIqJwnh60rXz56/4M3ePrZbN0q48fzNKN8jWf93fM0bUfa8WepyvNxSV1Y/N0ke20/KPXlV0fU3EFso4CISKUFMh6Lojm8LTWBVnXheds26tC1lfx5DEvFdKHikfidqLCDenHDVbvzrkhfXlwp4GVPJD+PLjJ+OCF9OnF9SQb90L69eEqt9Xmg/Ttw6WhfkFEg/Sv4UL1gOhAwzm2mfDjjB2AH6e4zRE/TrbygwCOjzLoAI4x3uEAjtaXCeRBHLYbC0KEd756IIiD/NkM4UAHgwth39hIe7IvhL2MOxjGniYWCqOGy6bC2MUxqxHs3MErgu12wxFsswcggq2MvzyKLUK9siuKTXbQUWzk2Etj2CBctidjWM/Y0jEsFalrhbrDS4dtt1F3uOlYzOMzpDv8dCxkmQLD4WhggR2E4fA0YF/vNxyuBnSOPWY6fE1ExXSW1JkOZxN2O72mw9uEn8dQsxzuFnw2KMvhb8FtD4jl5GDB/i2UOP4DvnrldiADAAA="},"shape":[100],"dtype":"float64","order":"little"}],["y",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/wEgA9/8AAAAAAAA8D965gKEBKzyPx2OeyqxT/U/7SbLc9Di9z8w65kOcV36P4kwWo8GuPw/4A8viIjr/j8QXZHAx3gAQIoLrKw3YgFA7i1HUqcvAkDl9ltSHd8CQOl/rsYbbwNAAi/mZqbeA0B4aL2XRi0EQMz/j1MNWwRAyvlr5JJoBECrscRw9FYEQHhQ4GTPJwRA+s/lyzrdA0DEMvKzvnkDQFUtq8BJAANA5/tCFyV0AkBGs63V5tgBQGH/x0xjMgFAYkJJOp2EAECgvvSGaqf/P9xifOmxR/4/Bi7oF2Py/D/3xi+ppa/7P7rzcrhUh/o/7tb0iN6A+T+ENW7qJaP4Pw7+yttl9Pc/AC8p4Rd69z+G2c923Tj3P0orAv5sNPc/zvVAcoJv9z9IEPgl1Ov3PyJg/LQLqvg/yqnnScOp+T9S9o9Bh+n6PxS32iXcZvw/XvpJ50ge/j8w0pKVsgUAQAbeqbl1FAFAiliLamc4AkB9MaDyKW4DQI6AmDkWsgRAugQ00EoABkBUrlnsu1QHQLBRphNEqwhASPvLL7X/CUB2f2fG6U0LQIfOXw3WkQxAeKd0lZjHDUD5IVZGiusOQNMtbWpN+g9AaoEtxm14EEA7Uon2SOYQQGwCnC+eRRFAjhWGLY+VEUD458ASfdURQO77gfYKBRJAjcJvYx8kEkAudX/A5DISQJ8JTKLIMRJAQLS1B3ohEkB8QA2J5gISQJ5yZIU21xFARsrCXcifEUASQ+PRKl4RQEIOtJUWFBFAf/QFOmfDEEBI56CFE24QQFfQQl4lFhBAnL22xWJ7D0CfADiznM0OQLtMUioZJw5AFQS96NqLDUCr0lQ/tv8MQDvNDUxBhgxABjAaNMUiDECHrx+bMNgLQFZOO48LqQtANgaUG22XC0A1AHCs8qQLQIiXQmi50gtAANEZmVkhDEAWgFE55JAMQB4JpK3iIA1AE9K4rVjQDUB09FNTyJ0OQPaibj84hw9ACDz03R1FEEDgcylc/tEQQDaFWbyjaBFARDYN40sHEkB6HGG1E6wSQGRG/97+VBNA////////E0BdUvq5IAMAAA=="},"shape":[100],"dtype":"float64","order":"little"}]]}}},"view":{"type":"object","name":"CDSView","id":"p1052","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1053"}}},"glyph":{"type":"object","name":"Line","id":"p1050","attributes":{"x":{"type":"field","field":"x"},"y":{"type":"field","field":"y"},"line_color":"#ee33ee","line_width":2}}}},{"type":"object","name":"GlyphRenderer","id":"p1055","attributes":{"data_source":{"type":"object","name":"ColumnDataSource","id":"p1014","attributes":{"selected":{"type":"object","name":"Selection","id":"p1015","attributes":{"indices":[],"line_indices":[]}},"selection_policy":{"type":"object","name":"UnionRenderers","id":"p1016"},"data":{"type":"map","entries":[["x",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/2NgAIEf9mCKgcUBQvNAaSEoLeYAAKvz0wIoAAAA"},"shape":[5],"dtype":"float64","order":"little"}],["y",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/2NkAIEf9v/BgNmBEczncYDwBaF8MQcAwQ7nVygAAAA="},"shape":[5],"dtype":"float64","order":"little"}]]}}},"view":{"type":"object","name":"CDSView","id":"p1056","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1057"}}},"glyph":{"type":"object","name":"Ellipse","id":"p1054","attributes":{"x":{"type":"field","field":"x"},"y":{"type":"field","field":"y"},"width":{"type":"value","value":0.2},"height":{"type":"value","value":0.3},"angle":{"type":"value","value":-0.7},"line_color":{"type":"value","value":"yellow"},"line_width":{"type":"value","value":2},"fill_color":{"type":"value","value":"green"},"fill_alpha":{"type":"value","value":0.2},"hatch_alpha":{"type":"value","value":0.8},"hatch_pattern":{"type":"value","value":"@"}}}}},{"type":"object","name":"GlyphRenderer","id":"p1059","attributes":{"data_source":{"type":"object","name":"ColumnDataSource","id":"p1017","attributes":{"selected":{"type":"object","name":"Selection","id":"p1018","attributes":{"indices":[],"line_indices":[]}},"selection_policy":{"type":"object","name":"UnionRenderers","id":"p1019"},"data":{"type":"map","entries":[["y",[2.5]],["x",[0.5]]]}}},"view":{"type":"object","name":"CDSView","id":"p1060","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1061"}}},"glyph":{"type":"object","name":"HBar","id":"p1058","attributes":{"y":{"type":"field","field":"y"},"height":{"type":"value","value":1.5},"right":{"type":"field","field":"x"},"line_color":{"type":"value","value":"#ee33ee"},"line_width":{"type":"value","value":2},"fill_color":{"type":"value","value":"orange"},"hatch_alpha":{"type":"value","value":0.8},"hatch_pattern":{"type":"value","value":"@"}}}}}],"toolbar":{"type":"object","name":"Toolbar","id":"p1026"},"left":[{"type":"object","name":"LinearAxis","id":"p1036","attributes":{"ticker":{"type":"object","name":"BasicTicker","id":"p1034","attributes":{"mantissas":[1,2,5]}},"formatter":{"type":"object","name":"BasicTickFormatter","id":"p1035"},"axis_label_text_font_size":"10pt","axis_label_text_font_style":"bold","major_label_policy":{"type":"object","name":"AllLabels","id":"p1039"},"axis_line_color":"#ffffff","major_tick_line_color":"#ffffff"}}],"below":[{"type":"object","name":"LinearAxis","id":"p1030","attributes":{"ticker":{"type":"object","name":"BasicTicker","id":"p1028","attributes":{"mantissas":[1,2,5]}},"formatter":{"type":"object","name":"BasicTickFormatter","id":"p1029"},"axis_label_text_font_size":"10pt","axis_label_text_font_style":"bold","major_label_policy":{"type":"object","name":"AllLabels","id":"p1033"},"axis_line_color":"#ffffff","major_tick_line_color":"#ffffff"}}],"background_fill_color":"#eeeeee"}}]}}
+    </script>
+    <script>
+      (function() {
+        const fn = function() {
+          Bokeh.safely(function() {
+            (function(root) {
+              function embed_document(root) {
+              const docs_json = document.getElementById('e7a309bf-a55e-4b6a-a5a7-ed119f020c1c').textContent;
+              const render_items = [{"docid":"321c1286-f85c-4b1e-97d3-c7508685e394","roots":{"p1020":"e59854cc-5455-4e8f-8fbf-0cb17bb32e1a"},"root_ids":["p1020"]}];
+              root.Bokeh.embed.embed_items(docs_json, render_items);
+              }
+              if (root.Bokeh !== undefined) {
+                embed_document(root);
+              } else {
+                let attempts = 0;
+                const timer = setInterval(function(root) {
+                  if (root.Bokeh !== undefined) {
+                    clearInterval(timer);
+                    embed_document(root);
+                  } else {
+                    attempts++;
+                    if (attempts > 100) {
+                      clearInterval(timer);
+                      console.log("Bokeh: ERROR: Unable to run BokehJS code because BokehJS library is missing");
+                    }
+                  }
+                }, 10, root)
+              }
+            })(window);
+          });
+        };
+        if (document.readyState != "loading") fn();
+        else document.addEventListener("DOMContentLoaded", fn);
+      })();
+    </script>
+  </body>
+</html>

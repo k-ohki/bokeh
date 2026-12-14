@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/tools/poly_edit.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/tools/poly_edit.py</h1>
+<p class="doc"></p>
+<p><a href="poly_edit.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/tools/poly_edit.py">GitHub で見る</a></p>
+<iframe src="poly_edit.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.models import PolyDrawTool, PolyEditTool
+from bokeh.plotting import figure, show
+
+p = figure(x_range=(0, 10), y_range=(0, 10), width=400, height=400,
+           title=&#x27;Poly Edit Tool&#x27;)
+
+p1 = p.patches([], [], fill_alpha=0.4)
+p2 = p.patches([[1, 2, 3]], [[3, 5, 2]], fill_color=&#x27;green&#x27;, fill_alpha=0.4)
+c1 = p.scatter([], [], size=10, color=&#x27;red&#x27;)
+
+draw_tool = PolyDrawTool(renderers=[p1, p2])
+edit_tool = PolyEditTool(renderers=[p1, p2], vertex_renderer=c1)
+p.add_tools(draw_tool, edit_tool)
+p.toolbar.active_drag = edit_tool
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plotting/line_select.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>plotting/line_select.py</h1>
+<p class="doc">Example demonstrating line selection together with customJS.
+It involves clicking on any of the plotted lines to select/ deselect the line.</p>
+<p><a href="line_select.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/plotting/line_select.py">GitHub で見る</a></p>
+<iframe src="line_select.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&quot;&quot;&quot; Example demonstrating line selection together with customJS.
+It involves clicking on any of the plotted lines to select/ deselect the line.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.line, bokeh.models.CustomJS, bokeh.models.TapTool
+    :refs: :ref:`ug_basic_lines_multi`,:ref:`ug_interaction_js_callbacks`
+    :keywords: line, taptool, customjs
+
+&quot;&quot;&quot;
+import numpy as np
+
+from bokeh.models import ColumnDataSource, CustomJS, TapTool
+from bokeh.plotting import figure, show
+
+t = np.linspace(0, 0.1, 100)
+
+source = ColumnDataSource(data=dict(text=[&#x27;No line selected&#x27;], text_color=[&#x27;black&#x27;]))
+
+p = figure(width=600, height=500)
+
+l1 = p.line(t, 100*np.sin(t*50), color=&#x27;goldenrod&#x27;, line_width=30)
+l2 = p.line(t, 100*np.sin(t*50+1), color=&#x27;lightcoral&#x27;, line_width=20)
+l3 = p.line(t, 100*np.sin(t*50+2), color=&#x27;royalblue&#x27;, line_width=10)
+
+p.text(0, -100, text_color=&#x27;text_color&#x27;, source=source)
+
+# cb_data = {geometries: ..., source: ...}
+p.add_tools(TapTool(callback=CustomJS(args=dict(source=source), code= &quot;&quot;&quot;
+    // get_view is experimental and may change in the future
+    const view = cb_data.source.selected.get_view()
+    if (view) {
+        const color = view.model.line_color.value
+        source.data = {
+            text: [&#x27;Selected the &#x27; + color + &#x27; line&#x27;],
+            text_color: [color]
+        }
+    }
+&quot;&quot;&quot;)))
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/data/linear_cmap_colorbar.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/data/linear_cmap_colorbar.py</h1>
+<p class="doc"></p>
+<p><a href="linear_cmap_colorbar.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/data/linear_cmap_colorbar.py">GitHub で見る</a></p>
+<iframe src="linear_cmap_colorbar.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.models import ColumnDataSource
+from bokeh.plotting import figure, show
+from bokeh.transform import linear_cmap
+
+x = list(range(1, 11))
+y = list(range(1, 11))
+
+source = ColumnDataSource(dict(x=x,y=y))
+
+p = figure(width=300, height=300, title=&quot;Linear color map based on Y&quot;)
+
+# use the field name of the column source
+cmap = linear_cmap(field_name=&#x27;y&#x27;, palette=&quot;Spectral6&quot;, low=min(y), high=max(y))
+
+r = p.scatter(x=&#x27;x&#x27;, y=&#x27;y&#x27;, color=cmap, size=15, source=source)
+
+# create a color bar from the scatter glyph renderer
+color_bar = r.construct_color_bar(width=10)
+
+p.add_layout(color_bar, &#x27;right&#x27;)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

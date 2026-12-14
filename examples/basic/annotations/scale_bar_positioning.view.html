@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/annotations/scale_bar_positioning.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/annotations/scale_bar_positioning.py</h1>
+<p class="doc"></p>
+<p><a href="scale_bar_positioning.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/annotations/scale_bar_positioning.py">GitHub で見る</a></p>
+<iframe src="scale_bar_positioning.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.core.properties import field
+from bokeh.io import show
+from bokeh.layouts import column
+from bokeh.models import (ColumnDataSource, FactorRange, Metric,
+                          Range1d, ScaleBar, WheelZoomTool)
+from bokeh.palettes import Category10
+from bokeh.plotting import figure
+
+n_eeg_channels = 3
+n_pos_channels = 2
+n_channels = n_eeg_channels + n_pos_channels
+n_seconds = 15
+total_samples = 512*n_seconds
+time = np.linspace(0, n_seconds, total_samples)
+data = np.random.randn(n_channels, total_samples).cumsum(axis=1)
+channels = [f&quot;EEG {i}&quot; for i in range(n_eeg_channels)] + [f&quot;POS {i}&quot; for i in range(n_pos_channels)]
+
+x_range = Range1d(start=time.min(), end=time.max())
+y_range = FactorRange(factors=channels)
+
+ywheel_zoom = WheelZoomTool(level=1, dimensions=&quot;height&quot;)
+
+p = figure(x_range=x_range, y_range=y_range, tools=[&quot;pan&quot;, &quot;reset&quot;, ywheel_zoom], active_scroll=ywheel_zoom)
+
+source = ColumnDataSource(data=dict(time=time))
+
+renderers = {}
+for i, channel in enumerate(channels):
+    subp = p.subplot(
+        x_source=p.x_range,
+        y_source=Range1d(start=data[i].min(), end=data[i].max()),
+        x_target=p.x_range,
+        y_target=Range1d(start=i, end=i + 1),
+    )
+
+    source.data[channel] = data[i]
+    line = subp.line(field(&quot;time&quot;), field(channel), color=Category10[10][i], source=source, name=channel)
+    renderers[channel] = line
+
+ywheel_zoom.renderers = [*renderers.values()]
+
+eeg_channel = &quot;EEG 1&quot;
+eeg_scale_bar = ScaleBar(
+    range=renderers[eeg_channel].coordinates.y_source,
+    unit=&quot;µV&quot;,
+    dimensional=Metric(base_unit=&quot;V&quot;),
+    orientation=&quot;vertical&quot;,
+    location=(&quot;left&quot;, eeg_channel),
+    anchor=&quot;auto&quot;,
+    label_location=&quot;right&quot;,
+    background_fill_color=None,
+    border_line_color=None,
+    bar_length=0.5,
+    bar_length_units=&quot;data&quot;,
+    margin=10,
+    padding=0,
+)
+p.add_layout(eeg_scale_bar)
+
+pos_channel = &quot;POS 0&quot;
+pos_scale_bar = ScaleBar(
+    range=renderers[pos_channel].coordinates.y_source,
+    unit=&quot;µm&quot;,
+    dimensional=Metric(base_unit=&quot;m&quot;),
+    orientation=&quot;vertical&quot;,
+    location=(&quot;left&quot;, pos_channel),
+    anchor=&quot;auto&quot;,
+    label_location=&quot;right&quot;,
+    background_fill_color=None,
+    border_line_color=None,
+    bar_length=0.5,
+    bar_length_units=&quot;data&quot;,
+    margin=10,
+    padding=0,
+)
+p.add_layout(pos_scale_bar)
+
+show(column(p))
+</code></pre>
+</main>
+</body>
+</html>

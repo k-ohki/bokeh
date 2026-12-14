@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>styling/visuals/specifying_colors.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>styling/visuals/specifying_colors.py</h1>
+<p class="doc"></p>
+<p><a href="specifying_colors.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/styling/visuals/specifying_colors.py">GitHub で見る</a></p>
+<iframe src="specifying_colors.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.plotting import figure, show
+
+x = [1, 2, 3]
+y1 = [1, 4, 2]
+y2 = [2, 1, 4]
+y3 = [4, 3, 2]
+
+# use a single RGBA color
+single_color = (255, 0, 0, 0.5)
+
+# use a list of different colors
+list_of_colors = [
+    &quot;hsl(60deg 100% 50% / 1.0)&quot;,
+    &quot;rgba(0, 0, 255, 0.9)&quot;,
+    &quot;LightSeaGreen&quot;,
+]
+
+# use a series of color values as numpy array
+numpy_array_of_colors = np.array(
+    [
+        0xFFFF00FF,
+        0x00FF00FF,
+        0xFF000088,
+    ],
+    np.uint32,
+)
+
+p = figure(title=&quot;Specifying colors&quot;)
+
+# add glyphs to plot
+p.line(x, y1, line_color=single_color)
+p.circle(x, y2, radius=0.12, color=list_of_colors)
+p.scatter(x, y3, size=30, marker=&quot;triangle&quot;, fill_color=numpy_array_of_colors)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

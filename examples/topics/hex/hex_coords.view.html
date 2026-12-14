@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>topics/hex/hex_coords.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>topics/hex/hex_coords.py</h1>
+<p class="doc"></p>
+<p><a href="hex_coords.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/topics/hex/hex_coords.py">GitHub で見る</a></p>
+<iframe src="hex_coords.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.plotting import figure, show
+from bokeh.util.hex import axial_to_cartesian
+
+q = np.array([0,  0, 0, -1, -1,  1, 1])
+r = np.array([0, -1, 1,  0,  1, -1, 0])
+
+p = figure(width=400, height=400, toolbar_location=None)
+p.grid.visible = False
+
+p.hex_tile(q, r, size=1, fill_color=[&quot;firebrick&quot;]*3 + [&quot;navy&quot;]*4,
+           line_color=&quot;white&quot;, alpha=0.5)
+
+x, y = axial_to_cartesian(q, r, 1, &quot;pointytop&quot;)
+
+p.text(x, y, text=[f&quot;({q}, {r})&quot; for (q, r) in zip(q, r)],
+       text_baseline=&quot;middle&quot;, text_align=&quot;center&quot;)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

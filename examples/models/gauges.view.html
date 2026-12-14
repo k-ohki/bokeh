@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>models/gauges.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>models/gauges.py</h1>
+<p class="doc"></p>
+<p><a href="gauges.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/models/gauges.py">GitHub で見る</a></p>
+<iframe src="gauges.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from math import pi
+from typing import Any, Literal
+
+from bokeh.core.properties import expr, value
+from bokeh.document import Document
+from bokeh.embed import file_html
+from bokeh.models import (Arc, Circle, ColumnDataSource, Plot,
+                          PolarTransform, Range1d, Ray, Text)
+from bokeh.util.browser import view
+
+xdr = Range1d(start=-1.25, end=1.25)
+ydr = Range1d(start=-1.25, end=1.25)
+
+plot = Plot(x_range=xdr, y_range=ydr, width=600, height=600)
+plot.toolbar_location = None
+plot.outline_line_color = None
+
+start_angle = pi + pi/4
+end_angle = -pi/4
+
+max_kmh = 250
+max_mph = max_kmh*0.621371
+
+major_step, minor_step = 25, 5
+
+plot.add_glyph(Circle(x=0, y=0, radius=1.00, fill_color=&quot;white&quot;, line_color=&quot;black&quot;))
+plot.add_glyph(Circle(x=0, y=0, radius=0.05, fill_color=&quot;gray&quot;, line_color=&quot;black&quot;))
+
+plot.add_glyph(Text(x=0, y=+0.15, text=value(&quot;km/h&quot;), text_color=&quot;red&quot;, text_align=&quot;center&quot;, text_baseline=&quot;bottom&quot;, text_font_style=&quot;bold&quot;))
+plot.add_glyph(Text(x=0, y=-0.15, text=value(&quot;mph&quot;), text_color=&quot;blue&quot;, text_align=&quot;center&quot;, text_baseline=&quot;top&quot;, text_font_style=&quot;bold&quot;))
+
+def data(val: float):
+    &quot;&quot;&quot;Shorthand to override default units with &quot;data&quot;, for e.g. `Ray.length`. &quot;&quot;&quot;
+    return value(val, units=&quot;data&quot;)
+
+def speed_to_angle(speed: float, units: str) -&gt; float:
+    max_speed = max_kmh if units == &quot;kmh&quot; else max_mph
+    speed = min(max(speed, 0), max_speed)
+    total_angle = start_angle - end_angle
+    angle = total_angle*float(speed)/max_speed
+    return start_angle - angle
+
+def add_needle(speed: float, units: str) -&gt; None:
+    angle = speed_to_angle(speed, units)
+    plot.add_glyph(Ray(x=0, y=0, length=data(0.75), angle=angle,    line_color=&quot;black&quot;, line_width=3))
+    plot.add_glyph(Ray(x=0, y=0, length=data(0.10), angle=angle-pi, line_color=&quot;black&quot;, line_width=3))
+
+def add_gauge(radius: float, max_value: float, length: float, direction: Literal[-1, 1], color: Any, major_step: int, minor_step: int) -&gt; None:
+    major_angles, minor_angles = [], []
+
+    total_angle = start_angle - end_angle
+
+    major_angle_step = float(major_step)/max_value*total_angle
+    minor_angle_step = float(minor_step)/max_value*total_angle
+
+    major_angle = 0
+
+    while major_angle &lt;= total_angle:
+        major_angles.append(start_angle - major_angle)
+        major_angle += major_angle_step
+
+    minor_angle = 0
+
+    while minor_angle &lt;= total_angle:
+        minor_angles.append(start_angle - minor_angle)
+        minor_angle += minor_angle_step
+
+    major_labels = [ major_step*i for i, _ in enumerate(major_angles) ]
+
+    n = major_step/minor_step
+    minor_angles = [ x for i, x in enumerate(minor_angles) if i % n != 0 ]
+
+    glyph = Arc(x=0, y=0, radius=radius, start_angle=start_angle, end_angle=end_angle, direction=&quot;clock&quot;, line_color=color, line_width=2)
+    plot.add_glyph(glyph)
+
+    rotation = 0 if direction == 1 else -pi
+
+    angles = [ angle + rotation for angle in major_angles ]
+    source = ColumnDataSource(dict(major_angles=major_angles, angle=angles))
+
+    t = PolarTransform(radius=radius, angle=&quot;major_angles&quot;)
+    glyph = Ray(x=expr(t.x), y=expr(t.y), length=data(length), angle=&quot;angle&quot;, line_color=color, line_width=2)
+    plot.add_glyph(source, glyph)
+
+    angles = [ angle + rotation for angle in minor_angles ]
+    source = ColumnDataSource(dict(minor_angles=minor_angles, angle=angles))
+
+    t = PolarTransform(radius=radius, angle=&quot;minor_angles&quot;)
+    glyph = Ray(x=expr(t.x), y=expr(t.y), length=data(length/2), angle=&quot;angle&quot;, line_color=color, line_width=1)
+    plot.add_glyph(source, glyph)
+
+    text_angles = [ angle - pi/2 for angle in major_angles ]
+    source = ColumnDataSource(dict(major_angles=major_angles, angle=text_angles, text=major_labels))
+
+    t = PolarTransform(radius=radius + 2*length*direction, angle=&quot;major_angles&quot;)
+    glyph = Text(x=expr(t.x), y=expr(t.y), angle=&quot;angle&quot;, text=&quot;text&quot;, text_align=&quot;center&quot;, text_baseline=&quot;middle&quot;)
+    plot.add_glyph(source, glyph)
+
+add_gauge(0.75, max_kmh, 0.05, +1, &quot;red&quot;, major_step, minor_step)
+add_gauge(0.70, max_mph, 0.05, -1, &quot;blue&quot;, major_step, minor_step)
+
+add_needle(55, &quot;kmh&quot;)
+
+doc = Document()
+doc.add_root(plot)
+
+if __name__ == &quot;__main__&quot;:
+    doc.validate()
+    filename = &quot;gauges.html&quot;
+    with open(filename, &quot;w&quot;) as f:
+        f.write(file_html(doc, title=&quot;Gauges&quot;))
+    print(f&quot;Wrote {filename}&quot;)
+    view(filename)
+</code></pre>
+</main>
+</body>
+</html>

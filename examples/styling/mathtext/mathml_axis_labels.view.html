@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>styling/mathtext/mathml_axis_labels.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>styling/mathtext/mathml_axis_labels.py</h1>
+<p class="doc">This example demonstrates the use of mathtext as an axis label using a MathML object.</p>
+<p><a href="mathml_axis_labels.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/styling/mathtext/mathml_axis_labels.py">GitHub で見る</a></p>
+<iframe src="mathml_axis_labels.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; This example demonstrates the use of mathtext as an axis label using a MathML object.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.line, bokeh.models.MathML
+    :refs: :ref:`ug_styling_mathtext`
+    :keywords: mathtext
+&#x27;&#x27;&#x27;
+
+from numpy import arange
+
+from bokeh.models import MathML
+from bokeh.plotting import figure, show
+
+x = arange(-10, 10, 0.1)
+y = (x * 0.5) ** 2
+
+mathml = &quot;&quot;&quot;
+&lt;math&gt;
+  &lt;mrow&gt;
+    &lt;mfrac&gt;
+      &lt;mn&gt;1&lt;/mn&gt;
+      &lt;mn&gt;4&lt;/mn&gt;
+    &lt;/mfrac&gt;
+    &lt;msup&gt;
+      &lt;mi&gt;x&lt;/mi&gt;
+      &lt;mn&gt;2&lt;/mn&gt;
+    &lt;/msup&gt;
+  &lt;/mrow&gt;
+&lt;/math&gt;
+&quot;&quot;&quot;
+
+plot = figure(height=200)
+plot.line(x, y)
+
+plot.xaxis.axis_label = MathML(text=mathml)
+
+show(plot)
+</code></pre>
+</main>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/tools/hover_tooltip_advanced.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/tools/hover_tooltip_advanced.py</h1>
+<p class="doc"></p>
+<p><a href="hover_tooltip_advanced.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/tools/hover_tooltip_advanced.py">GitHub で見る</a></p>
+<iframe src="hover_tooltip_advanced.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.models import BoxAnnotation, CustomJS, HoverTool, Styles
+from bokeh.models.dom import HTML, Index, ValueRef
+from bokeh.palettes import Spectral11
+from bokeh.plotting import figure, show
+
+N = 1000
+x = np.random.random(size=N) * 100
+y = np.random.random(size=N) * 100
+radii = np.random.random(size=N) * 1.5
+colors = np.random.choice(Spectral11, size=N)
+
+p = figure(
+    title=&quot;Demonstrates hover tool with advanced and regular tooltip\nformatting and filtering side-by-side&quot;,
+    tools=&quot;pan,wheel_zoom,box_select,crosshair&quot;,
+)
+
+p.circle(x, y, radius=radii, fill_color=colors, fill_alpha=0.6, line_color=None)
+
+x_filter = CustomJS(code=&quot;&quot;&quot;export default (args, tool, {value: x}) =&gt; 20 &lt;= x &amp;&amp; x &lt;= 80&quot;&quot;&quot;)
+y_filter = CustomJS(code=&quot;&quot;&quot;export default (args, tool, {value: y}) =&gt; 20 &lt;= y &amp;&amp; y &lt;= 80&quot;&quot;&quot;)
+
+x_ref = ValueRef(style=dict(background_color=&quot;cyan&quot;), field=&quot;x&quot;, filter=x_filter)
+y_ref = ValueRef(style=dict(background_color=&quot;lime&quot;), field=&quot;y&quot;, filter=y_filter)
+
+def span(name: str, color: str):
+    return f&quot;&quot;&quot;&lt;span style=&quot;background-color: {color};&quot;&gt;{name}&lt;/span&gt;&quot;&quot;&quot;
+
+html = HTML(
+    style=Styles(
+        display=&quot;grid&quot;,
+        grid_template_columns=&quot;auto auto&quot;,
+        column_gap=&quot;10px&quot;,
+    ),
+    html=[
+        &quot;&quot;&quot;&lt;div&gt;index:&lt;/div&gt;&lt;div style=&quot;font-weight: bold;&quot;&gt;#&quot;&quot;&quot;, Index(), &quot;&lt;/div&gt;&quot;,
+        f&quot;&lt;div&gt;({span(&#x27;x&#x27;, &#x27;cyan&#x27;)}, {span(&#x27;y&#x27;, &#x27;lime&#x27;)}):&lt;/div&gt;&lt;div&gt;(&quot;, x_ref, &quot;, &quot;, y_ref, &quot;)&lt;/div&gt;&quot;,
+        &quot;&lt;div&gt;radius:&lt;/div&gt;&quot;, ValueRef(field=&quot;radius&quot;, format=&quot;%.2f&quot;, formatter=&quot;printf&quot;),
+    ],
+)
+
+hover_advanced = HoverTool(
+    description=&quot;Advanced hover&quot;,
+    tooltips=html,
+    attachment=&quot;left&quot;,
+)
+p.add_tools(hover_advanced)
+
+hover_regular = HoverTool(
+    description=&quot;Regular hover&quot;,
+    tooltips=[
+        (&quot;index&quot;, &quot;$index&quot;),
+        (&quot;(x,y)&quot;, &quot;(@x, @y)&quot;),
+        (&quot;radius&quot;, &quot;@radius{%.2f}&quot;),
+    ],
+    formatters={
+        &quot;@radius&quot;: &quot;printf&quot;,
+    },
+    attachment=&quot;right&quot;,
+    filters={
+        &quot;@x&quot;: x_filter,
+        &quot;@y&quot;: y_filter,
+    },
+)
+p.add_tools(hover_regular)
+
+p.add_layout(BoxAnnotation(left=20, right=80, top=20, bottom=80, level=&quot;underlay&quot;))
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

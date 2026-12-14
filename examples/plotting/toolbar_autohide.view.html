@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plotting/toolbar_autohide.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>plotting/toolbar_autohide.py</h1>
+<p class="doc">This example shows how to activate a toolbar that disappears if the cursor
+leaves a canvas.</p>
+<p><a href="toolbar_autohide.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/plotting/toolbar_autohide.py">GitHub で見る</a></p>
+<iframe src="toolbar_autohide.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27;This example shows how to activate a toolbar that disappears if the cursor
+leaves a canvas.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.plotting.figure.circle, bokeh.models.tools.Toolbar.autohide
+    :refs: :ref:`first_steps_4_toolbar`, :ref:`bokeh.models.tools`
+    :keywords: autohide, Toolbar
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.layouts import row
+from bokeh.plotting import figure, show
+
+N = 1000
+x = np.random.random(size=N) * 100
+y = np.random.random(size=N) * 100
+radii = np.random.random(size=N) * 1.5
+colors = np.array([(r, g, 150) for r, g in zip(50+2*x, 30+2*y)], dtype=&quot;uint8&quot;)
+
+def make_plot(autohide=None):
+    p = figure(width=300, height=300, title=&#x27;Autohiding toolbar&#x27; if autohide else &#x27;Not autohiding toolbar&#x27;)
+    p.circle(x, y, radius=radii, fill_color=colors, fill_alpha=0.6, line_color=None)
+    p.toolbar.autohide = autohide
+    return p
+
+show(row(make_plot(True), make_plot(False)))
+</code></pre>
+</main>
+</body>
+</html>

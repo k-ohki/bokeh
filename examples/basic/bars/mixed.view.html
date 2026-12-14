@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/bars/mixed.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/bars/mixed.py</h1>
+<p class="doc">A combined bar and line chart using simple Python lists. This example
+demonstrates mixing nested categorical factors with top-level categorical
+factors.</p>
+<p><a href="mixed.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/bars/mixed.py">GitHub で見る</a></p>
+<iframe src="mixed.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; A combined bar and line chart using simple Python lists. This example
+demonstrates mixing nested categorical factors with top-level categorical
+factors.
+
+.. bokeh-example-metadata::
+    :apis: bokeh.models.FactorRange, bokeh.plotting.figure.line, bokeh.plotting.figure.vbar
+    :refs: :ref:`ug_basic_bars_mixed`
+    :keywords: bar, line, vbar
+
+&#x27;&#x27;&#x27;
+from bokeh.models import FactorRange
+from bokeh.palettes import TolPRGn4
+from bokeh.plotting import figure, show
+
+quarters =(&quot;Q1&quot;, &quot;Q2&quot;, &quot;Q3&quot;, &quot;Q4&quot;)
+
+months = (
+    (&quot;Q1&quot;, &quot;jan&quot;), (&quot;Q1&quot;, &quot;feb&quot;), (&quot;Q1&quot;, &quot;mar&quot;),
+    (&quot;Q2&quot;, &quot;apr&quot;), (&quot;Q2&quot;, &quot;may&quot;), (&quot;Q2&quot;, &quot;jun&quot;),
+    (&quot;Q3&quot;, &quot;jul&quot;), (&quot;Q3&quot;, &quot;aug&quot;), (&quot;Q3&quot;, &quot;sep&quot;),
+    (&quot;Q4&quot;, &quot;oct&quot;), (&quot;Q4&quot;, &quot;nov&quot;), (&quot;Q4&quot;, &quot;dec&quot;),
+)
+
+fill_color, line_color = TolPRGn4[2:]
+
+p = figure(x_range=FactorRange(*months), height=500, tools=&quot;&quot;,
+           background_fill_color=&quot;#fafafa&quot;, toolbar_location=None)
+
+monthly = [10, 13, 16, 9, 10, 8, 12, 13, 14, 14, 12, 16]
+p.vbar(x=months, top=monthly, width=0.8,
+       fill_color=fill_color, fill_alpha=0.8, line_color=line_color, line_width=1.2)
+
+quarterly = [13, 9, 13, 14]
+p.line(x=quarters, y=quarterly, color=line_color, line_width=3)
+p.scatter(x=quarters, y=quarterly, size=10,
+          line_color=line_color, fill_color=&quot;white&quot;, line_width=3)
+
+p.y_range.start = 0
+p.x_range.range_padding = 0.1
+p.xaxis.major_label_orientation = 1
+p.xgrid.grid_line_color = None
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

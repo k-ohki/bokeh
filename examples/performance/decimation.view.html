@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>performance/decimation.py</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../usage.html">使い方</a><a href="../../changes.html">変更点</a><a href="../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>performance/decimation.py</h1>
+<p class="doc">大量の点を持つ線を ``decimation=&quot;minmax&quot;`` で描く例。
+
+画面のピクセル列ごとに最初・最後・最小・最大の点だけを描くため、
+点数が増えても描画コストはプロットの幅でほぼ決まる。
+ホイールで拡大すると、その範囲で改めて間引いて描画する。
+線の形（各ピクセル列の最小・最大）は同じだが、重なりが減るぶん
+密集部は &quot;none&quot; より細く淡く見える。</p>
+<p><a href="decimation.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/performance/decimation.py">GitHub で見る</a></p>
+<iframe src="decimation.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">&#x27;&#x27;&#x27; 大量の点を持つ線を ``decimation=&quot;minmax&quot;`` で描く例。
+
+画面のピクセル列ごとに最初・最後・最小・最大の点だけを描くため、
+点数が増えても描画コストはプロットの幅でほぼ決まる。
+ホイールで拡大すると、その範囲で改めて間引いて描画する。
+線の形（各ピクセル列の最小・最大）は同じだが、重なりが減るぶん
+密集部は &quot;none&quot; より細く淡く見える。
+
+&#x27;&#x27;&#x27;
+import numpy as np
+
+from bokeh.layouts import column
+from bokeh.models import ColumnDataSource
+from bokeh.plotting import figure, show
+
+N = 300_000
+rng = np.random.default_rng(1)
+x = np.arange(N, dtype=np.float32)
+y = np.cumsum(rng.standard_normal(N)).astype(np.float32)
+source = ColumnDataSource(data=dict(x=x, y=y))  # 2つの図で共有
+
+tools = &quot;pan,xwheel_zoom,box_zoom,reset,save&quot;
+
+p1 = figure(title=f&quot;decimation=&#x27;minmax&#x27;（{N:,} 点）&quot;, width=900, height=300,
+            tools=tools, active_scroll=&quot;xwheel_zoom&quot;)
+p1.line(&quot;x&quot;, &quot;y&quot;, source=source, decimation=&quot;minmax&quot;)
+
+p2 = figure(title=f&quot;decimation=&#x27;none&#x27;（{N:,} 点、比較用）&quot;, width=900, height=300,
+            tools=tools, active_scroll=&quot;xwheel_zoom&quot;, x_range=p1.x_range)
+p2.line(&quot;x&quot;, &quot;y&quot;, source=source)
+
+show(column(p1, p2))
+</code></pre>
+</main>
+</body>
+</html>

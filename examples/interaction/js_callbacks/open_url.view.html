@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interaction/js_callbacks/open_url.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>interaction/js_callbacks/open_url.py</h1>
+<p class="doc"></p>
+<p><a href="open_url.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/interaction/js_callbacks/open_url.py">GitHub で見る</a></p>
+<iframe src="open_url.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.models import ColumnDataSource, OpenURL, TapTool
+from bokeh.plotting import figure, show
+
+p = figure(width=400, height=400,
+           tools=&quot;tap&quot;, title=&quot;Click the Dots&quot;)
+
+source = ColumnDataSource(data=dict(
+    x=[1, 2, 3, 4, 5],
+    y=[2, 5, 8, 2, 7],
+    color=[&quot;navy&quot;, &quot;orange&quot;, &quot;olive&quot;, &quot;firebrick&quot;, &quot;gold&quot;],
+    ))
+
+p.scatter(&#x27;x&#x27;, &#x27;y&#x27;, color=&#x27;color&#x27;, size=20, source=source)
+
+# use the &quot;color&quot; column of the CDS to complete the URL
+# e.g. if the glyph at index 10 is selected, then @color
+# will be replaced with source.data[&#x27;color&#x27;][10]
+url = &quot;https://www.html-color-names.com/@color.php&quot;
+taptool = p.select(type=TapTool)
+taptool.callback = OpenURL(url=url)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

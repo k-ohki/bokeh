@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>basic/annotations/legend_name.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>basic/annotations/legend_name.py</h1>
+<p class="doc"></p>
+<p><a href="legend_name.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/basic/annotations/legend_name.py">GitHub で見る</a></p>
+<iframe src="legend_name.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">from bokeh.models import Legend, LinearAxis, Range1d
+from bokeh.plotting import figure, show
+
+p = figure(y_range=Range1d(0.9, 3.1), toolbar_location=&quot;above&quot;)
+
+p.add_layout(Legend(click_policy=&quot;hide&quot;, location=&quot;left&quot;), &quot;below&quot;)
+p.add_layout(Legend(click_policy=&quot;hide&quot;, location=&quot;right&quot;, name=&quot;right&quot;), &quot;below&quot;)
+
+p.extra_y_ranges = {&quot;foo&quot;: Range1d(-3.1, 0.1)}
+p.add_layout(LinearAxis(y_range_name=&quot;foo&quot;), &#x27;right&#x27;)
+
+p.line([1, 2, 3], [1, 2, 3], color=&#x27;blue&#x27;, legend_label=&quot;blue line&quot;)
+p.line([1, 2, 3], [0, -2, -3], color=&#x27;red&#x27;, legend_label=&quot;red line&quot;, legend_name=&quot;right&quot;, y_range_name=&quot;foo&quot;)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>

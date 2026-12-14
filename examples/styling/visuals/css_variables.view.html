@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>styling/visuals/css_variables.py</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>addEventListener("DOMContentLoaded", () => window.hljs?.highlightAll())</script>
+</head>
+<body>
+<header><a href="../../../index.html">Bokeh 軽量・高速版</a>
+<nav><a href="../../../usage.html">使い方</a><a href="../../../changes.html">変更点</a><a href="../../../index.html#examples">サンプル</a><a href="https://github.com/k-ohki/bokeh">GitHub</a></nav></header>
+<main>
+<h1>styling/visuals/css_variables.py</h1>
+<p class="doc"></p>
+<p><a href="css_variables.html">全画面で開く</a> ・ <a href="https://github.com/k-ohki/bokeh/blob/main/examples/styling/visuals/css_variables.py">GitHub で見る</a></p>
+<iframe src="css_variables.html" loading="lazy"></iframe>
+<h2>コード</h2>
+<pre><code class="language-python">import numpy as np
+
+from bokeh.palettes import Spectral11
+from bokeh.plotting import figure, show
+
+N = 4000
+x = np.random.random(size=N) * 100
+y = np.random.random(size=N) * 100
+radii = np.random.random(size=N) * 1.5
+colors = np.random.choice(Spectral11, size=N)
+
+p = figure(width=400, height=400)
+p.circle(x, y, radius=radii, fill_color=colors, fill_alpha=0.6, line_color=None)
+
+p.stylesheets.append(&quot;&quot;&quot;
+:host {
+    /* plot background */
+    --bk-background-fill-color: azure;
+
+    /* common axis line dash */
+    --bk-axis-line-dash: dotted;
+
+    /* common axis tick colors */
+    --tick-color: red;
+    --bk-major-tick-line-color: var(--tick-color);
+    --bk-minor-tick-line-color: var(--tick-color);
+}
+&quot;&quot;&quot;)
+p.xaxis.stylesheets.append(&quot;&quot;&quot;
+:host {
+    /* x-axis background color */
+    --bk-background-fill-color: yellow;
+
+    /* x-axis major label styling */
+    --bk-major-label-text-font-style: bold;
+}
+&quot;&quot;&quot;)
+p.yaxis.stylesheets.append(&quot;&quot;&quot;
+:host {
+    /* y-axis background color */
+    --bk-background-fill-color: pink;
+
+    /* y-axis major label styling */
+    --bk-major-label-text-font-size: 1.25em;
+}
+&quot;&quot;&quot;)
+
+show(p)
+</code></pre>
+</main>
+</body>
+</html>
